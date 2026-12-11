@@ -1,24 +1,28 @@
 {
-  "name": "acid309",
-  "version": "4.0.0",
-  "description": "ACID-309 v4 — Open-source JSON LLM Composition Studio powered by openDAW Rust/WASM and SpessaSynth GeneralUser-GS.sf2",
+  "name": "acid310",
+  "version": "1.0.0",
+  "description": "ACID310 • local composition, arrangement, vocal guides, mixing and offline MCP rendering",
   "license": "AGPL-3.0-only",
   "type": "module",
-  "homepage": "https://acid309.pages.dev/",
+  "homepage": "https://github.com/totokim222111/ACID310",
   "repository": {
     "type": "git",
-    "url": "https://github.com/totokim222111/acid-309.git"
+    "url": "https://github.com/totokim222111/ACID310.git"
   },
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "bin": {
     "acid309": "./bin/acid309.js",
-    "acid309-v4-mcp": "./bin/acid309-v4-mcp.mjs"
+    "acid309-v4-mcp": "./bin/acid309-v4-mcp.mjs",
+    "acid310-mcp": "./bin/acid310-mcp.mjs"
   },
   "scripts": {
     "start": "node bin/acid309.js serve",
     "test": "node --test",
-    "mcp": "node bin/acid309-v4-mcp.mjs",
+    "mcp": "node bin/acid310-mcp.mjs",
     "mcp:v3": "node src/mcp/mcp-server.js",
-    "build:pages": "node scripts/build-pages-dist.mjs"
+    "build:pages": "node scripts/build-pages-dist.mjs",
+    "mcp:v4": "node bin/acid309-v4-mcp.mjs"
   }
 }

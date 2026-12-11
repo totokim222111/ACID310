@@ -78,7 +78,7 @@ test('prompt has the requested length and description and embeds the valid 8-bar
   assert.deepEqual(result.song.tracks.map((track) => track.instrument ?? track.preset),
     ['drumkit', 'supersaw', 'acid303', 'nylon_guitar', 'concert_choir']);
   assert.match(buildLlmPrompt({ lengthMode: 'seconds', targetSeconds: 39.25, includeExample: false }), /39\.25초/);
-  assert.throws(() => buildLlmPrompt({ bars: 1 }), /bars/);
+  assert.throws(() => buildLlmPrompt({ bars: 0 }), /bars/);
 });
 
 const sfSong = () => ({
@@ -162,11 +162,20 @@ test('real SpessaSynth and GeneralUser GS render a 2-bar clip above -30 dB RMS w
   ];
   const spessaPath = candidates.find((p) => existsSync(p));
   assert.equal(await renderSf2Tracks(null, null, { tracks: [] }, null), null);
-  if (!spessaPath) {
-    t.skip('spessasynth_core source build dir cleaned up; browser vendor bundle verified separately');
-    return;
+  // Exercise the exact bundled synthesizer even on a clean, offline checkout.
+  let spessa;
+  if (spessaPath) spessa = await import(typeof spessaPath === 'string' ? pathToFileURL(spessaPath) : spessaPath);
+  else {
+    const { engineSdk } = await import('../src/server/engine-sdk.js');
+    const old = globalThis.AudioWorkletNode;
+    globalThis.AudioWorkletNode ??= class {};
+    try {
+      spessa = (await import('data:text/javascript;base64,' + engineSdk().toString('base64'))).spessaSynth;
+    } finally {
+      if (old === undefined) delete globalThis.AudioWorkletNode;
+      else globalThis.AudioWorkletNode = old;
+    }
   }
-  const spessa = await import(typeof spessaPath === 'string' ? pathToFileURL(spessaPath) : spessaPath);
   const bank = await readFile(new URL('../public/v4/vendor/soundfonts/GeneralUser-GS.sf2', import.meta.url));
   const { song } = validate(sfSong());
   const rendered = await renderSf2Tracks(spessa, new Uint8Array(bank).buffer, song, compileToTimeline(song));
@@ -209,12 +218,12 @@ test('HTTP v4 presets, prompt, validation, v3 live route, source ESM, SSE isolat
   assert.equal((await post('/api/v4/validate', { song: presets[1].song })).status, 200);
   const live = await get('/live/');
   const html = await live.text();
-  assert.match(html, /href="\/"[^>]*>V4<\/a>/);
+  assert.match(html, /href="\/"[^>]*>DAW<\/a>/);
   assert.match(html, /\/css\/studio\.css/);
   assert.match(html, /\/js\/studio-app\.js/);
   assert.equal(await (await get('/live')).text(), html);
   const v4Index = await (await get('/')).text();
-  assert.match(v4Index, /<title>ACID-309<\/title>/);
+  assert.match(v4Index, /<title>ACID310<\/title>/);
   assert.match(v4Index, /\/v4\/v4\.css/);
   assert.match(v4Index, /\/v4\/v4-app\.js/);
   assert.match(v4Index, /LLM 요청문 복사/);

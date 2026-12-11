@@ -1,3 +1,6 @@
+import { STUDIO_INSTRUMENTS } from '../v4/studio-instruments.js';
+import { engineSdk } from './engine-sdk.js';
+import { OPENDAW_INSTRUMENTS, SF2_PRESETS } from '../v4/v4-catalog.js';
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
@@ -10,7 +13,7 @@ import { exportMidi } from '../audio/midi-exporter.js';
 import { outputName, saveRender } from '../audio/render-files.js';
 import { DEFAULT_PRESET_ID, getPreset, listPresets } from '../schema/presets.js';
 import { validateAndNormalizeSong } from '../schema/song-schema.js';
-import { getV4Preset, V4_PRESETS } from '../v4/v4-presets.js';
+import { getV4Preset, V4_PRESETS, STUDIO_PRESETS } from '../v4/v4-presets.js';
 import { buildLlmPrompt } from '../v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '../v4/v4-schema.js';
 import { createAudioJobs } from './audio-jobs.js';
@@ -226,13 +229,19 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid309', version: '1.0.0' });
+      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: '1.0.0' });
       if (path === '/api/guide') return url.searchParams.get('format') === 'md'
         ? send(res, 200, 'text/markdown; charset=utf-8', COMPOSING_GUIDE_MARKDOWN) : json(res, 200, getComposingGuide());
       if (path === '/api/presets') return json(res, 200, { presets: listPresets() });
+      if (path === '/v4-static-config.json') return json(res, 200, { staticMode: false });
+      if (path === '/v4/vendor/soundfonts/sf2-manifest.json') return json(res, 200, { parts: [] });
+      if (path === '/v4/vendor/acid310-sdk.js') return send(res, 200, MIME['.js'], engineSdk());
+      if (path === '/api/310/catalog') return json(res, 200, { studio: STUDIO_INSTRUMENTS, sf2: SF2_PRESETS, opendaw: OPENDAW_INSTRUMENTS, vocal: ['voice'], audio: true });
+      if (path === '/api/310/presets') return json(res, 200, { presets: STUDIO_PRESETS });
       if (path === '/api/v4/presets') return json(res, 200, { presets: V4_PRESETS });
-      if (path.startsWith('/api/v4/presets/')) {
-        const preset = getV4Preset(path.slice('/api/v4/presets/'.length));
+      if (path.startsWith('/api/v4/presets/') || path.startsWith('/api/310/presets/')) {
+        const id = path.split('/').at(-1);
+        const preset = path.startsWith('/api/v4/') ? V4_PRESETS.find(item => item.id === id) : getV4Preset(id);
         if (preset) return json(res, 200, preset);
         throw httpError(404, 'Preset not found');
       }
@@ -260,7 +269,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
       if (path === '/api/events') throw httpError(405, 'Use GET for the event stream');
       if (!path.startsWith('/api/') && await serveStatic(res, path)) return;
     } else if (req.method === 'POST') {
-      if (path === '/api/v4/prompt') {
+      if (path === '/api/v4/prompt' || path === '/api/310/prompt') {
         const body = await readJson(req);
         try {
           const prompt = buildLlmPrompt(body);
@@ -270,7 +279,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
           throw httpError(422, error.message);
         }
       }
-      if (path === '/api/v4/validate') {
+      if (path === '/api/v4/validate' || path === '/api/310/validate') {
         const body = await readJson(req);
         let input = body.song;
         let syntaxError;
@@ -343,7 +352,7 @@ export async function startHttpServer({ host, port, ...options } = {}) {
 export async function serveFromCli(port) {
   const listenHost = studioHost();
   const server = await startHttpServer({ host: listenHost, port });
-  console.log(`ACID-309 studio http://${listenHost}:${server.address().port}`);
+  console.log(`ACID310 studio http://${listenHost}:${server.address().port}`);
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
   return server;
 }

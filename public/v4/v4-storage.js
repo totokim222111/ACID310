@@ -1,4 +1,4 @@
-// Browser-local storage for ACID-309 v4:
+// Retain storage keys for in-place upgrades from v4.
 // 1. IndexedDB work history (past LLM JSON songs + prompts, with localStorage fallback)
 // 2. localStorage prompt/editor draft auto-save
 // 3. Cache API persistent SF2 SoundFont binary cache + 2-part chunk loader (for Cloudflare Pages 25 MiB limit!)
@@ -8,8 +8,8 @@ const DB_VERSION = 1;
 const STORE_WORKS = 'works';
 const DRAFT_KEY = 'acid309_v4_draft_v2';
 const FALLBACK_WORKS_KEY = 'acid309_v4_works_fallback_v1';
-const SF2_CACHE_NAME = 'acid309-v4-sf2-cache-v1';
-const SF2_CACHE_KEY = 'https://acid309.local/soundfonts/GeneralUser-GS.sf2';
+const SF2_CACHE_NAME = 'acid310-sf2-9575028c7a1f';
+const SF2_CACHE_KEY = '/v4/vendor/soundfonts/GeneralUser-GS.sf2';
 const MAX_WORKS = 50;
 
 let dbPromise = null;
@@ -221,7 +221,7 @@ export async function loadCachedDefaultSoundfont({
       const hit = await cache.match(SF2_CACHE_KEY);
       if (hit) {
         const buf = await hit.arrayBuffer();
-        if (buf.byteLength > 10_000_000) {
+        if (buf.byteLength === 32_319_396) {
           onProgress?.(1, 'SF2 브라우저 캐시 로드 완료');
           return { buffer: buf, fromCache: true, name: 'GeneralUser-GS.sf2' };
         }
@@ -265,6 +265,7 @@ export async function loadCachedDefaultSoundfont({
     });
   }
 
+  if (finalBytes.byteLength !== 32_319_396) throw new Error('기본 사운드폰트가 손상되었습니다. 다시 로드하세요.');
   // 3. Persist assembled SF2 into Cache API for instant future visits
   if (typeof caches !== 'undefined') {
     try {

@@ -1,0 +1,123 @@
+# ACID310 로컬 MCP와 렌더링
+
+작곡 요청문, 악기 검색, 악보 검증, MIDI 가져오기와 MIDI·USTX만 내보내는 작업은 Node.js 22 이상으로 실행할 수 있다. 오디오와 openDAW 프로젝트를 만들 때만 Python 3.10 이상과 Playwright, Chromium이 필요하다. 웹과 같은 소스 트리의 렌더러를 사용한다. 정적 사이트 배포나 온라인 계정은 필요 없다.
+
+## 설치
+
+저장소 루트에서 실행한다. Windows에서는 `python3` 대신 설치된 Python 실행 파일을 쓴다. 시스템 Chrome·Edge·Chromium을 자동으로 찾지 못할 때만 Playwright용 Chromium을 설치한다.
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+node bin/acid310-mcp.mjs
+```
+
+마지막 명령은 줄 단위 JSON-RPC를 기다린다. 일반적인 사용은 MCP 클라이언트에 다음처럼 등록하면 된다. Windows 경로도 슬래시로 지정할 수 있다.
+
+```json
+{
+  "mcpServers": {
+    "acid310": {
+      "command": "node",
+      "args": ["C:/Music/ACID310/bin/acid310-mcp.mjs"],
+      "env": {
+        "ACID310_INPUT_ROOT": "C:/Music/Projects",
+        "ACID310_OUTPUT_ROOT": "C:/Music/Exports",
+        "ACID310_RENDER_TIMEOUT": "600"
+      }
+    }
+  }
+}
+```
+
+Codex의 `config.toml` 예시
+
+```toml
+[mcp_servers.acid310]
+command = "node"
+args = ["/path/to/ACID310/bin/acid310-mcp.mjs"]
+tool_timeout_sec = 630
+
+[mcp_servers.acid310.env]
+ACID310_INPUT_ROOT = "/path/to/projects"
+ACID310_OUTPUT_ROOT = "/path/to/exports"
+```
+
+루트 폴더는 미리 만든 실제 경로를 지정한다. 입력·출력 루트를 설정하면 MCP는 각 폴더 밖의 경로를 거부한다. 설정을 생략하면 상대 경로는 MCP 프로세스가 시작된 디렉터리 기준이며 절대 경로도 사용 가능하다. 악보 안에는 음원 경로를 넣지 않는다. `clipId`와 별도 `audio_clips` 인수로 연결한다.
+
+| 환경 변수 | 용도 |
+| --- | --- |
+| `ACID310_PYTHON` | Playwright를 설치한 Python 실행 파일. 기본값은 Windows에서 `python`, macOS·Linux에서 `python3` |
+| `ACID310_CHROMIUM_EXE` | 자동 탐색 대신 사용할 Chromium 실행 파일 |
+| `ACID310_RENDER_TIMEOUT` | MCP 렌더 시간 제한. 기본 600초, 범위 10–3600초. 클라이언트 도구 제한도 늘려야 함 |
+| `ACID310_INPUT_ROOT`, `ACID310_OUTPUT_ROOT` | 허용할 로컬 입력·출력 경로. 설정하지 않으면 경로 제한 없음 |
+
+기존 `bin/acid309-v4-mcp.mjs`는 `acid309_spec`, `acid309_validate`, `acid309_render` 이름을 유지한다. 서버는 자동으로 외부 사이트로 전환하지 않는다. 이전의 `offline:false` 호출에서는 이 옵션을 제거한다.
+
+## 도구와 실제 호출 예
+
+| 도구 | 사용법 |
+| --- | --- |
+| `acid310_spec` | `mode`를 `compose`, `revise`, `preset` 중에서 선택한다. 각각 작곡 규칙, 수정 요청문, 내장 악보를 돌려준다. |
+| `acid310_catalog` | `engine`과 `query`로 한글명·악기 키·분류를 검색한다. `next` 값을 다음 호출의 `offset`에 넣는다. `defaultMix`는 기본 음색 기준의 보정값이다. |
+| `acid310_validate` | 마디 수, 음표 수, 구간, 필요한 클립 ID, 경고와 오류를 확인한다. `return_normalized:true`면 편집할 수 있는 전체 악보를 함께 받는다. |
+| `acid310_render` | 마스터·악보·스템을 파일로 내보낸다. `analyze:true`면 엔진과 곡 구간별 음량·좌우 균형을 측정한다. |
+| `acid310_stems` | `mode:"bus"`로 엔진별 파일, `mode:"track"`으로 트랙별 파일을 만든다. 후자는 `track_ids`로 대상을 좁힐 수 있다. |
+
+엔진은 `opendaw`, `sf2`, `studio`, `vocal`, `audio` 다섯 가지다. `acid310_catalog`에 `{"engine":"studio"}`를 보내면 ACID310 전용 악기 6종을 조회할 수 있다. 예를 들어 `{"id":"felt","engine":"studio","preset":"felt_piano"}`는 펠트 피아노 트랙이다.
+
+검증·렌더·스템 추출에는 `json_text`, `json_path`, `project_path`, `midi_path`, `preset_id` 중 하나를 넣는다. `json_text`는 마크다운 안의 악보도 인식한다. JSON·MIDI 입력 한도는 파일당 16 MiB다. MIDI 변환 시 `warnings`를 확인한다.
+
+웹에서 내보낸 ACID310 프로젝트 ZIP은 `project_path`로 바로 열 수 있다. 한도는 320 MiB다. 검증 결과의 `summary.embedded_clip_ids`에 포함된 클립은 외부 파일 없이 렌더된다. 특정 테이크만 바꾸려면 `audio_clips`로 그 ID에 해당하는 로컬 파일을 지정한다. 원본 ZIP은 그대로 유지된다. MCP는 검사한 WAV만 임시 파일로 만들고 렌더가 끝나면 지운다. `return_normalized:true`가 돌려주는 악보 JSON에는 오디오 데이터가 들어 있지 않다.
+
+다음은 MCP의 `tools/call`에 넣는 `params` 예시다.
+
+```json
+{"name":"acid310_catalog","arguments":{"engine":"sf2","query":"피아노","limit":10}}
+```
+
+```json
+{"name":"acid310_validate","arguments":{"midi_path":"demo.mid","return_normalized":true}}
+```
+
+```json
+{"name":"acid310_render","arguments":{"preset_id":"sample-d","out_dir":"demo","formats":["wav24","mp3","midi","ustx"],"bitrate":320,"analyze":true}}
+```
+
+```json
+{"name":"acid310_stems","arguments":{"project_path":"session.acid310.zip","out_dir":"buses","mode":"bus"}}
+```
+
+```json
+{"name":"acid310_stems","arguments":{"json_path":"session.json","out_dir":"mix","mode":"track","track_ids":["keys","vox"],"audio_clips":{"take1":"voice.wav"}}}
+```
+
+마지막 예시는 악보에 `keys`, `vox` 트랙과 `clipId:"take1"` 오디오가 있는 경우다. 스템을 일부만 추출해도 전체 믹스에 필요한 클립은 제공한다. 원하는 보컬을 OpenUtau에서 WAV로 렌더한 뒤 [보컬 안내](vocals.md)에 따라 오디오 트랙에 연결할 수 있다. `sf2_path`로 이번 렌더에만 다른 SF2 뱅크를 적용할 수 있다. SF2와 음원은 각각 최대 512 MiB다. WAV·MP3·FLAC·Ogg·WebM 중 설치된 Chromium이 디코딩할 수 있는 모노 또는 스테레오 파일을 쓴다.
+
+### 결과 읽기
+
+- `files`는 파일별 절대 경로와 바이트 수를 담는다. 기본 출력 폴더는 `renders`다. 같은 파일이 있으면 번호를 덧붙여 보존한다.
+- `formats`의 기본값은 `["mp3"]`다. MP3는 192·256·320 kbps 중 선택하며 기본값은 192다. `wav`는 16비트 PCM, `wav24`는 24비트 PCM, `wav32`는 32비트 부동소수점이다.
+- `midi`는 표준 MIDI 악보, `ustx`는 보컬이 있는 곡의 OpenUtau 프로젝트, `od`는 활성 openDAW 트랙만 담는 프로젝트다. MIDI·USTX만 요청하면 음원 없이 Node.js에서 즉시 내보낸다. 오디오 클립 파일 자체는 두 악보에 포함되지 않는다.
+- `stems`와 `tracks`는 모두 곡 시작점부터 같은 길이의 48 kHz 스테레오 32비트 부동소수점 WAV다. 믹서·버스 게인을 거친 신호를 마스터 게인, 전체 음량 보정, 끝 페이드와 리미터 적용 전에 저장한다. 개별 트랙은 킥 사이드체인 타이밍을 유지하며 순서대로 다시 렌더한다. 공유 이펙트, 악기별 난수, 리미터 때문에 파일을 합쳐도 마스터와 완전히 같지 않을 수 있다.
+- `metrics.lufs`는 전체 마스터에서 측정한 통합 라우드니스다. `peakDbfs`는 샘플 피크, `truePeakDbtp`는 4배 오버샘플링으로 추정한 최대 피크다. `gainReductionDb`는 최대 리미터 감쇄량이다. MP3 인코딩 전 값이다.
+- `analyze:true`의 `analysis.buses`는 마스터링 전 엔진별 신호를, `analysis.sections`는 마스터링 후 구간별 신호를 측정한다. `leftRmsDbfs`와 `rightRmsDbfs`로 좌우 편차를 확인한다. `correlation`이 음수인 구간은 모노 합산 시 소리가 줄어드는지 확인한다. 무음처럼 계산할 수 없는 값은 `null`이다.
+
+한 서버는 한 번에 한 곡의 오디오를 렌더한다. 3분짜리 스테레오 32비트 파일은 하나당 약 66 MiB다. 긴 프로젝트는 `track_ids`로 나눠 내보내면 시간과 디스크 사용량을 줄일 수 있다. 작업 중 MCP의 `notifications/cancelled` 요청으로 렌더를 중단할 수 있다.
+
+## 독립 실행과 테스트
+
+```sh
+python3 scripts/render-v4-headless.py --json session.json --out-dir renders --format wav24,midi,ustx --clip take1=voice.wav --analyze
+python3 scripts/render-v4-headless.py --midi demo.mid --out-dir renders --format wav32,stems
+python3 scripts/render-v4-headless.py --json session.json --format tracks --track keys --track vox --clip take1=voice.wav
+```
+
+CLI는 기본적으로 소스 트리에서 실행한다. `npm run build:pages`를 실행한 뒤 `--static-dir dist-pages`를 지정하면 분할 SF2를 포함한 정적 빌드를 검사할 수 있다. `--validate-only --analyze`를 함께 주면 파일을 만들지 않고 렌더 결과를 측정한다. 이 Python CLI는 MCP의 경로 설정과 별개로 실행되며 항상 Playwright를 사용한다.
+
+```sh
+node --test tests/mcp-studio.test.js
+ACID310_RENDER_TEST=1 node --test tests/mcp-studio.test.js
+```
+
+두 번째 명령은 렌더러까지 확인한다. Windows PowerShell에서는 `$env:ACID310_RENDER_TEST='1'`을 설정한 뒤 첫 명령을 실행한다.

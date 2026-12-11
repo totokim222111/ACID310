@@ -1,7 +1,8 @@
-// Builds a 100% static Cloudflare Pages deployment directory (`dist-pages/`) for ACID-309 v4!
+// Builds a 100% static Cloudflare Pages deployment directory (`dist-pages/`) for ACID310
 // - Generates `_headers` with COOP/COEP/CORP so SharedArrayBuffer (openDAW Rust/WASM) works on *.pages.dev
 // - Splits GeneralUser-GS.sf2 (30.82 MiB) into 2 lossless chunks (< 16 MiB each) under Cloudflare's 25 MiB per-file limit
 // - Copies `/v4-core/*.js`, `/css/`, `/v4/`, and `index.html` cleanly
+import { engineSdk } from '../src/server/engine-sdk.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,12 +29,15 @@ function copyTree(src, dst, filterFn = () => true) {
 
 // 1. Copy static web assets (skip raw >25MiB .sf2 and test-harness.html)
 fs.copyFileSync(path.join(ROOT, 'public/index.html'), path.join(DIST, 'index.html'));
+copyTree(path.join(ROOT, 'public/fonts'), path.join(DIST, 'fonts'));
 copyTree(path.join(ROOT, 'public/css'), path.join(DIST, 'css'));
 copyTree(path.join(ROOT, 'public/v4'), path.join(DIST, 'v4'), (full, entry) => {
-  if (entry.name === 'test-harness.html') return false;
+  if (['test-harness.html', 'v4-engine.bundle.js'].includes(entry.name)) return false;
   if (entry.name.endsWith('.sf2') || entry.name.endsWith('.map')) return false;
   return true;
 });
+
+fs.writeFileSync(path.join(DIST, 'v4/vendor/acid310-sdk.js'), engineSdk());
 
 // 2. Copy shared v4 core pure-ESM modules to /v4-core/
 copyTree(path.join(ROOT, 'src/v4'), path.join(DIST, 'v4-core'), (_, entry) =>
@@ -60,7 +64,7 @@ fs.writeFileSync(path.join(sf2OutDir, 'sf2-manifest.json'), JSON.stringify({
 // 4. Write static-mode config & Cloudflare Pages _headers (COOP/COEP for SharedArrayBuffer!)
 fs.writeFileSync(path.join(DIST, 'v4-static-config.json'), JSON.stringify({
   staticMode: true,
-  githubUrl: 'https://github.com/totokim222111/acid-309',
+  githubUrl: 'https://github.com/totokim222111/ACID310',
   sf2Manifest: '/v4/vendor/soundfonts/sf2-manifest.json',
 }, null, 2));
 

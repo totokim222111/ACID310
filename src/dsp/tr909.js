@@ -1,6 +1,6 @@
 import { decayFactor, diodeClip, onePole, seededNoise, softClip, TAU } from './math.js';
 import { DRUMS, DRUM_DEFAULTS, DRUM_KITS, DRUM_KIT_DEFAULT, DRUM_REVERB_DEFAULT } from './settings.js';
-import { getDrumSampleKit } from './tr909-samples.js';
+import { getCalibratedKit } from './tr909-calibration.js';
 
 class Bandpass {
   constructor(sampleRate) {
@@ -276,7 +276,7 @@ export class TR909Kit {
   setKit(kitId) {
     if (!DRUM_KITS.includes(kitId)) return false;
     this.kit = kitId;
-    const samples = getDrumSampleKit(kitId);
+    const samples = getCalibratedKit(kitId);
     // Voices already sounding finish on their original source.
     for (const voice of this.voiceList) voice.sample = samples?.[voice.id];
     return true;

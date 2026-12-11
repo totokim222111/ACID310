@@ -44,7 +44,13 @@ function stereoFramePeaks(left, right, callback) {
   }
 }
 
-export function limitStereo([left, right], sampleRate = 48000, ceilingDb = -.8) {
+export function measureTruePeakDb(left, right) {
+  let peak = 0;
+  stereoFramePeaks(left, right, value => { peak = Math.max(peak, value); });
+  return db(peak);
+}
+
+export function limitStereo([left, right], sampleRate = 48000, ceilingDb = -.8, report) {
   const ceiling = amp(ceilingDb);
   const lookahead = Math.max(1, Math.round(.004 * sampleRate));
   const release = Math.exp(-1 / (.065 * sampleRate));
@@ -53,28 +59,46 @@ export function limitStereo([left, right], sampleRate = 48000, ceilingDb = -.8) 
   stereoFramePeaks(left, right, (peak, index) => { peaks[index] = peak; });
 
   // Sliding maximum over the lookahead window, followed by a soft knee around the ceiling.
-  const deque = new Int32Array(left.length);
+  const width = lookahead + 2;
+  const deque = new Int32Array(width);
   let head = 0;
   let tail = 0;
   let gain = 1;
   for (let i = 0; i < left.length + lookahead; i++) {
     if (i < left.length) {
-      while (head < tail && peaks[deque[tail - 1]] <= peaks[i]) tail--;
-      deque[tail++] = i;
+      while (head < tail && peaks[deque[(tail - 1) % width]] <= peaks[i]) tail--;
+      deque[tail++ % width] = i;
     }
     const out = i - lookahead;
     if (out < 0) continue;
-    while (head < tail && deque[head] < out) head++;
-    const over = db((peaks[deque[head]] ?? 0) / ceiling);
+    while (head < tail && deque[head % width] < out) head++;
+    const over = db((peaks[deque[head % width]] ?? 0) / ceiling);
     const reduction = over > 1 ? over : over > -1 ? (over + 1) ** 2 / 4 : 0;
     const target = amp(-reduction);
     gain = target < gain ? target : target + release * (gain - target);
     envelope[out] = gain;
   }
+  // A causal average of the lookahead envelope reaches full attenuation by
+  // the transient. Sudden gain steps in the middle of a bass cycle click.
+  const smooth = Math.max(1, Math.floor(lookahead * .75));
+  const history = new Float32Array(smooth).fill(envelope[0] ?? 1);
+  let sum = smooth * history[0];
+  let minGain = 1;
+  for (let i = 0; i < envelope.length; i++) {
+    const slot = i % smooth;
+    sum += envelope[i] - history[slot];
+    history[slot] = envelope[i];
+    envelope[i] = sum / smooth;
+    minGain = Math.min(minGain, envelope[i]);
+  }
   const output = [left.map((sample, i) => sample * envelope[i]), right.map((sample, i) => sample * envelope[i])];
   let peak = 0;
   stereoFramePeaks(...output, (value) => { peak = Math.max(peak, value); });
   if (peak > ceiling) for (const channel of output) for (let i = 0; i < channel.length; i++) channel[i] *= ceiling / peak * .9999999;
+  if (report) {
+    report.truePeakDbtp = db(Math.min(peak, ceiling));
+    report.gainReductionDb = -db(minGain * Math.min(1, ceiling / peak));
+  }
   return output;
 }
 
@@ -141,26 +165,40 @@ export function measureStereoMetrics(left, right, sampleRate = 48000) {
 
 export function encodeStereoWav(left, right, sampleRate, bitDepth = 16) {
   if (left.length !== right.length) throw new RangeError('WAV channels must have the same frame count.');
-  if (bitDepth !== 16 && bitDepth !== 24) throw new RangeError('PCM bit depth must be 16 or 24.');
+  if (![16, 24, 32].includes(bitDepth)) throw new RangeError('WAV supports PCM16, PCM24 or Float32.');
   if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000) throw new RangeError('Invalid WAV sample rate.');
   const stride = bitDepth / 4;
+  const floating = bitDepth === 32;
+  const header = floating ? 56 : 44;
   const size = left.length * stride;
-  if (size > 0xffffffff - 36) throw new RangeError('WAV exceeds the RIFF size limit.');
-  const wav = new Uint8Array(44 + size);
+  if (size > 0xffffffff - (header - 8)) throw new RangeError('WAV exceeds the RIFF size limit.');
+  const wav = new Uint8Array(header + size);
   const view = new DataView(wav.buffer);
   const label = (text, offset) => wav.set(new TextEncoder().encode(text), offset);
   label('RIFF', 0);
-  view.setUint32(4, 36 + size, true);
+  view.setUint32(4, header - 8 + size, true);
   label('WAVEfmt ', 8);
   view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
+  view.setUint16(20, floating ? 3 : 1, true);
   view.setUint16(22, 2, true);
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * stride, true);
   view.setUint16(32, stride, true);
   view.setUint16(34, bitDepth, true);
-  label('data', 36);
-  view.setUint32(40, size, true);
+  if (floating) {
+    label('fact', 36);
+    view.setUint32(40, 4, true);
+    view.setUint32(44, left.length, true);
+  }
+  label('data', header - 8);
+  view.setUint32(header - 4, size, true);
+  if (floating) {
+    for (let i = 0, pos = header; i < left.length; i++, pos += 8) {
+      view.setFloat32(pos, left[i], true);
+      view.setFloat32(pos + 4, right[i], true);
+    }
+    return wav;
+  }
   const max = 2 ** (bitDepth - 1);
   for (let i = 0, pos = 44; i < left.length; i++) {
     const l = Math.max(-max, Math.min(max - 1, Math.round(left[i] * max)));

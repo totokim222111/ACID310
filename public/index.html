@@ -2,221 +2,132 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ACID-309</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14161b">
+  <title>ACID310</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237bf5ca'/%3E%3Cpath d='M5 19h4l4-12 5 18 4-12 2 6h4' stroke='%2314161b' stroke-width='3' fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/v4/v4.css">
 </head>
 <body>
-  <div id="v4Shell" class="v4-shell">
-    <!-- 상단 바 -->
-    <header class="topbar" aria-label="ACID-309 v4 상단 바">
-      <div class="brand-group">
-        <a class="brand-home" href="/" title="ACID-309 v4 LLM 작곡 스튜디오">
-          <span class="brand-led" aria-hidden="true"></span>
-          <span class="brand-title">ACID-309</span>
-          <span class="brand-rev mono">V4</span>
-        </a>
-        <nav class="nav-switch" aria-label="외부 링크">
-          <a class="nav-tab" href="/live/" data-node-only>
-            <span class="nav-dot" aria-hidden="true"></span>
-            <span>303·909 라이브</span>
-          </a>
-          <a class="nav-tab" href="https://github.com/totokim222111/acid-309" target="_blank" rel="noopener noreferrer">
-            <span class="nav-dot" aria-hidden="true"></span>
-            <span>GitHub</span>
-          </a>
-        </nav>
+  <header>
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 19h4l4-12 5 18 4-12 2 6h3" fill="none" stroke="#14161b" stroke-width="3" stroke-linejoin="round"/></svg>ACID<span>310</span></h1>
+    <button id="projects" class="quiet" title="새 곡, 예제, 프로젝트 열기"><i data-icon="folder"></i><span id="songTitle">프로젝트</span><i data-icon="down"></i></button>
+    <div class="row edits">
+      <button id="undo" class="quiet" title="실행 취소 (Ctrl+Z)" aria-label="실행 취소" disabled><i data-icon="undo"></i></button>
+      <button id="redo" class="quiet" title="다시 실행 (Ctrl+Shift+Z)" aria-label="다시 실행" disabled><i data-icon="redo"></i></button>
+    </div>
+    <div class="spacer"></div>
+    <button id="ai" class="quiet" title="작곡 요청문과 AI 응답"><i data-icon="spark"></i>AI 작곡</button>
+    <button id="history" class="quiet" title="브라우저 작업 내역" aria-label="작업 내역"><i data-icon="history"></i><span>작업 내역</span></button>
+    <button id="save" title="브라우저에 저장 (Ctrl+S)" aria-label="저장"><i data-icon="save"></i><span>저장</span></button>
+    <button id="export" class="accent" aria-label="내보내기"><i data-icon="export"></i><span>내보내기</span></button>
+  </header>
+
+  <section class="transport" aria-label="재생 조작">
+    <div class="row controls">
+      <button class="quiet" id="rewind" aria-label="맨 앞으로" title="맨 앞으로"><i data-icon="rewind"></i></button>
+      <button class="quiet" id="btnStop" title="정지" aria-label="정지"><i data-icon="stop"></i></button>
+      <button id="btnPlay" class="accent" title="재생 / 일시 정지 (Space)" aria-label="재생" disabled><i data-icon="play"></i></button>
+      <button class="quiet" id="btnLoop" title="전체 반복" aria-label="전체 반복" aria-pressed="false"><i data-icon="loop"></i></button>
+    </div>
+    <div class="clock mono"><strong id="timeCur">00:00.0</strong><span id="timeDur"></span></div>
+    <div class="transport-info">
+      <label><input id="bpm" type="number" min="40" max="220" step="any" aria-label="템포">BPM</label>
+      <button id="key" class="quiet" title="곡 설정"></button>
+      <label>스윙<input id="swing" type="number" min="50" max="72" step="any" aria-label="스윙 비율">%</label>
+    </div>
+    <div class="scope"><canvas id="scopeCanvas" width="960" height="104" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="100" step="any" value="0" aria-label="재생 위치"></div>
+    <button id="master" class="quiet mono" title="마스터 설정"><span id="lufs">— LUFS</span><span id="peak">— dBFS</span></button>
+  </section>
+
+  <main>
+    <div id="work">
+      <section class="arrange" aria-label="편곡">
+        <div class="tools">
+          <h2>편곡</h2><span id="songSpecs"></span>
+          <div class="spacer"></div>
+          <button id="addTrack"><i data-icon="plus"></i>트랙</button>
+          <button id="addSection"><i data-icon="plus"></i>구간</button>
+          <button id="zoomOut" class="quiet" aria-label="축소" title="축소"><i data-icon="minus"></i></button>
+          <button id="zoomIn" class="quiet" aria-label="확대" title="확대"><i data-icon="plus"></i></button>
+          <button id="showInspector" class="quiet" aria-label="트랙 설정" title="트랙 설정"><i data-icon="sliders"></i></button>
+        </div>
+        <div id="arranger" tabindex="0" aria-label="트랙과 구간 타임라인">
+          <div id="timeline"></div>
+        </div>
+      </section>
+      <section class="editor" aria-label="패턴 편집">
+        <div class="tools editor-tools">
+          <div class="row tabs" id="editTabs">
+            <button data-tab="roll" class="quiet"><i data-icon="notes"></i>피아노 롤</button>
+            <button data-tab="mix" class="quiet"><i data-icon="sliders"></i>믹서</button>
+            <button data-tab="section" class="quiet"><i data-icon="bars"></i>구간</button>
+          </div>
+          <div class="spacer"></div>
+          <select id="section" aria-label="편집 구간"></select>
+          <button id="sectionLoop" class="quiet" aria-pressed="false" title="선택 구간 반복" aria-label="선택 구간 반복"><i data-icon="loop"></i></button>
+        </div>
+        <div id="editor"></div>
+      </section>
+    </div>
+    <aside id="inspector" aria-label="트랙 설정"></aside>
+    <button id="shade" hidden aria-label="트랙 설정 닫기"></button>
+  </main>
+
+  <footer>
+    <progress id="progress" max="1" value="0"></progress>
+    <span id="renderStatus" role="status">오디오 준비 중…</span>
+    <button class="quiet" id="render"><i data-icon="wave"></i>렌더</button>
+    <div class="spacer"></div>
+    <span class="mono" id="position"></span>
+    <span class="mono">48 kHz · Stereo</span>
+    <a href="/live/" data-node-only>303·909 라이브</a>
+    <a href="https://github.com/totokim222111/ACID310" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
+
+  <dialog id="panel">
+    <div class="dialog-title"><h2 id="heading"></h2><button id="close" class="quiet" aria-label="닫기"><i data-icon="close"></i></button></div>
+    <section id="content"></section>
+    <section id="composer" hidden>
+      <div class="row tabs">
+        <button class="quiet" data-mode="compose">새 곡</button>
+        <button class="quiet" data-mode="revise">현재 곡 수정</button>
+        <button class="quiet" data-mode="json" id="tabJsonInput">JSON 입력</button>
       </div>
-
-      <div class="topbar-actions">
-        <button id="btnDownloadMp3Top" class="hw-btn" type="button" disabled title="192 kbps 48kHz 스테레오 MP3 브라우저 로컬 인코딩 다운로드">MP3 192k</button>
-        <button id="btnDownloadWavTop" class="hw-btn hw-btn-accent" type="button" disabled>WAV 다운로드</button>
+      <div id="compose">
+        <div class="row"><select id="lengthMode" aria-label="곡 길이 단위"><option value="seconds">시간</option><option value="bars">마디</option></select><div class="row" id="lengths"></div></div>
+        <textarea id="promptDesc" rows="5" aria-label="곡 설명" placeholder="원하는 분위기, 장르, 악기, 가사를 적어 주세요."></textarea>
+        <div class="row wrap" id="ideas"></div>
+        <p>요청문을 복사해 ChatGPT 등에서 답을 받으세요. 받은 답을 JSON 입력 탭에 붙여 넣으면 곡이 열립니다.</p>
+        <button id="btnCopyPrompt" class="accent">LLM 요청문 복사</button>
       </div>
-    </header>
-
-    <!-- 메인 2단 작업대 (모바일에서는 세로 1단 자동 전환) -->
-    <main class="studio-grid">
-      <!-- 좌측: 1. 요청문 생성 + 2. AI 응답 입력 & 작업 내역 -->
-      <div class="col-compose">
-        <!-- 패널 1: 길이 선택 + 자연어 설명 → LLM 요청문 복사 -->
-        <section class="hw-panel" aria-labelledby="headingPrompt">
-          <span class="panel-stripe" aria-hidden="true"></span>
-          <div class="panel-head">
-            <h1 id="headingPrompt" class="panel-title">1. 만들고 싶은 곡 설명 · 요청문 생성</h1>
-          </div>
-
-          <div class="length-bar">
-            <div id="lenQuickPills" class="quick-pills" role="group" aria-label="곡 길이 선택"></div>
-          </div>
-
-          <label class="sr-only" for="promptDesc">만들고 싶은 곡 자연어 설명</label>
-          <textarea id="promptDesc" class="hw-textarea" rows="4" placeholder="원하는 분위기, 장르, 악기, 전개를 편하게 적으세요. (예: 비 오는 밤 카페에서 듣기 좋은 잔잔한 피아노 재즈힙합 / 신나고 경쾌한 여름 드라이브 디스코 EDM)"></textarea>
-
-          <div class="idea-row" aria-label="예시 설명 빠르게 채우기">
-            <button class="idea-chip" type="button" data-idea="jazzhop">재즈힙합·붐뱁</button>
-            <button class="idea-chip" type="button" data-idea="trance">업리프팅 트랜스</button>
-            <button class="idea-chip" type="button" data-idea="funkedm">펑크·디스코 EDM</button>
-            <button class="idea-chip" type="button" data-idea="bigbeat">브레이크비트·빅비트</button>
-            <button class="idea-chip" type="button" data-idea="cinematic">시네마틱 피아노·스트링</button>
-          </div>
-
-          <div class="action-row">
-            <button id="btnCopyPrompt" class="hw-btn hw-btn-accent hw-btn-lg" type="button">LLM 요청문 복사</button>
-            <span id="copyPromptStatus" class="inline-status mono" role="status" aria-live="polite"></span>
-          </div>
-        </section>
-
-        <!-- 패널 2: AI 응답 입력 & 브라우저 로컬 작업 내역 -->
-        <section id="panelJson" class="hw-panel" aria-labelledby="headingJson">
-          <span class="panel-stripe panel-stripe-cyan" aria-hidden="true"></span>
-          <div class="panel-head">
-            <div class="panel-title-tabs">
-              <h2 id="headingJson" class="panel-title">2. AI 응답 입력 · 작업 내역</h2>
-              <div class="seg-group" role="tablist" aria-label="응답 입력과 저장된 작업 내역 전환">
-                <button id="tabJsonInput" class="seg-btn is-active" type="button" role="tab" aria-selected="true">응답 입력</button>
-                <button id="tabWorkHistory" class="seg-btn" type="button" role="tab" aria-selected="false">작업 내역 <span id="historyCountBadge" class="mono">(0)</span></button>
-              </div>
-            </div>
-            <div id="jsonHeadTools" class="head-tools">
-              <button id="btnClearJson" class="hw-btn hw-btn-xs" type="button">지우기</button>
-            </div>
-            <div id="historyHeadTools" class="head-tools" hidden>
-              <button id="btnClearHistory" class="hw-btn hw-btn-xs" type="button">전체 삭제</button>
-            </div>
-          </div>
-
-          <div id="paneJsonInput" class="sub-pane">
-            <label class="sr-only" for="jsonInput">AI가 생성한 JSON 응답 붙여넣기</label>
-            <textarea id="jsonInput" class="hw-textarea mono json-box" rows="7" spellcheck="false" placeholder="ChatGPT·Claude·Gemini가 만들어 준 응답을 그대로 붙여넣으세요. 설명 글이나 코드 블록이 섞여 있어도 곡 데이터만 자동으로 꺼내 재생하고 작업 내역에 저장합니다."></textarea>
-
-            <div class="action-row">
-              <button id="btnRenderJson" class="hw-btn hw-btn-accent hw-btn-lg" type="button">불러오기 &amp; 재생</button>
-              <button id="btnCopyFeedback" class="hw-btn hw-btn-warn" type="button" hidden>수정 피드백 복사</button>
-            </div>
-
-            <div id="diagStrip" class="diag-strip" role="status" aria-live="polite">
-              <span class="diag-dot" aria-hidden="true"></span>
-              <span id="diagText">AI 응답을 붙여넣고 '불러오기 &amp; 재생'을 누르면 바로 음악이 생성됩니다.</span>
-            </div>
-            <ul id="diagList" class="diag-list" hidden></ul>
-          </div>
-
-          <div id="paneWorkHistory" class="sub-pane" hidden>
-            <div id="historyEmpty" class="history-empty">
-              저장된 작업 내역이 없습니다. AI 응답을 불러오면 이 브라우저에 자동 보관되어 이전 버전과 수정 버전을 언제든 다시 재생·비교할 수 있습니다.
-            </div>
-            <div id="historyList" class="history-list" aria-label="브라우저에 저장된 과거 작곡 작업 목록"></div>
-            <div class="history-foot mono">브라우저 로컬 캐시(IndexedDB) 저장 · 서버 전송 없음 · 최대 50곡 보관</div>
-          </div>
-        </section>
+      <div id="revise" hidden>
+        <p id="revTargetBadge"></p>
+        <textarea id="revisionInput" rows="4" aria-label="수정 지시" placeholder="후렴을 한 번 더 반복하고 마지막에 피아노 솔로를 추가해 줘."></textarea>
+        <div class="row wrap" id="revisions"></div>
+        <p>현재 악보와 수정 요청을 함께 복사합니다. 외부 AI에 전달할 내용을 먼저 확인해 주세요.</p>
+        <button id="btnCopyRevision" class="accent">수정 요청문 복사</button>
       </div>
-
-      <!-- 우측: 샘플 A/B/C + 오디오 플레이어 + 3. 자연어로 곡 수정하기 -->
-      <div class="col-monitor">
-        <section class="hw-panel panel-monitor" aria-label="오디오 플레이어">
-          <!-- 샘플 A / B / C 빠른 전환 바 -->
-          <div class="sample-bar" id="sampleQuickBar" role="group" aria-label="대표 샘플 A B C 빠른 재생">
-            <button class="sample-btn is-active" type="button" data-sample-id="sample-a">
-              <span class="sample-tag mono">샘플 A</span>
-              <span class="sample-name">재즈힙합·붐뱁</span>
-              <span class="sample-meta mono">92 BPM</span>
-            </button>
-            <button class="sample-btn" type="button" data-sample-id="sample-b">
-              <span class="sample-tag mono">샘플 B</span>
-              <span class="sample-name">업리프팅 트랜스</span>
-              <span class="sample-meta mono">138 BPM</span>
-            </button>
-            <button class="sample-btn" type="button" data-sample-id="sample-c">
-              <span class="sample-tag mono">샘플 C</span>
-              <span class="sample-name">펑크·디스코 EDM</span>
-              <span class="sample-meta mono">124 BPM</span>
-            </button>
-          </div>
-
-          <!-- Dark OLED Player -->
-          <div class="oled-bay">
-            <div class="oled-top">
-              <div class="oled-song-meta">
-                <strong id="songTitle" class="oled-title">초기화 중…</strong>
-                <span id="songSpecs" class="oled-sub mono">48 kHz 스테레오</span>
-              </div>
-            </div>
-
-            <div class="oled-transport">
-              <div class="transport-left">
-                <button id="btnPlay" class="oled-btn oled-btn-play" type="button" disabled>
-                  <span class="led-dot" aria-hidden="true"></span>
-                  <span id="btnPlayText">재생</span>
-                </button>
-                <button id="btnStop" class="oled-btn" type="button" disabled>정지</button>
-                <button id="btnLoop" class="oled-btn is-on" type="button" aria-pressed="true">루프</button>
-              </div>
-              <div class="transport-right">
-                <button id="btnExportWav" class="oled-btn oled-btn-primary mono" type="button" disabled>48kHz WAV</button>
-                <button id="btnExportMp3" class="oled-btn oled-btn-mp3 mono" type="button" disabled title="192 kbps 48kHz 스테레오 MP3 브라우저 로컬 인코딩 다운로드">192k MP3</button>
-                <button id="btnExportMidi" class="oled-btn mono" type="button" disabled>MIDI</button>
-              </div>
-            </div>
-
-            <div class="scope-row">
-              <canvas id="scopeCanvas" class="scope-canvas" width="960" height="104" aria-label="실시간 오디오 파형 및 주파수 스펙트럼"></canvas>
-            </div>
-
-            <!-- 편곡 구간 타임라인 -->
-            <div class="timeline-block">
-              <div class="timeline-head">
-                <span id="timeCur" class="mono time-read">00:00.0</span>
-                <span id="liveSectionReadout" class="mono live-readout">대기 중</span>
-                <span id="timeDur" class="mono time-read">00:00.0</span>
-              </div>
-              <div id="sectionBar" class="section-bar" role="slider" tabindex="0" aria-label="곡 구간 및 재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div id="sectionBlocks" class="section-blocks"></div>
-                <div id="seekFill" class="seek-fill"></div>
-                <div id="seekHead" class="seek-head"></div>
-              </div>
-            </div>
-
-            <!-- 렌더 진행 바 & 상태 -->
-            <div class="oled-foot">
-              <div class="progress-wrap">
-                <div class="progress-track"><div id="renderFill" class="progress-fill"></div></div>
-                <span id="renderStatus" class="mono status-msg">엔진 초기화 중…</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 패널 3: 들은 곡을 자연어로 추가 수정 요청 → 새 JSON 다시 넣기 -->
-        <section class="hw-panel revision-panel" aria-labelledby="headingRevision">
-          <span class="panel-stripe panel-stripe-amber" aria-hidden="true"></span>
-          <div class="panel-head">
-            <h2 id="headingRevision" class="panel-title">3. 이 곡을 자연어로 수정하기</h2>
-            <span id="revTargetBadge" class="mono meta-pill">수정 대상: 대기 중</span>
-          </div>
-
-          <label class="sr-only" for="revisionInput">현재 곡에서 바꾸고 싶은 점 자연어 설명</label>
-          <textarea id="revisionInput" class="hw-textarea rev-textarea" rows="3" placeholder="지금 들리는 곡에서 바꾸고 싶은 점을 편하게 적으세요. (예: 드럼을 더 신나게 하고 후반부 드롭을 더 강렬하게 터뜨려줘 / 피아노를 더 잔잔하게 바꾸고 길이를 2배로 늘려줘)"></textarea>
-
-          <div class="idea-row" aria-label="자주 쓰는 수정 요청 빠르게 채우기">
-            <button class="idea-chip rev-chip" type="button" data-rev="faster">더 신나고 빠르게</button>
-            <button class="idea-chip rev-chip" type="button" data-rev="calm">더 잔잔·감성적으로</button>
-            <button class="idea-chip rev-chip" type="button" data-rev="drop">드롭 더 강렬하게</button>
-            <button class="idea-chip rev-chip" type="button" data-rev="melody">멜로디 더 화려하게</button>
-            <button class="idea-chip rev-chip" type="button" data-rev="double">길이 2배로 늘리기</button>
-            <button class="idea-chip rev-chip" type="button" data-rev="rhythm">드럼·베이스 강조</button>
-          </div>
-
-          <div class="action-row">
-            <button id="btnCopyRevision" class="hw-btn hw-btn-accent hw-btn-lg" type="button" disabled>수정 요청문 복사</button>
-            <button id="btnJumpToPaste" class="hw-btn hw-btn-cyan" type="button" hidden>새 응답 붙여넣기 →</button>
-            <span id="copyRevStatus" class="inline-status mono" role="status" aria-live="polite"></span>
-          </div>
-        </section>
+      <div id="json" hidden>
+        <div class="row">
+          <button id="currentJson">현재 악보 넣기</button><button id="readJson">파일 열기</button>
+          <button id="clearJson" class="quiet">지우기</button>
+        </div>
+        <textarea id="jsonInput" rows="12" class="mono" spellcheck="false" aria-label="곡 JSON" placeholder="AI가 작성한 응답 또는 JSON 악보를 붙여 넣으세요."></textarea>
+        <div class="row wrap">
+          <button id="btnRenderJson" class="accent">불러와 재생</button>
+          <button id="applyJson">악보만 열기</button>
+          <button id="btnCopyFeedback" hidden>수정 피드백 복사</button>
+        </div>
+        <div id="diagStrip"><p id="diagText" role="status"></p><ul id="diagList"></ul></div>
       </div>
-    </main>
-  </div>
-
+    </section>
+    <p id="message" role="status"></p>
+  </dialog>
+  <input type="file" id="audioFile" hidden accept="audio/*,.wav,.mp3,.flac,.ogg">
+  <input type="file" id="jsonFile" hidden accept=".zip,.mid,.midi,.json,application/json,text/plain">
+  <input type="file" id="bankFile" hidden accept=".sf2">
   <script src="/v4/v4-app.js" type="module"></script>
 </body>
 </html>

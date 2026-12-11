@@ -1,6 +1,6 @@
 # Third-party licenses
 
-ACID-309 source is licensed under the [GNU Affero General Public License v3.0](LICENSE). The following upstream components retain their own licenses.
+ACID310 and its upstream ACID-309 source are licensed under the [GNU Affero General Public License v3.0](LICENSE). The following upstream components retain their own licenses.
 
 ## openDAW
 

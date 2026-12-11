@@ -4,7 +4,7 @@ import { DEFAULT_HOST, studioPort } from './config.js';
 export async function loadSongToStudio(input, { renderAudio = true, sampleRate, analyze } = {}) {
   const validation = validateAndNormalizeSong(input);
   if (!validation.valid) return { loaded: false, validation, analysis: null };
-  const base = process.env.ACID309_STUDIO_URL?.trim().replace(/\/+$/, '') || `http://${DEFAULT_HOST}:${studioPort()}`;
+  const base = (process.env.ACID310_STUDIO_URL ?? process.env.ACID309_STUDIO_URL)?.trim().replace(/\/+$/, '') || `http://${DEFAULT_HOST}:${studioPort()}`;
   const url = `${base}/api/song`;
   try {
     const response = await fetch(url, {

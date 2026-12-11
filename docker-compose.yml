@@ -1,18 +1,18 @@
 # Synology Container Manager / Docker Compose 배포용
-# 경로: /volume1/docker/acid309
-name: acid309
+# 경로: /volume1/docker/acid310
+name: acid310
 
 services:
-  acid309:
+  acid310:
     image: node:22-alpine
-    container_name: acid309
-    user: "${ACID309_UID:-1026}:${ACID309_GID:-100}"
+    container_name: acid310
+    user: "${ACID310_UID:-1026}:${ACID310_GID:-100}"
     working_dir: /srv
     command: ["node", "/srv/bin/acid309.js", "serve", "--port", "3090"]
     # NAS의 Docker 주소 풀 고갈을 피하기 위해 기본 bridge 네트워크 사용
     network_mode: bridge
     ports:
-      - "127.0.0.1:${ACID309_HOST_PORT:-62080}:3090"
+      - "127.0.0.1:${ACID310_HOST_PORT:-62081}:3090"
     volumes:
       - ./package.json:/srv/package.json:ro
       - ./bin:/srv/bin:ro
@@ -23,10 +23,10 @@ services:
     environment:
       TZ: Asia/Seoul
       NODE_ENV: production
-      ACID309_HOST: "0.0.0.0"
-      ACID309_PORT: "3090"
-      ACID309_ALLOWED_HOSTS: "${ACID309_ALLOWED_HOSTS:-localhost,127.0.0.1}"
-      ACID309_RENDER_DIR: "/srv/renders"
+      ACID310_HOST: "0.0.0.0"
+      ACID310_PORT: "3090"
+      ACID310_ALLOWED_HOSTS: "${ACID310_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      ACID310_RENDER_DIR: "/srv/renders"
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

@@ -1,6 +1,8 @@
+import { STUDIO_INSTRUMENTS } from './studio-instruments.js';
+import { mixProfile } from './calibration.js';
 import {
   AUTOMATION_PARAMS, DELAY_PARAMS, DRUMS, MASTER_PARAMS, OPENDAW_INSTRUMENTS,
-  PITCH_CLASSES, REVERB_PARAMS, SCALES, SF2_PRESETS, TRACK_PARAMS, isDrumTrack,
+  HUMANIZE_PARAMS, VOICE_PARAMS, PITCH_CLASSES, REVERB_PARAMS, SCALES, SF2_PRESETS, TRACK_PARAMS, isDrumTrack,
 } from './v4-catalog.js';
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -133,7 +135,9 @@ function explicitEvents(input, limit, defaultPitch) {
     if (strum !== undefined && !numberIn(strum, 0, 4)
       && !(object(strum) && ((numberIn(strum.beats, 0, 4) && strum.seconds === undefined)
       || (numberIn(strum.seconds, 0, 2) && strum.beats === undefined)))) throw new RangeError('strum은 박 단위 숫자, {beats} 또는 {seconds}입니다.');
-    return { step: event.step, notes, len, vel, ...(event.slide && { slide: true }), ...(strum !== undefined && { strum }) };
+    if (event.lyric !== undefined && (typeof event.lyric !== 'string' || !event.lyric.trim()
+      || event.lyric.length > 64 || /[\u0000-\u001f]/.test(event.lyric))) throw new TypeError('lyric에는 1–64자의 한 음절 또는 발음을 입력하세요.');
+    return { step: event.step, notes, len, vel, ...(event.lyric && { lyric: event.lyric.trim() }), ...(event.slide && { slide: true }), ...(strum !== undefined && { strum }) };
   });
 }
 
@@ -215,8 +219,8 @@ export function validateAndNormalizeV4Song(input) {
       return [key, value];
     }));
   }
-  const version = 'acid309.v4';
-  if (input.version !== undefined && input.version !== version) errors.push(`version은 ${version}이어야 합니다.`);
+  const version = input.version === undefined ? 'acid310.v1' : input.version;
+  if (!['acid309.v4', 'acid310.v1'].includes(version)) errors.push('version은 acid310.v1 또는 acid309.v4입니다.');
   const title = typeof input.title === 'string' ? input.title.trim() : '';
   if (!title || title.length > 160) errors.push('title은 1–160자입니다.');
   const bpm = input.bpm;
@@ -227,10 +231,12 @@ export function validateAndNormalizeV4Song(input) {
   if (!numberIn(swing, .5, .72)) errors.push('swing은 0.50–0.72입니다.');
   const reverb = parameters(input.reverb, REVERB_PARAMS, 'reverb');
   const delay = parameters(input.delay, DELAY_PARAMS, 'delay');
-  const master = parameters(input.master, MASTER_PARAMS, 'master');
+  const master = parameters(input.master, input.master?.targetLufs === undefined ? MASTER_PARAMS
+    : { ...MASTER_PARAMS, targetLufs: { min: -24, max: -10 } }, 'master');
+  // No loudness target means preserve manual gain. Balancing alone does not override the master fader.
   const trackById = new Map();
   const tracks = [];
-  if (!Array.isArray(input.tracks) || !integerIn(input.tracks.length, 1, 12)) errors.push('tracks는 1–12개입니다.');
+  if (!Array.isArray(input.tracks) || !integerIn(input.tracks.length, 1, 32)) errors.push('tracks는 1–32개입니다.');
   else for (const entry of input.tracks) {
     if (!object(entry) || typeof entry.id !== 'string' || !idPattern.test(entry.id) || trackById.has(entry.id)) {
       errors.push('tracks의 id는 영문자/숫자로 시작하는 고유한 영문자, 숫자, -, _ 이름이어야 합니다.');
@@ -240,7 +246,23 @@ export function validateAndNormalizeV4Song(input) {
     const path = `tracks.${id}`;
     const track = { id, label: entry.label ?? id, engine, ...parameters(entry, TRACK_PARAMS, path, true) };
     if (typeof track.label !== 'string' || !track.label.trim() || track.label.length > 160) errors.push(`${path}.label은 1–160자입니다.`);
-    if (engine === 'opendaw' && Object.hasOwn(OPENDAW_INSTRUMENTS, instrument)) {
+    if (entry.humanize !== undefined) {
+      track.humanize = parameters(entry.humanize, HUMANIZE_PARAMS, path + '.humanize');
+      if (!Number.isInteger(track.humanize.seed)) errors.push(path + '.humanize.seed는 정수입니다.');
+      if (engine === 'audio') errors.push(path + ' 오디오 클립에는 humanize를 지정할 수 없습니다.');
+    }
+    if (engine === 'vocal' && (instrument === undefined || instrument === 'voice')) {
+      track.instrument = 'voice';
+      track.params = parameters(entry.params, VOICE_PARAMS, path + '.params');
+    } else if (engine === 'studio' && Object.hasOwn(STUDIO_INSTRUMENTS, preset)) {
+      track.preset = preset;
+    } else if (engine === 'audio') {
+      if (typeof entry.clipId !== 'string' || !idPattern.test(entry.clipId)) errors.push(path + '.clipId에 파일 경로 대신 클립 ID를 입력하세요.');
+      const clip = { startBeat: { min: 0, max: 1024, default: 0 }, offsetSec: { min: 0, max: 3600, default: 0 },
+        fadeInSec: { min: 0, max: 60, default: .005 }, fadeOutSec: { min: 0, max: 60, default: .02 } };
+      if (entry.lengthSec !== undefined) clip.lengthSec = { min: .001, max: 720 };
+      Object.assign(track, { clipId: entry.clipId }, parameters(entry, clip, path, true));
+    } else if (engine === 'opendaw' && Object.hasOwn(OPENDAW_INSTRUMENTS, instrument)) {
       track.instrument = instrument;
       track.params = parameters(entry.params, OPENDAW_INSTRUMENTS[instrument].params, `${path}.params`);
     } else if (engine === 'sf2' && (preset === 'custom' || Object.hasOwn(SF2_PRESETS, preset))) {
@@ -252,6 +274,7 @@ export function validateAndNormalizeV4Song(input) {
         Object.assign(track, { bank, program, isDrum });
       }
     } else errors.push(`${path}의 engine과 instrument/preset 조합이 올바르지 않습니다.`);
+    if (entry.pan === undefined && master.balance) track.pan = mixProfile(track).pan;
     tracks.push(track);
     trackById.set(id, track);
   }
@@ -279,6 +302,19 @@ export function validateAndNormalizeV4Song(input) {
       try {
         if (object(lane) && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
         const events = parseStepPattern(lane, { bars, drum });
+        if (track.engine === 'audio' && events.length) throw new TypeError('오디오 클립은 startBeat로 배치하세요.');
+        if (track.engine === 'vocal') {
+          let lastEnd = 0;
+          let outside = false;
+          for (const e of events.sort((a, b) => a.step - b.step)) {
+            if (e.notes.length !== 1 || e.step < lastEnd - 1e-7 || e.strum !== undefined)
+              throw new TypeError('보컬은 단선율입니다. 겹치는 음과 화음은 별도 트랙으로 나누세요.');
+            e.lyric ??= '아';
+            lastEnd = e.step + e.len;
+            outside ||= e.notes[0] < 45 || e.notes[0] > 81;
+          }
+          if (outside) warnings.push(path + ' 보컬 권장 음역은 A2–A5입니다.');
+        }
         if (track.instrument === 'acid303' && events.some(({ notes }) => notes.length > 1)) throw new TypeError('acid303은 한 스텝에 한 음만 연주합니다.');
         lanes[trackId] = events;
       } catch (error) { errors.push(`${path}: ${error.message}`); }
@@ -286,7 +322,7 @@ export function validateAndNormalizeV4Song(input) {
     patterns[id] = { bars, tracks: lanes };
   }
   const arrangement = [];
-  if (!Array.isArray(input.arrangement) || !integerIn(input.arrangement.length, 1, 32)) errors.push('arrangement는 1–32개 구간입니다.');
+  if (!Array.isArray(input.arrangement) || !integerIn(input.arrangement.length, 1, 128)) errors.push('arrangement는 1–128개 구간입니다.');
   else for (const [index, section] of input.arrangement.entries()) {
     const path = `arrangement[${index}]`;
     if (!object(section) || !integerIn(section.bars, 1, 128) || typeof section.pattern !== 'string' || !Object.hasOwn(patterns, section.pattern)) {
@@ -312,9 +348,16 @@ export function validateAndNormalizeV4Song(input) {
     arrangement.push({ name, bars: section.bars, pattern: section.pattern, automation });
   }
   stats.totalBars = arrangement.reduce((sum, section) => sum + section.bars, 0);
-  if (!integerIn(stats.totalBars, 2, 128)) errors.push('전체 arrangement 길이는 2–128마디입니다.');
+  if (!integerIn(stats.totalBars, 1, 256)) errors.push('전체 arrangement 길이는 1–256마디입니다.');
   stats.durationSec = numberIn(bpm, 40, 220) ? stats.totalBars * 240 / bpm : 0;
+  if (stats.durationSec > 720) errors.push('한 프로젝트는 12분까지 지원합니다.');
   stats.trackCount = tracks.length;
+  stats.studioTrackCount = tracks.filter(t => t.engine === 'studio').length;
+  stats.vocalTrackCount = tracks.filter(t => t.engine === 'vocal').length;
+  stats.audioTrackCount = tracks.filter(t => t.engine === 'audio').length;
+  for (const track of tracks) {
+    if (track.engine === 'audio' && track.startBeat >= stats.totalBars * 4) errors.push(track.id + '.startBeat가 곡 길이를 벗어났습니다.');
+  }
   stats.opendawTrackCount = tracks.filter(({ engine }) => engine === 'opendaw').length;
   stats.sf2TrackCount = tracks.filter(({ engine }) => engine === 'sf2').length;
   stats.sectionCount = arrangement.length;
@@ -336,6 +379,8 @@ export function validateAndNormalizeV4Song(input) {
         for (const event of events) {
           if (event.step >= (section.bars - bar) * 16) continue;
           count += event.notes.length;
+          if (stats.totalNotes + count > 150000)
+            return { valid: false, song: null, errors: ['반복을 포함한 음표는 150,000개 이하여야 합니다.'], warnings, stats };
           for (const note of event.notes) {
             if (drum) continue;
             melodic++;
@@ -352,7 +397,7 @@ export function validateAndNormalizeV4Song(input) {
   }
   stats.outOfScaleRatio = melodic ? outside / melodic : 0;
   stats.dynamicVariety = Math.max(0, loudest - quietest);
-  if (!stats.totalNotes) warnings.push('편곡 구간에 연주되는 음이 없습니다.');
+  if (!stats.totalNotes && !stats.audioTrackCount) warnings.push('편곡 구간에 연주되는 음이 없습니다.');
   if (stats.outOfScaleRatio > .2) warnings.push('멜로디 음의 20% 이상이 지정한 음계 밖에 있습니다.');
   if (stats.totalBars >= 8 && stats.totalNotes && textures.size === 1
     && new Set(arrangement.map(({ pattern }) => pattern)).size === 1 && !arrangement.some(({ automation }) => automation.some(({ from, to }) => from !== to))) {
@@ -371,7 +416,7 @@ export function buildFeedbackPrompt(rawText, validationResult, audioMetrics) {
   }
   if (!issues.length) return '';
   return [
-    '다음 ACID-309 v4 작곡 JSON을 수정해 주세요. 곡의 의도와 요청 길이를 유지하고 아래 문제를 해결해 주세요.',
+    '다음 ACID310 작곡 JSON을 수정해 주세요. 곡의 의도와 요청 길이를 유지하고 아래 문제를 해결해 주세요.',
     ...issues.map((issue) => `- ${issue}`),
     '설명 없이 완성된 JSON 객체 하나를 ```json 코드 블록으로 반환하세요.',
     '', '원본 입력', typeof rawText === 'string' ? rawText : JSON.stringify(rawText ?? null),

@@ -1,0 +1,2 @@
+# The exported SDK interface is verified against this exact pinned build.
+public/v4/vendor/** -text

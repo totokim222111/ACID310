@@ -11,7 +11,8 @@ if (!sources) {
 const openDawModules = join(sources, 'opendaw', 'node_modules');
 const sf2Modules = join(sources, 'sf2', 'node_modules');
 const wasmDist = join(openDawModules, '@opendaw', 'studio-core-wasm', 'dist');
-const vendor = join(root, 'public', 'v4', 'vendor');
+// Build a candidate SDK separately. Never replace the pinned runtime during development.
+const vendor = join(root, 'candidate-sdk');
 const wasm = join(vendor, 'wasm');
 const soundfonts = join(vendor, 'soundfonts');
 
@@ -26,7 +27,7 @@ await Promise.all([
 const esbuild = join(openDawModules, '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
 const args = ['src/v4/browser-engine-entry.js', '--bundle', '--format=esm', '--platform=browser', '--minify',
   `--alias:spessasynth_core=${join(sf2Modules, 'spessasynth_core', 'dist', 'index.js')}`,
-  '--outfile=public/v4/vendor/v4-engine.bundle.js'];
+  '--outfile=candidate-sdk/acid310-sdk.js'];
 const options = { cwd: root, stdio: 'inherit', env: { ...process.env, NODE_PATH: [openDawModules, sf2Modules].join(delimiter) } };
 if (process.platform === 'win32') execFileSync('cmd.exe', ['/d', '/s', '/c',
   `"${[esbuild, ...args].map((arg) => `"${arg}"`).join(' ')}"`], { ...options, windowsVerbatimArguments: true });

@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""
-Portable ACID-309 v4 Headless Music Renderer (Offline & Online).
-Used by `bin/acid309-v4-mcp.mjs` and direct CLI invocation on Windows, macOS, and Linux.
-
-- Offline-first: if local `dist-pages/` exists (run `npm run build:pages` once) or `--static-dir` is passed,
-  serves it on an ephemeral 127.0.0.1 HTTP server with COOP/COEP/CORP headers so rendering runs 100% offline.
-- Online fallback (or `--online` / `--url https://acid309.pages.dev/`): renders against the hosted static site.
-- Optional Windows browser-isolation preload: set `ACID309_CHROMIUM_ISOLATE_CJS` to preload a custom launcher hook.
-"""
+"""Offline ACID310 renderer. The CLI and MCP use the same engine as the web studio."""
 
 from __future__ import annotations
 
@@ -16,384 +8,429 @@ import json
 import mimetypes
 import os
 import re
+import secrets
 import shutil
+import signal
+import subprocess
 import sys
 import tempfile
 import threading
 import time
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_STATIC_DIR = REPO_ROOT / "dist-pages"
-DEFAULT_PROFILE = Path(os.environ.get("ACID309_CACHE_DIR") or (Path.home() / ".cache" / "acid309-v4" / "browser-profile"))
-DEFAULT_URL = "https://acid309.pages.dev/"
-VALID_FORMATS = ("mp3", "wav", "midi", "od")
-
-
-def apply_optional_isolation_preload() -> None:
-    """Optionally preload a Chromium isolation script if configured via ACID309_CHROMIUM_ISOLATE_CJS."""
-    preload = os.environ.get("ACID309_CHROMIUM_ISOLATE_CJS", "").strip()
-    if not preload:
-        return
-    preload_path = Path(preload)
-    if not preload_path.exists():
-        raise RuntimeError(f"Configured ACID309_CHROMIUM_ISOLATE_CJS not found: {preload_path}")
-    flag = f"--require={preload_path.as_posix()}"
-    cur = os.environ.get("NODE_OPTIONS", "")
-    if preload_path.name not in cur:
-        os.environ["NODE_OPTIONS"] = f"{cur} {flag}".strip()
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "public"
+BANK = "v4/vendor/soundfonts/GeneralUser-GS.sf2"
+EXTENSIONS = {
+    "mp3": ".mp3", "wav": ".wav", "wav24": ".24.wav", "wav32": ".f32.wav",
+    "midi": ".mid", "od": ".od", "ustx": ".ustx",
+}
+FORMATS = {*EXTENSIONS, "stems", "tracks"}
 
 
-def safe_slug(text: str) -> str:
-    cleaned = re.sub(r'[\\/:*?"<>|\s]+', "-", (text or "").strip())
-    cleaned = re.sub(r"-+", "-", cleaned).strip("-")
-    return cleaned[:80] or "acid309-track"
-
-
-def load_song_input(json_arg: str) -> tuple[str, str]:
-    if json_arg == "-":
-        raw = sys.stdin.read()
-    else:
-        raw = Path(json_arg).read_text(encoding="utf-8")
-    title = "acid309-track"
-    try:
-        parsed = json.loads(raw)
-        if isinstance(parsed, dict) and isinstance(parsed.get("title"), str) and parsed["title"].strip():
-            title = parsed["title"].strip()
-    except Exception:
-        m = re.search(r'"title"\s*:\s*"([^"]+)"', raw)
-        if m:
-            title = m.group(1).strip()
-    return raw, title
+def safe_slug(value: str) -> str:
+    value = re.sub(r'[\x00-\x1f\\/:*?"<>|\s]+', "-", value)[:40].strip(". -")
+    if re.match(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", value, re.I):
+        value = "_" + value
+    return value or "ACID310"
 
 
 def find_chromium_executable() -> str | None:
-    """Locate an installed Chromium/Chrome binary (explicit env, Playwright cache, or OS Chrome/Edge)."""
-    explicit = os.environ.get("ACID309_CHROMIUM_EXE", "").strip()
-    if explicit and Path(explicit).exists():
-        return str(Path(explicit).resolve())
-
-    roots: list[Path] = []
-    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
-        roots.append(Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]))
+    explicit = os.getenv("ACID310_CHROMIUM_EXE") or os.getenv("ACID309_CHROMIUM_EXE")
+    if explicit:
+        if not Path(explicit).is_file():
+            raise ValueError("ACID310_CHROMIUM_EXE must point to a Chrome/Chromium executable.")
+        return explicit
+    for program in ("chromium", "google-chrome", "chromium-browser", "msedge"):
+        if found := shutil.which(program):
+            return found
     if sys.platform == "win32":
-        roots.append(Path.home() / "AppData/Local/ms-playwright")
-    elif sys.platform == "darwin":
-        roots.append(Path.home() / "Library/Caches/ms-playwright")
-    else:
-        roots.append(Path.home() / ".cache/ms-playwright")
-
-    candidates: list[Path] = []
-    patterns = (
-        ("chromium-*/chrome-win64/chrome.exe", "chromium-*/chrome-win/chrome.exe")
-        if sys.platform == "win32"
-        else ("chromium-*/chrome-mac/Chromium.app/Contents/MacOS/Chromium",)
-        if sys.platform == "darwin"
-        else ("chromium-*/chrome-linux/chrome",)
-    )
-    for root in roots:
-        if not root.exists():
-            continue
-        for pat in patterns:
-            candidates.extend(sorted(root.glob(pat), reverse=True))
-
-    if sys.platform == "win32":
-        for sys_path in (
-            Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
-            Path("C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"),
-            Path("C:/Program Files/Microsoft/Edge/Application/msedge.exe"),
-            Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
-        ):
-            if sys_path.exists():
-                candidates.append(sys_path)
-    elif sys.platform == "darwin":
+        for env in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            for relative in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+                if os.getenv(env) and (candidate := Path(os.environ[env]) / relative).is_file():
+                    return str(candidate)
+    if sys.platform == "darwin":
         mac_chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-        if mac_chrome.exists():
-            candidates.append(mac_chrome)
-    else:
-        for name in ("google-chrome", "chromium", "chromium-browser"):
-            found = shutil.which(name)
-            if found:
-                candidates.append(Path(found))
-
-    for c in candidates:
-        if c.exists():
-            return str(c.resolve())
-    return None
+        if mac_chrome.is_file():
+            return str(mac_chrome)
+    return None  # Use the current Playwright-managed executable, including headless-shell.
 
 
 def start_local_static_server(static_dir: Path) -> tuple[ThreadingHTTPServer, str]:
-    mimetypes.add_type("application/wasm", ".wasm")
+    """Only serve engine modules and vendor assets. User media never goes on the HTTP server."""
+    base = static_dir.resolve()
+    core = ROOT / "src/v4" if base == PUBLIC else base / "v4-core"
+    vendor = base / "v4/vendor"
+    sdk = None
+    if base == PUBLIC:
+        # Load exactly the same hash-checked interface as npm start and the Pages build.
+        sdk = subprocess.check_output([
+            os.getenv("ACID310_NODE", "node"), "--input-type=module", "-e",
+            "import {engineSdk} from './src/server/engine-sdk.js'; process.stdout.write(engineSdk());"
+        ], cwd=ROOT)
     mimetypes.add_type("application/javascript", ".js")
-    mimetypes.add_type("application/javascript", ".mjs")
-    mimetypes.add_type("application/octet-stream", ".part0")
-    mimetypes.add_type("application/octet-stream", ".part1")
-    mimetypes.add_type("application/octet-stream", ".sf2")
+    mimetypes.add_type("application/wasm", ".wasm")
 
-    root_str = str(static_dir.resolve())
+    class Assets(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
 
-    class IsolatedStaticHandler(SimpleHTTPRequestHandler):
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, directory=root_str, **kwargs)
+        def get_files(self, route):
+            if route.startswith("v4-core/") and route.endswith(".js"):
+                root, rel = core, route[len("v4-core/"):]
+            elif route.startswith("v4/vendor/"):
+                root, rel = vendor, route[len("v4/vendor/"):]
+            else:
+                return []
+            file = (root / rel).resolve()
+            if not file.is_relative_to(root):
+                return []
+            if file.is_file():
+                return [file]
+            if route == BANK:
+                # Pages build stores the bank as lossless chunks. Stream in numeric order.
+                parts = []
+                while (part := Path(str(file) + ".part" + str(len(parts)))).is_file():
+                    parts.append(part)
+                return parts
+            return []
 
-        def end_headers(self):
+        def do_POST(self):
+            # A single, random, one-use destination. No file paths are supplied by
+            # the browser. This also avoids Chromium's rapid download throttle.
+            sink = self.server.sink
+            origin = f"http://127.0.0.1:{self.server.server_port}"
+            if not sink or self.path != sink[0] or self.headers.get("Origin") != origin:
+                self.send_error(403)
+                return
+            self.server.sink = None
+            length = self.headers.get("Content-Length", "")
+            if not length.isdecimal() or not 0 < int(length) <= 512 * 1048576:
+                self.send_error(413)
+                return
+            remaining = int(length)
+            with sink[1].open("xb") as output:
+                while remaining:
+                    part = self.rfile.read(min(remaining, 1024 * 1024))
+                    if not part:
+                        self.send_error(400)
+                        return
+                    output.write(part)
+                    remaining -= len(part)
+            self.send_response(204)
+            self.end_headers()
+
+        def do_GET(self):
+            route = urlsplit(self.path).path.lstrip("/")
+            html = route in ("", "v4/test-harness.html")
+            content = b'<!doctype html><meta charset=utf-8><title>ACID310 offline</title><body>'
+            inline = sdk if route == "v4/vendor/acid310-sdk.js" else content if html else None
+            files = self.get_files(route) if not inline else []
+            if not inline and not files:
+                self.send_error(404)
+                return
+            mime = "text/html" if html else mimetypes.guess_type(route)[0] or "application/octet-stream"
+            size = len(inline) if inline else sum(f.stat().st_size for f in files)
+            self.send_response(200)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(size))
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             self.send_header("X-Content-Type-Options", "nosniff")
-            super().end_headers()
+            self.send_header("Content-Security-Policy", "connect-src 'self'; worker-src 'self' blob:")
+            self.end_headers()
+            if inline:
+                self.wfile.write(inline)
+            for file in files:
+                with file.open("rb") as stream:
+                    shutil.copyfileobj(stream, self.wfile)
 
-        def log_message(self, format, *args):
-            pass
-
-    server = ThreadingHTTPServer(("127.0.0.1", 0), IsolatedStaticHandler)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    return server, f"http://127.0.0.1:{port}/"
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Assets)
+    server.sink = None
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_port}/"
 
 
-def open_context(playwright, profile_dir: Path):
-    profile_dir.mkdir(parents=True, exist_ok=True)
-    exe = find_chromium_executable()
-    launch_kwargs: dict[str, object] = {
-        "headless": True,
-        "accept_downloads": True,
-        "viewport": {"width": 1280, "height": 840},
+# Use the engine API directly. UI loading, translated text and button order do
+# not participate in the render protocol. The browser keeps all PCM buffers.
+RENDER = r"""async opts => {
+  if (!crossOriginIsolated) throw Error("Cross-origin isolation is required for the offline engine.");
+  const engine = await import('/v4-core/studio-engine.js');
+  const {validateAndNormalizeV4Song, extractJsonFromText} = await import('/v4-core/v4-schema.js');
+  const read = async url => {
+    const response = await fetch(url);
+    if (!response.ok) throw Error('Cannot read local media.');
+    return response.arrayBuffer();
+  };
+  let input, warnings = [];
+  if (opts.midi) {
+    const {importMidi} = await import('/v4-core/midi-import.js');
+    const imported = importMidi(await read(opts.midi), {title: opts.midiTitle});
+    input = imported.song;
+    warnings.push(...imported.warnings);
+  } else {
+    input = extractJsonFromText(opts.json);
+  }
+  const check = validateAndNormalizeV4Song(input);
+  if (!check.valid) throw Error(check.errors.join(' / '));
+  warnings.push(...check.warnings);
+  const song = check.song;
+  for (const [engineId, percent] of Object.entries(opts.adjust)) {
+    if (percent === null || percent === 100) continue;
+    if (!percent) {
+      for (const t of song.tracks) if (t.engine === engineId) t.mute = true;
+    } else {
+      song.master[engineId+'Gain'] += 20 * Math.log10(percent/100);
     }
-    if exe:
-        launch_kwargs["executable_path"] = exe
-    temp_profile: Path | None = None
+  }
+  const {isTrackAudible} = await import('/v4-core/v4-compiler.js');
+  const active = song.tracks.filter(t => isTrackAudible(song,t));
+  const trackIds = active.map(t => t.id);
+  for (const id of opts.trackIds) if (!trackIds.includes(id)) throw Error('Unknown or inactive track: ' + id);
+  if (opts.formats.includes('tracks') && !trackIds.length) throw Error('No active track.');
+  const clips = new Map(opts.clips);
+  const required = new Set(active.filter(t => t.engine === 'audio').map(t => t.clipId));
+  const rate = 48000, audioClips = new Map();
+  if (required.size) {
+    const decoder = new OfflineAudioContext(2, 1, rate);
+    for (const id of required) {
+      if (!clips.has(id)) throw Error('Missing audio clip: ' + id + '. Use audio_clips or --clip.');
+      const buffer = await decoder.decodeAudioData(await read(clips.get(id)));
+      if (buffer.numberOfChannels > 2) throw Error('Expected mono or stereo: ' + id);
+      audioClips.set(id, Array.from({length: buffer.numberOfChannels}, (_, i) => buffer.getChannelData(i)));
+    }
+  }
+  engine.initV4Engine();
+  if (opts.sf2) engine.loadCustomSoundfont(await read(opts.sf2), 'Local SoundFont');
+  const options = {sampleRate: rate, audioClips};
+  let full = await engine.renderV4Song(song, options);
+  const {metrics, frames, durationSec} = full;
+  if (metrics.nonFinite) throw Error('Non-finite audio detected.');
+  const buses = ['opendaw','sf2','studio','vocal','audio'].filter(bus => full[bus+'Stem']
+    && active.some(t => t.engine === bus));
+  if (opts.formats.includes('stems') && !buses.length) throw Error('No active bus.');
+  if (opts.formats.includes('od') && !full.projectBuffer) throw Error('No active openDAW track for .od export.');
+  let analysis;
+  if (opts.analyze) {
+    const {measureStereoMetrics} = await import('/v4-core/v4-wav.js');
+    function describe([left, right]) {
+      const {lufs, peakDbfs, nonFinite} = measureStereoMetrics(left, right, rate);
+      let l = 0, r = 0, cross = 0;
+      for (let i = 0; i < left.length; i++) {
+        l += left[i] * left[i];
+        r += right[i] * right[i];
+        cross += left[i] * right[i];
+      }
+      const rms = squared => 10 * Math.log10(squared / left.length);
+      return { lufs, peakDbfs, nonFinite, leftRmsDbfs:rms(l), rightRmsDbfs:rms(r),
+        correlation:l && r ? Math.max(-1, Math.min(1, cross / Math.sqrt(l * r))) : null };
+    }
+    analysis = {
+      buses:Object.fromEntries(buses.map(id => [id, describe(full[id+'Stem'])])),
+      sections:full.timeline.sections.map(({name,start,end}) => ({
+        name, startSec:start.sec, endSec:end.sec,
+        ...describe(full.master.map(ch => ch.subarray(Math.round(start.sec*rate), Math.round(end.sec*rate)))),
+      })),
+    };
+  }
+  const pcm = (pair, bits) => engine.encodeStereoWav(pair[0], pair[1], rate, bits);
+  globalThis.exportAsset = async ([kind, id, url]) => {
+    let data;
+    switch (kind) {
+      case 'midi': data = engine.exportV4Midi(song); break;
+      case 'ustx': data = engine.exportUstx(song); break;
+      case 'od': data = full.projectBuffer; break;
+      case 'mp3': {
+        const {encodeStereoMp3} = await import('/v4-core/v4-mp3.js');
+        data = await encodeStereoMp3(...full.master,{sampleRate:rate,bitrate:opts.bitrate});
+        break;
+      }
+      case 'stems': data = pcm(full[id+'Stem'], 32); break;
+      case 'tracks': {
+        // Track passes must be last, so the master and bus buffers can be freed.
+        full = null;
+        const isolated = await engine.renderV4Song(song, {...options, isolateTrack:id, stemsOnly:true});
+        const bus = active.find(t => t.id === id).engine;
+        if (!isolated[bus+'Stem']) throw Error('Missing isolated stem: ' + id);
+        data = pcm(isolated[bus+'Stem'], 32);
+        break;
+      }
+      default: data = pcm(full.master, {wav:16,wav24:24,wav32:32}[kind]);
+    }
+    if (!data || !(data.byteLength || data.length)) throw Error('Empty export: ' + kind);
+    const body = new Blob([data], {type:'application/octet-stream'});
+    const response = await fetch(url, {method:'POST', body});
+    if (!response.ok) throw Error('Cannot save export: ' + kind + ' / ' + response.status);
+    return body.size;
+  };
+  return {title:song.title, duration_sec:durationSec, frames, sample_rate:rate, tracks:trackIds, buses,
+    lufs:metrics.lufs, peak:metrics.peakDbfs, metrics, warnings, analysis};
+}"""
+
+
+def save_as_new(source: Path, folder: Path, stem: str, suffix: str) -> dict:
+    # Publish a complete staged file in one operation, without doubling the
+    # space used by a large stem set. Network drives may not support links.
+    if "/" in suffix or "\\" in suffix:
+        raise ValueError("Invalid export suffix")
+    index = 1
+    while True:
+        dest = folder / (stem + (f"-{index}" if index > 1 else "") + suffix)
+        try:
+            try:
+                os.link(source, dest)
+            except FileExistsError:
+                raise
+            except OSError:
+                output = dest.open("xb")
+                try:
+                    with output, source.open("rb") as data:
+                        shutil.copyfileobj(data, output, length=1024 * 1024)
+                except BaseException:
+                    dest.unlink(missing_ok=True)
+                    raise
+            return {"path": str(dest), "bytes": dest.stat().st_size}
+        except FileExistsError:
+            index += 1
+
+
+def render(args):
+    from playwright.sync_api import sync_playwright
+    formats = list(dict.fromkeys(k.strip().lower() for k in args.format.split(",")))
+    if not set(formats) <= FORMATS:
+        raise ValueError("Supported formats: " + ", ".join(sorted(FORMATS)))
+    if args.track and "tracks" not in formats:
+        raise ValueError("--track requires --format tracks")
+    assets = {}
+
+    def media(filename, extensions):
+        if not filename:
+            return None
+        file = Path(filename).resolve(strict=True)
+        if not file.is_file() or file.suffix.lower() not in extensions or file.stat().st_size > 512 * 1048576:
+            raise ValueError(f"Invalid media file: {file.name}")
+        # Intercept media requests in this Playwright context only. No file server access.
+        url = f"/input/{len(assets)}"
+        assets[url] = file
+        return url
+
+    clips = {}
+    for pair in args.clip:
+        key, _, filename = pair.partition("=")
+        if not key or not filename or key in clips:
+            raise ValueError("Expected one --clip=ID=PATH per clip.")
+        clips[key] = media(filename, {".wav", ".mp3", ".flac", ".ogg", ".webm"})
+    score = None
+    if args.json is not None:
+        score = sys.stdin.read() if args.json == "-" else Path(args.json).read_text(encoding="utf-8-sig")
+    options = {
+        "json": score, "analyze": args.analyze, "midi": media(args.midi, {".mid", ".midi"}),
+        "midiTitle": Path(args.midi).stem if args.midi else None,
+        "formats": formats, "bitrate": args.bitrate, "trackIds": args.track, "clips": list(clips.items()),
+        "sf2": media(args.sf2, {".sf2"}), "adjust": {
+            "opendaw": 0 if args.od_mute else args.od_vol,
+            "sf2": 0 if args.sf2_mute else args.sf2_vol,
+        },
+    }
+    core = args.static_dir / "v4-core" if args.static_dir else ROOT / "src/v4"
+    if not (core / "studio-engine.js").is_file():
+        raise ValueError("Missing ACID310 engine. Check the checkout or rebuild dist-pages.")
+    server, origin = start_local_static_server(args.static_dir or PUBLIC)
+
+    def serve(route):
+        url = route.request.url
+        if not url.startswith(origin):
+            return route.abort()
+        relative = urlsplit(url).path
+        if relative in assets:
+            return route.fulfill(path=assets[relative], content_type="application/octet-stream")
+        return route.continue_()
+
+    start = time.perf_counter()
     try:
-        ctx = playwright.chromium.launch_persistent_context(
-            user_data_dir=str(profile_dir.resolve()),
-            **launch_kwargs,
-        )
-        return ctx, temp_profile
-    except Exception:
-        temp_profile = Path(tempfile.mkdtemp(prefix="acid309-prof-"))
-        ctx = playwright.chromium.launch_persistent_context(
-            user_data_dir=str(temp_profile.resolve()),
-            **launch_kwargs,
-        )
-        return ctx, temp_profile
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=find_chromium_executable())
+            try:
+                context = browser.new_context(service_workers="block")
+                context.route(origin + "input/*", serve)
+                page = context.new_page()
+                page.set_default_timeout(args.timeout * 1000)
+                page.goto(origin)
+                # Keep browser non-finite values out of JSON (e.g. LUFS of silence).
+                meta = page.evaluate("async options => JSON.parse(JSON.stringify(await (" + RENDER + ")(options)))", options)
+                result = {"ok": True, "mode": "offline-local", **meta, "files": {}}
+                if not args.validate_only:
+                    result["files"] = collect_exports(page, server, meta, args, formats)
+                result["elapsed_sec"] = round(time.perf_counter() - start, 2)
+                return result
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
-def wait_for_ready(page, timeout_ms: int) -> None:
-    page.wait_for_function(
-        """() => {
-          const btn = document.getElementById('btnExportWav');
-          const status = document.getElementById('renderStatus')?.textContent || '';
-          return Boolean(btn && !btn.disabled && status.includes('준비 완료'));
-        }""",
-        timeout=timeout_ms,
-    )
+def collect_exports(page, server, meta, args, formats):
+    jobs = [(fmt, None, EXTENSIONS[fmt]) for fmt in formats if fmt in EXTENSIONS]
+    if "stems" in formats:
+        jobs += [("stems", bus, f".bus-{bus}.wav") for bus in meta["buses"]]
+    if "tracks" in formats:
+        jobs += [("tracks", track, f".track-{track}.wav") for track in meta["tracks"]
+                 if not args.track or track in args.track]
+    out = Path(args.out_dir).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    stem = safe_slug(args.name or meta["title"])
+    with tempfile.TemporaryDirectory(prefix=".acid310-", dir=out) as staging:
+        staged = []
+        for index, (fmt, track, suffix) in enumerate(jobs):
+            tmp = Path(staging) / str(index)
+            url = "/result/" + secrets.token_urlsafe(32)
+            server.sink = (url, tmp)
+            try:
+                size = page.evaluate("p => globalThis.exportAsset(p)", [fmt, track, url])
+            finally:
+                server.sink = None
+            if tmp.stat().st_size != size:
+                raise IOError("Incomplete export: " + fmt)
+            staged.append((fmt + "." + track if track else fmt, tmp, suffix))
+        return {key: save_as_new(tmp, out, stem, suffix) for key, tmp, suffix in staged}
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Render acid309.v4 JSON to MP3/WAV/MIDI/.od offline or via pages.dev")
-    parser.add_argument("--json", required=True, help="Path to acid309.v4 JSON file (or '-' for stdin)")
-    parser.add_argument("--out-dir", default=".", help="Output directory for downloaded audio files")
-    parser.add_argument("--name", default=None, help="Output filename stem (without extension)")
-    parser.add_argument(
-        "--format",
-        default="mp3",
-        help="Comma-separated formats to export: mp3,wav,midi,od (default: mp3)",
-    )
-    parser.add_argument("--url", default=None, help="Explicit ACID-309 v4 URL (overrides local offline mode)")
-    parser.add_argument("--online", action="store_true", help=f"Force online rendering via {DEFAULT_URL}")
-    parser.add_argument(
-        "--static-dir",
-        default=None,
-        help="Local dist-pages directory for 100%% offline rendering (auto-detected: <repo>/dist-pages)",
-    )
-    parser.add_argument("--od-vol", type=int, default=None, help="openDAW stem volume 0..150 (optional)")
-    parser.add_argument("--sf2-vol", type=int, default=None, help="SF2 stem volume 0..150 (optional)")
-    parser.add_argument("--od-mute", action="store_true", help="Mute openDAW stem before export")
-    parser.add_argument("--sf2-mute", action="store_true", help="Mute SF2 stem before export")
-    parser.add_argument("--validate-only", action="store_true", help="Validate & render without downloading files")
-    parser.add_argument("--timeout", type=int, default=120, help="Timeout in seconds (default: 120)")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--json", help="JSON score or '-' for stdin")
+    source.add_argument("--midi", help="Standard MIDI file")
+    parser.add_argument("--out-dir", default=".", help="Destination for new files")
+    parser.add_argument("--name", help="Output filename stem (default: song title)")
+    parser.add_argument("--format", default="mp3", help="Comma-separated list: " + ", ".join(sorted(FORMATS)))
+    parser.add_argument("--bitrate", type=int, choices=(192, 256, 320), default=192)
+    parser.add_argument("--clip", action="append", default=[], help="ID=path to a local audio clip (repeatable)")
+    parser.add_argument("--track", action="append", default=[], help="Track id to isolate with --format tracks (repeatable)")
+    parser.add_argument("--sf2", help="Optional replacement bank")
+    parser.add_argument("--static-dir", type=Path, help="Optional built dist-pages instead of working tree")
+    parser.add_argument("--od-vol", type=int, choices=range(151), metavar="0..150")
+    parser.add_argument("--sf2-vol", type=int, choices=range(151), metavar="0..150")
+    parser.add_argument("--od-mute", action="store_true")
+    parser.add_argument("--sf2-mute", action="store_true")
+    parser.add_argument("--analyze", action="store_true", help="Measure loudness and stereo balance by bus and section")
+    parser.add_argument("--validate-only", action="store_true", help="Render and measure without writing files")
+    parser.add_argument("--timeout", type=int, default=600, help="Navigation timeout in seconds")
     args = parser.parse_args()
 
-    formats = [f.strip().lower() for f in args.format.split(",") if f.strip()]
-    for fmt in formats:
-        if fmt not in VALID_FORMATS:
-            print(json.dumps({"ok": False, "error": f"Unsupported format '{fmt}'. Use: {', '.join(VALID_FORMATS)}"}, ensure_ascii=False))
-            return 1
+    def stop(signum, frame):
+        raise SystemExit(128 + signum)
 
-    raw_text, detected_title = load_song_input(args.json)
-    stem = safe_slug(args.name or detected_title)
-    out_dir = Path(args.out_dir).resolve()
-    if not args.validate_only:
-        out_dir.mkdir(parents=True, exist_ok=True)
-
-    local_server: ThreadingHTTPServer | None = None
-    render_mode = "online"
-    if args.url:
-        target_url = args.url
-    elif args.online:
-        target_url = DEFAULT_URL
-    else:
-        cand = Path(args.static_dir) if args.static_dir else DEFAULT_STATIC_DIR
-        if (cand / "index.html").exists() and (cand / "v4/vendor/v4-engine.bundle.js").exists():
-            local_server, target_url = start_local_static_server(cand)
-            render_mode = "offline-local"
-        else:
-            target_url = DEFAULT_URL
-
-    apply_optional_isolation_preload()
-    from playwright.sync_api import sync_playwright
-
-    timeout_ms = max(15, args.timeout) * 1000
-    t0 = time.perf_counter()
-
+    signal.signal(signal.SIGTERM, stop)
     try:
-        with sync_playwright() as p:
-            ctx, temp_profile = open_context(p, DEFAULT_PROFILE)
-            try:
-                page = ctx.pages[0] if ctx.pages else ctx.new_page()
-                console_errors: list[str] = []
-                page_errors: list[str] = []
-                page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-                page.on("pageerror", lambda err: page_errors.append(str(err)))
-
-                page.goto(target_url, wait_until="domcontentloaded", timeout=timeout_ms)
-                wait_for_ready(page, timeout_ms)
-
-                page.click("#tabJsonInput")
-                page.evaluate(
-                    """() => {
-                      const diag = document.getElementById('diagText');
-                      if (diag) diag.textContent = '__PENDING_VALIDATION__';
-                      const strip = document.getElementById('diagStrip');
-                      if (strip) strip.classList.remove('is-ok', 'is-warn', 'is-err');
-                    }"""
-                )
-                page.eval_on_selector(
-                    "#jsonInput",
-                    "(el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }",
-                    raw_text,
-                )
-                page.click("#btnRenderJson")
-
-                page.wait_for_function(
-                    """() => {
-                      const t = document.getElementById('diagText')?.textContent || '';
-                      return t !== '__PENDING_VALIDATION__' && t.length > 0;
-                    }""",
-                    timeout=30000,
-                )
-
-                diag_state = page.evaluate(
-                    """() => {
-                      const strip = document.getElementById('diagStrip');
-                      const text = document.getElementById('diagText')?.textContent || '';
-                      const items = Array.from(document.querySelectorAll('#diagList li')).map(li => li.textContent || '');
-                      return {
-                        isErr: Boolean(strip?.classList.contains('is-err')),
-                        isWarn: Boolean(strip?.classList.contains('is-warn')),
-                        text,
-                        items,
-                      };
-                    }"""
-                )
-
-                if diag_state["isErr"]:
-                    print(
-                        json.dumps(
-                            {
-                                "ok": False,
-                                "stage": "validation",
-                                "diagnostics": diag_state["text"],
-                                "issues": diag_state["items"],
-                            },
-                            ensure_ascii=False,
-                            indent=2,
-                        )
-                    )
-                    return 2
-
-                page.wait_for_timeout(250)
-                wait_for_ready(page, timeout_ms)
-
-                if any(v is not None for v in (args.od_vol, args.sf2_vol)) or args.od_mute or args.sf2_mute:
-                    page.evaluate(
-                        """(opts) => {
-                          if (typeof globalThis.__acid309SetStem === 'function') {
-                            globalThis.__acid309SetStem(opts);
-                          }
-                        }""",
-                        {
-                            "odVol": args.od_vol,
-                            "sf2Vol": args.sf2_vol,
-                            "odMute": bool(args.od_mute),
-                            "sf2Mute": bool(args.sf2_mute),
-                        },
-                    )
-
-                meta = page.evaluate(
-                    """() => {
-                      const m = globalThis.__acid309Meta || {};
-                      return {
-                        title: m.title || document.getElementById('songTitle')?.textContent?.trim() || '',
-                        specs: m.specs || document.getElementById('songSpecs')?.textContent?.trim() || '',
-                        lufs: m.lufs || '',
-                        peak: m.peak || '',
-                        iso: m.iso || '',
-                        status: m.status || document.getElementById('renderStatus')?.textContent?.trim() || '',
-                        sf2: m.sf2 || '',
-                        tracks: m.tracks || '',
-                      };
-                    }"""
-                )
-
-                exported: dict[str, dict[str, object]] = {}
-                if not args.validate_only:
-                    btn_map = {
-                        "mp3": ("#btnExportMp3", ".mp3"),
-                        "wav": ("#btnExportWav", ".wav"),
-                        "midi": ("#btnExportMidi", ".mid"),
-                        "od": ("#btnExportOd", ".od"),
-                    }
-                    for fmt in formats:
-                        selector, ext = btn_map[fmt]
-                        with page.expect_download(timeout=timeout_ms) as dl_info:
-                            if page.locator(selector).count() > 0:
-                                page.click(selector)
-                            else:
-                                page.evaluate("(f) => globalThis.__acid309Export?.(f)", fmt)
-                        dl = dl_info.value
-                        dest = out_dir / f"{stem}{ext}"
-                        dl.save_as(str(dest))
-                        exported[fmt] = {
-                            "path": str(dest),
-                            "bytes": dest.stat().st_size,
-                            "suggested": dl.suggested_filename,
-                        }
-
-                result = {
-                    "ok": True,
-                    "mode": render_mode,
-                    "url": target_url,
-                    "elapsed_sec": round(time.perf_counter() - t0, 2),
-                    "diagnostics": diag_state["text"],
-                    "warnings": diag_state["items"] if diag_state["isWarn"] else [],
-                    **meta,
-                    "files": exported,
-                    "console_errors": console_errors,
-                    "page_errors": page_errors,
-                }
-                print(json.dumps(result, ensure_ascii=False, indent=2))
-                return 0
-            finally:
-                ctx.close()
-                if temp_profile and temp_profile.exists():
-                    shutil.rmtree(temp_profile, ignore_errors=True)
-    finally:
-        if local_server is not None:
-            local_server.shutdown()
-            local_server.server_close()
+        result = render(args)
+    except Exception as exc:
+        result = {"ok": False, "error": str(exc)}
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+    return 0 if result["ok"] else 1
 
 
 if __name__ == "__main__":

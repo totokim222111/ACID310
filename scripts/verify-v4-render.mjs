@@ -123,7 +123,7 @@ try {
     return response.result.value;
   };
   const capabilities = await evaluate(`(async () => {
-    globalThis.v4Engine = await import('/v4/vendor/v4-engine.bundle.js');
+    globalThis.v4Engine = await import('/v4-core/studio-engine.js');
     globalThis.v4Schema = await import('/v4-core/v4-schema.js');
     v4Engine.initV4Engine();
     return { isolated: crossOriginIsolated, sharedArrayBuffer: typeof SharedArrayBuffer === 'function' };

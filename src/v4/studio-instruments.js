@@ -1,0 +1,246 @@
+// ACID310 original instruments. Oscillators, resonator modes and excitation
+// signals are generated locally. MIDI programs describe portable substitutes.
+import { mixStereoTrack } from './vocal-mixer.js';
+import { isTrackAudible } from './v4-compiler.js';
+
+export const STUDIO_INSTRUMENTS = {
+  felt_piano: { koName: '펠트 피아노', program: 0, range: [33, 96], tips: '약한 터치로 여린 반주, 강한 터치로 선명한 해머 소리' },
+  prism_pad: { koName: '프리즘 패드', program: 89, range: [43, 84], tips: '한 마디 이상 이어지는 넓은 보이싱에 적합' },
+  velvet_sub: { koName: '벨벳 서브', program: 38, range: [28, 55], tips: '중앙에 두고 킥과 교대로 짧게 연주' },
+  air_choir: { koName: '에어 콰이어', program: 53, range: [48, 79], tips: '가사가 없는 모음 합창, 긴 화음으로 후렴 보강' },
+  clock_celesta: { koName: '클록 첼레스타', program: 8, range: [55, 96], tips: '짧은 반짝임과 긴 여운 사이에 쉼표 사용' },
+  tape_keys: { koName: '테이프 일렉 피아노', program: 4, range: [36, 88], tips: '짧은 코드를 엇박으로 연주하고 잔향은 가볍게 사용' },
+};
+
+const TAU = 2 * Math.PI;
+const clamp = x => Math.min(1, Math.max(0, x));
+const smooth = x => x * x * (3 - 2 * x);
+const tuning = {
+  // gain, attack in seconds, release length in seconds
+  felt_piano: [.25, .004, .28], prism_pad: [.191, .29, 1.25],
+  velvet_sub: [.23, .007, .085], air_choir: [.189, .155, .78],
+  clock_celesta: [.259, .0025, .72], tape_keys: [.247, .006, .26],
+};
+
+function seedFor(id, pitch, start) {
+  let seed = (pitch << 24) ^ start ^ 0xd1310;
+  for (const ch of id) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+  return seed;
+}
+
+// Each partial has its own decay time. Inharmonic strings and beams cannot be
+// represented by a single looped cycle. The resonator recurrence avoids a sine
+// call per partial per sample, retaining double precision between iterations.
+function strike(x, y, n, preset, hz, velocity, rate, seed) {
+  const felt = preset === 'felt_piano';
+  const bell = preset === 'clock_celesta';
+  const bright = .15 + .85 * velocity ** 2;
+  const softness = Math.min(1.65, Math.max(.5, (260 / hz) ** .38));
+  const modes = felt ? [
+    [1, .82, 2.27 * softness], [1.00094, .22, 2.63 * softness], [2.0008, .45, .75],
+    [3.003, .33, .51], [4.008, .14, .37], [5.018, .1, .32], [6.03, .074, .26],
+    [7.05, .045, .19], [8.08, .04, .12], [10.16, .027, .095],
+  ] : bell ? [
+    [1, .84, 2.08], [1.0008, .18, 1.68], [2.724, .29, .32], [4.06, .19, .19],
+    [5.39, .10, .09], [8.76, .056, .04], [11.1, .034, .027],
+  ] : [
+    [1, .91, 2.4], [1.0015, .1, 2.3], [2, .22, .64], [3, .29, .69],
+    [4, .105, .23], [5.01, .12, .32], [7.013, .09, .13], [12.2, .055, .068],
+  ];
+  for (const [j, [ratio, amp, tau]] of modes.entries()) {
+    const frequency = hz * ratio;
+    if (frequency >= .455 * rate) continue;
+    const decay = Math.exp(-1 / (tau * rate));
+    const omega = TAU * frequency / rate;
+    const c = 2 * Math.cos(omega) * decay;
+    const d = decay * decay;
+    const gain = amp * (j < 2 ? 1 : bright) * Math.min(1, 4200 / frequency);
+    const pan = (j % 2 ? .17 : -.17) * Math.min(1, frequency / 340);
+    const phase = (j === 1 ? -.45 : j * 1.27) + ((seed >>> 8) & 255) * .013;
+    let prev = gain * Math.sin(phase - omega) / decay;
+    let current = gain * Math.sin(phase);
+    const end = Math.min(n, Math.ceil(tau * rate * 8));
+    for (let k = 0; k < end; k++) {
+      x[k] += current * (1 - pan);
+      y[k] += current * (1 + pan);
+      const next = c * current - d * prev;
+      prev = current;
+      current = next;
+    }
+  }
+  // Short band-limited felt/hammer excitation. The tine pickup below adds
+  // subtle staggered tremolo on the electric piano, in phase in the low end.
+  let high = 0, low = 0;
+  const a = 1 - Math.exp(-TAU * (felt ? 1250 : 3650) / rate);
+  const b = 1 - Math.exp(-TAU * 190 / rate);
+  let burst = bright * (felt ? .53 : .28);
+  const damping = Math.exp(-1 / (rate * (felt ? .016 : .006)));
+  for (let i = 0; i < Math.min(n, rate * .12); i++) {
+    seed = Math.imul(1664525, seed) + 1013904223 | 0;
+    const noise = seed / 0x80000000;
+    high += a * (noise - high);
+    low += b * (noise - low);
+    x[i] += (high - low) * burst;
+    y[i] += (high - low) * burst;
+    burst *= damping;
+  }
+}
+
+const SIZE = 1024;
+const sine = Float32Array.from({ length: SIZE + 1 }, (_, i) => Math.sin(TAU * i / SIZE));
+function read(table, phase) {
+  const i = phase | 0;
+  return table[i] + (phase - i) * (table[i + 1] - table[i]);
+}
+
+// Two spectra for each pitch. Harmonics above the safe bandwidth are omitted
+// before synthesis, leaving margin for pitch modulation and the sub attack.
+function spectra(preset, hz, rate) {
+  const sub = preset === 'velvet_sub';
+  const choir = preset === 'air_choir';
+  const count = Math.min(sub ? 5 : 40, Math.floor(rate * (sub ? .38 : .44) / hz));
+  return [0, 1].map(open => {
+    const wave = new Float32Array(SIZE + 1);
+    let energy = 0;
+    for (let h = 1; h <= count; h++) {
+      const f = hz * h;
+      const formant = (center, width) => 1 / (1 + ((f - center) / width) ** 2);
+      let gain;
+      if (sub) gain = (open ? [1, .32, .2, .078, .035] : [1, .15, .083, .025, 0])[h - 1];
+      else if (choir) {
+        gain = (.08 + .9 * formant(open ? 710 : 410, 113) +
+          .67 * formant(open ? 1230 : 890, 145) + .36 * formant(2710, 250)) / h ** .56;
+        if (h === 1) gain += .23;
+      } else gain = (h === 1 ? 1 : (h % 2 ? 1 : .67) / h ** (open ? .98 : 1.63))
+          * Math.min(1, (open ? 4900 : 1950) / f);
+      const offset = sub ? 0 : (h * h * 173) & (SIZE - 1);
+      for (let i = 0; i < SIZE; i++) wave[i] += gain * sine[(i * h + offset) & (SIZE - 1)];
+      energy += gain ** 2;
+    }
+    const scale = 1 / Math.sqrt(energy || 1);
+    for (let i = 0; i < SIZE; i++) wave[i] *= scale;
+    wave[SIZE] = wave[0];
+    return wave;
+  });
+}
+
+function sustain(x, y, n, preset, hz, velocity, rate, seed, tables) {
+  const [dark, bright] = tables;
+  const sub = preset === 'velvet_sub';
+  const choir = preset === 'air_choir';
+  const increment = SIZE * hz / rate;
+  let center = sub ? 0 : seed & 1023;
+  let left = center * .5, right = center * .75;
+  let slow = (seed >> 8) & 1023, vibrato = slow;
+  const speed = SIZE / rate * (choir ? .27 : .17);
+  const wobble = SIZE / rate * (5.17 + (seed & 15) * .033);
+  const drift = choir ? .004 : .0027;
+  const movement = .45 + .55 * velocity;
+  let drop = 1, noiseLow = 0, noiseHigh = 0;
+  const transient = Math.exp(-1 / (rate * .021));
+  const a = 1 - Math.exp(-TAU * 4700 / rate), b = 1 - Math.exp(-TAU * 1400 / rate);
+  for (let i = 0; i < n; i++) {
+    const sweep = sub ? drop : .5 + .49 * read(sine, slow);
+    const color = sweep * movement;
+    const mid = (1 - color) * read(dark, center) + color * read(bright, center);
+    if (sub) {
+      // Mono foundation plus short upper partials for smaller loudspeakers.
+      x[i] = y[i] = mid;
+      center += increment * (1 + drop * .088 * velocity);
+      drop *= transient;
+    } else {
+      const pitch = increment * (1 + (choir ? .005 : .00085) * read(sine, vibrato));
+      const l = (1 - color) * read(dark, left) + color * read(bright, left);
+      const r = color * read(bright, right) + (1 - color) * read(dark, right);
+      let air = 0;
+      if (choir) {
+        seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+        const noise = seed / 0x80000000;
+        noiseLow += b * (noise - noiseLow);
+        noiseHigh += a * (noise - noiseHigh);
+        air = (noiseHigh - noiseLow) * .15;
+      }
+      x[i] = .86 * mid + .44 * l + air;
+      y[i] = .86 * mid + .44 * r + air;
+      center += pitch;
+      left += increment * (1 - drift * (1 + .6 * sweep));
+      right += increment * (1 + drift * (1.4 - .6 * sweep));
+      slow += speed;
+      vibrato += wobble;
+      if (left >= SIZE) left -= SIZE;
+      if (right >= SIZE) right -= SIZE;
+      if (slow >= SIZE) slow -= SIZE;
+      if (vibrato >= SIZE) vibrato -= SIZE;
+    }
+    if (center >= SIZE) center -= SIZE;
+  }
+}
+
+function play(track, notes, output, rate) {
+  const preset = track.preset;
+  const [level, attack, release] = tuning[preset];
+  const [l, r] = output;
+  const cache = new Map();
+  const sustained = ['velvet_sub', 'air_choir', 'prism_pad'].includes(preset);
+  let x = new Float32Array(0), y;
+  for (const [index, note] of notes.entries()) {
+    const hz = 440 * 2 ** ((note.pitch - 69) / 12);
+    if (hz >= rate * .445) continue;
+    const start = Math.round(note.sec * rate);
+    const held = Math.max(1, Math.round((note.end.sec - note.sec) * rate));
+    const vel = note.velocity ?? .82;
+    // Bound dense overlapping scores. A stolen voice fades before its slot
+    // is reused; long sustained chords keep their natural decay.
+    const steal = notes[index + 24]?.sec ?? Infinity;
+    const n = Math.min(l.length - start, Math.round(steal * rate) - start, held + Math.round(release * rate));
+    if (n < 3) continue;
+    if (x.length < n) {
+      x = new Float32Array(n);
+      y = new Float32Array(n);
+    } else {
+      x.fill(0, 0, n);
+      y.fill(0, 0, n);
+    }
+    const seed = seedFor(track.id, note.pitch, start);
+    if (sustained) {
+      if (!cache.has(note.pitch)) cache.set(note.pitch, spectra(preset, hz, rate));
+      sustain(x, y, n, preset, hz, vel, rate, seed, cache.get(note.pitch));
+    } else strike(x, y, n, preset, hz, vel, rate, seed);
+
+    const amount = level * vel ** (sustained ? 1.13 : 1.36);
+    const attackFrames = Math.max(2, Math.min(held * .8, rate * attack));
+    const releaseFrames = Math.max(2, n - held, Math.min(n * .4, rate * .008));
+    const tape = preset === 'tape_keys';
+    let modulation = start * 4.36 * SIZE / rate % SIZE;
+    for (let i = 0; i < n; i++) {
+      const rise = smooth(clamp(i / attackFrames));
+      const fade = clamp((n - i - 1) / releaseFrames);
+      const gain = amount * rise * fade * fade;
+      const tremolo = tape ? .082 * read(sine, modulation) : 0;
+      l[start + i] += x[i] * gain * (1 + tremolo);
+      r[start + i] += y[i] * gain * (1 - tremolo);
+      if (tape) {
+        modulation += SIZE * 4.36 / rate;
+        if (modulation >= SIZE) modulation -= SIZE;
+      }
+    }
+  }
+}
+
+export function renderInstruments(song, timeline, sampleRate = 48000) {
+  let stereo = null, scratch;
+  for (const track of song.tracks) {
+    if (track.engine !== 'studio' || !isTrackAudible(song, track)) continue;
+    const lane = timeline.tracks.find(t => t.id === track.id);
+    if (!lane?.notes.length) continue;
+    if (!Object.hasOwn(STUDIO_INSTRUMENTS, track.preset)) throw new RangeError('알 수 없는 내장 음색입니다.');
+    if (!stereo) {
+      const frames = Math.ceil(timeline.durationSec * sampleRate);
+      stereo = [new Float32Array(frames), new Float32Array(frames)];
+      scratch = [new Float32Array(frames), new Float32Array(frames)];
+    } else for (const channel of scratch) channel.fill(0);
+    play(track, lane.notes, scratch, sampleRate);
+    mixStereoTrack(scratch, stereo, track, lane, song, timeline, sampleRate);
+  }
+  return stereo;
+}

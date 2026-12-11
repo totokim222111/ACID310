@@ -91,7 +91,7 @@ test('HTTP serves the studio, DSP modules, guide, presets, song validation and a
   const initial = await active.json();
   assert.equal(initial.revision, 0);
   assert.equal(initial.analysis.sectionEnergies.length, 5);
-  assert.match(await index.text(), /<title>ACID-309<\/title>/);
+  assert.match(await index.text(), /<title>ACID310<\/title>/);
   for (const module of [dsp, worklet, client]) assert.match(module.headers.get('content-type'), /^application\/javascript/);
   const poly = await request('/dsp/polysynth.js');
   assert.equal(poly.status, 200);

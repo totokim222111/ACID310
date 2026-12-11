@@ -1,3 +1,5 @@
+import { sampleD, sampleE, sampleF } from './arrangements.js';
+
 const od = (id, instrument, volume, params = {}, mix = {}) => ({ id, engine: 'opendaw', instrument, volume, params, ...mix });
 const sf = (id, preset, volume, mix = {}) => ({ id, engine: 'sf2', preset, volume, ...mix });
 const section = (name, pattern, automation = []) => ({ name, pattern, bars: 4, automation });
@@ -226,6 +228,34 @@ export const V4_PRESETS = [
   song: { version: 'acid309.v4', ...song },
 }));
 
+// Keep the original public v4 collection as a stable compatibility surface.
+const genres = ['재즈 힙합', '트랜스', '디스코 팝', '보컬 팝', '시네마틱', '네오 소울'];
+// Rebalance the original demos by ear after correcting the old CC7 and
+// supersaw mappings. Keep their original event data and the v4 API intact.
+const faders = [
+  { drums: -2, keys: -5, piano: -7, guitar: -5, bass: -3, lead: -5, chime: -14 },
+  { drums: -1, lead: -10, pad: -14, bass: -3, choir: -10, strings: -10, piano: -9 },
+  { drums: -2, stab: -12, lead: -10, slap: -3, guitar: -6, rhodes: -7 },
+];
+function studioMix({song}, index) {
+  const tracks = song.tracks.map(track => ({ ...track, volume: faders[index][track.id] }));
+  const arrangement = song.arrangement.map(section => ({ ...section, automation: section.automation.map(ramp =>
+    ramp.track === 'lead' && ramp.param === 'volume' ? { ...ramp, from: -10, to: -5 }
+      : ramp.track === 'lead' && ramp.param === 'cutoff' ? { ...ramp, to: Math.min(.83, ramp.to) } : ramp) }));
+  return { ...song, tracks, arrangement, version: 'acid310.v1',
+    master: { ...song.master, balance: true, targetLufs: -15, gain: 0 } };
+}
+export const STUDIO_PRESETS = [
+  ...V4_PRESETS.map((entry, i) => ({ ...entry, song: studioMix(entry, i) })),
+  ...[sampleD, sampleE, sampleF].map((song, i) => ({
+    id: ['sample-d', 'sample-e', 'sample-f'][i],
+    title: song.title, badge: ['샘플 D', '샘플 E', '샘플 F'][i],
+    bpm: song.bpm, key: song.key, scale: song.scale,
+    bars: song.arrangement.reduce((sum, section) => sum + section.bars, 0),
+    song,
+  })),
+].map((entry, i) => ({ ...entry, genre: genres[i], label: entry.badge + ' · ' + genres[i] }));
+
 export function getV4Preset(id) {
-  return V4_PRESETS.find((preset) => preset.id === id);
+  return STUDIO_PRESETS.find((preset) => preset.id === id);
 }

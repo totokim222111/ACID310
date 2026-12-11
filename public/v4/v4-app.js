@@ -1,18 +1,356 @@
-import { OPENDAW_INSTRUMENTS, SF2_PRESETS } from '/v4-core/v4-catalog.js';
-import { DEFAULT_MP3_BITRATE, encodeStereoMp3 } from '/v4-core/v4-mp3.js';
-import { V4_PRESETS } from '/v4-core/v4-presets.js';
+import { SCALES, isDrumTrack } from '/v4-core/v4-catalog.js';
+import { STUDIO_PRESETS } from '/v4-core/v4-presets.js';
+import { compileToTimeline, isTrackAudible } from '/v4-core/v4-compiler.js';
+import { importMidi } from '/v4-core/midi-import.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
-import {
-  encodeStereoWav, exportV4Midi, initV4Engine, limitStereo,
-  loadCustomSoundfont, mixStems, renderV4Song,
-} from '/v4/vendor/v4-engine.bundle.js';
-import {
-  clearAllWorks, deleteWorkRecord, listSavedWorks,
-  loadCachedDefaultSoundfont, loadDraft, saveDraft, saveWorkRecord,
-} from '/v4/v4-storage.js';
+import { clearAllWorks, deleteWorkRecord, listSavedWorks, loadDraft, saveDraft, saveWorkRecord } from './v4-storage.js';
+import { $, changeInstrument, color, esc, field, icon, instrumentOptions, option, time } from './studio-ui.js';
+import { createEditor } from './studio-editor.js';
+import { createAudio, download } from './studio-audio.js';
 
-const $ = (id) => document.getElementById(id);
+const state = {
+  song:null, timeline:null, render:null, track:0, section:0, loopSection:null,
+  loop:false, offset:0, audioClips:new Map(), bankName:'GeneralUser-GS.sf2',
+};
+const undo = [], redo = [];
+let editor, validation, feedback, linkTrack;
+const panel = $('panel');
+const content = $('content');
+const close = () => panel.close();
+function status(message, amount=0) {
+  $('renderStatus').textContent = message;
+  $('renderStatus').title = message;
+  $('renderStatus').classList.remove('error');
+  $('progress').value = amount;
+}
+function warn(error) {
+  const text = error?.message || String(error);
+  if (panel.open) $('message').textContent = text;
+  status(text);
+  $('renderStatus').classList.add('error');
+}
+function dialog(title, html) {
+  $('heading').textContent = title;
+  $('message').textContent = '';
+  $('composer').hidden = html !== undefined;
+  content.hidden = !$('composer').hidden;
+  content.innerHTML = html ?? '';
+  if (!panel.open) panel.showModal();
+  panel.scrollTop = 0;
+}
+function diagnostics(v, source, metrics) {
+  const errors = v.errors ?? [];
+  const warnings = [...(v.warnings ?? [])];
+  if (metrics?.clipped) warnings.push('클리핑 위험이 있습니다. 마스터 게인을 확인하세요.');
+  if (metrics?.lufs < -40) warnings.push('출력이 매우 작거나 무음입니다.');
+  $('diagStrip').className = errors.length ? 'error' : '';
+  $('diagText').textContent = errors.length ? '악보를 불러오지 못했습니다.' :
+    `${v.stats.totalBars}마디 · ${v.stats.trackCount}트랙 · ${v.stats.totalNotes}개 음표`;
+  $('diagList').innerHTML = errors.concat(warnings).map(m=>`<li>${esc(m)}</li>`).join('');
+  feedback = buildFeedbackPrompt(source,v,metrics);
+  $('btnCopyFeedback').hidden = !feedback;
+}
+const audio = createAudio(state,{
+  status, position:sec=>editor?.position(sec),onError:warn,
+  onReady:res=>diagnostics(validation,state.song,res.metrics),
+});
+function songHeader() {
+  const { song,timeline } = state;
+  $('songTitle').textContent = song.title;
+  $('songSpecs').textContent = `${timeline.totalBars}마디 · ${song.arrangement.length}구간`;
+  $('bpm').value = song.bpm;
+  $('swing').value = +(song.swing*100).toFixed(3);
+  $('key').textContent = song.key+' '+song.scale;
+  $('timeDur').textContent = '/ '+time(timeline.durationSec);
+  $('undo').disabled = !undo.length;
+  $('redo').disabled = !redo.length;
+}
+function setSong(v, { track=state.track,section=state.section,reset=false }={}) {
+  audio.invalidate();
+  validation = v;
+  state.song = v.song;
+  state.timeline = compileToTimeline(v.song);
+  state.track = Math.min(v.song.tracks.length-1,track);
+  state.section = Math.min(v.song.arrangement.length-1,section);
+  if (reset) {
+    state.offset = 0;
+    state.loopSection = null;
+    editor.reset();
+  } else if (state.loopSection!==null) {
+    state.loopSection = state.section;
+    state.offset = state.timeline.sections[state.section].start.sec;
+  } else if (state.offset >= state.timeline.durationSec) state.offset = 0;
+  songHeader();
+  editor.redraw();
+  audio.paint(state.offset);
+  diagnostics(v,v.song);
+  const missing = v.song.tracks.filter(t=>t.engine==='audio' && !state.audioClips.has(t.clipId));
+  status(missing.length ? '오디오 파일 연결 필요 · '+missing.map(t=>t.label).join(', ') : '재생 또는 내보내기를 누르면 렌더됩니다.');
+}
+function remember() {
+  if (state.song) undo.push(state.song);
+  if (undo.length>50) undo.shift();
+  redo.length = 0;
+  const used = new Set([...undo,state.song].flatMap(song=>song?.tracks.map(t=>t.clipId) ?? []));
+  for (const id of state.audioClips.keys()) if (!used.has(id)) state.audioClips.delete(id);
+}
+function edit(change, options={}) {
+  try {
+    const song = structuredClone(state.song);
+    song.version='acid310.v1';
+    change(song);
+    const v = validateAndNormalizeV4Song(song);
+    if (!v.valid) throw Error(v.errors[0]);
+    remember();
+    setSong(v,options);
+    return true;
+  } catch (err) {
+    songHeader();
+    editor.redraw();
+    warn(err);
+    return false;
+  }
+}
+function travel(from,to) {
+  if (!from.length) return;
+  editor.reset();
+  to.push(state.song);
+  setSong(validateAndNormalizeV4Song(from.pop()));
+}
+function openSong(input, { play=false, render=false, save=false, clips }={}) {
+  try {
+    const v = validateAndNormalizeV4Song(typeof input==='string'?extractJsonFromText(input):input);
+    diagnostics(v,input);
+    if (!v.valid) throw Error(v.errors[0]);
+    remember();
+    // Keep an undo step pointing at the correct audio even if this project
+    // uses the same clipId as a different take in the current session.
+    if (clips) for (const [id, channels] of clips) {
+      const next = state.audioClips.has(id) ? 'clip_'+crypto.randomUUID() : id;
+      if (next !== id) for (const t of v.song.tracks) if (t.clipId === id) t.clipId = next;
+      state.audioClips.set(next, channels);
+    }
+    const firstPattern = v.song.patterns[v.song.arrangement[0].pattern];
+    const focus = v.song.tracks.findIndex(t=>!isDrumTrack(t) && firstPattern.tracks[t.id]?.some(e=>e.notes.length>1));
+    setSong(v,{track:Math.max(0,focus),section:0,reset:true});
+    close();
+    if (play) audio.play();
+    else if (render) audio.render();
+    if (save) saveProject(false).catch(warn);
+    return true;
+  } catch (err) {
+    diagnostics({valid:false,errors:[err.message],warnings:[]},input);
+    warn(err);
+    return false;
+  }
+}
+editor = createEditor(state,{
+  edit,seek:audio.seek,pickAudio,audition:audio.audition,stopAudition:audio.stopAudition,
+  setSection:index=>{
+    state.section=index;
+    if (state.loopSection!==null) audio.loopSection(index);
+  },
+  loopSection:()=>audio.loopSection(state.loopSection===null?state.section:null),
+});
+
+function projects() {
+  dialog('프로젝트',`<div class="row wrap">
+      <button id="blank" class="accent">${icon('plus')}새 곡</button>
+      <button id="openFile">${icon('folder')}ZIP · JSON · MIDI 열기</button>
+      <button id="openEditor">JSON 편집</button>
+      <button id="rename">곡 설정</button>
+    </div>
+    <h3>예제 곡</h3>
+    <div class="examples">${STUDIO_PRESETS.map((p,i)=>`<button data-song="${i}" style="--tint:${color(i)}">
+      <strong>${esc(p.title)}</strong><span>${esc(p.genre)} · ${p.bpm} BPM · ${p.bars}마디</span></button>`).join('')}</div>
+    <button id="snow" class="quiet">첫눈의 역 · ACID310 전용 악기 6종 듣기</button>
+    <p>편곡에서 클립을 눌러 피아노 롤을 엽니다. 재생은 Space, 저장은 Ctrl+S, 실행 취소는 Ctrl+Z입니다.</p>`);
+  $('snow').onclick = async () => {
+    const button = $('snow');
+    button.disabled = true;
+    try {
+      const response = await fetch('/v4/first-snow.json');
+      if (!response.ok) throw Error('첫눈의 역 악보를 읽지 못했습니다.');
+      const score = await response.json();
+      if (panel.open && button.isConnected) openSong(score, {play:true});
+    } catch (error) { warn(error); }
+    finally { button.disabled = false; }
+  };
+  $('openFile').onclick = ()=>$('jsonFile').click();
+  $('openEditor').onclick = () => { composer('json'); $('currentJson').click(); };
+  $('rename').onclick = settings;
+  $('blank').onclick = () => openSong({
+    version:'acid310.v1',title:'새 곡',bpm:120,key:'C',scale:'major',
+    tracks:[{id:'piano',engine:'sf2',preset:'grand_piano'}],
+    patterns:{part1:{bars:4,tracks:{}}},arrangement:[{name:'첫 구간',pattern:'part1',bars:4}],
+  });
+  content.querySelectorAll('[data-song]').forEach(b=>{
+    b.onclick = () => openSong(STUDIO_PRESETS[b.dataset.song].song,{render:true});
+  });
+}
+function settings() {
+  const s = state.song;
+  dialog('곡 설정',`<label>제목<input type="text" maxlength="160" id="title" value="${esc(s.title)}"></label>
+    <div class="row wrap"><label>조성<input type="text" id="root" maxlength="2" value="${esc(s.key)}"></label>
+      <label>음계<select id="scale">${Object.keys(SCALES).map(k=>option(k,k,s.scale)).join('')}</select></label>
+      ${field('전체 이조 (반음)','transpose',0,-48,48,1)}
+    </div><p>조성과 음계는 악보의 기준 정보입니다. 이조는 드럼과 오디오를 제외한 음표에 적용합니다.</p>
+    <button id="apply" class="accent">설정 적용</button>`);
+  $('apply').onclick = () => {
+    const delta = content.querySelector('[data-field]').valueAsNumber;
+    if (!Number.isInteger(delta) || Math.abs(delta)>48) return warn('이조는 −48부터 48까지 정수로 입력하세요.');
+    if (edit(song=>{
+      song.title=$('title').value;
+      song.key=$('root').value.trim();
+      song.scale=$('scale').value;
+      for (const t of song.tracks) {
+        if (isDrumTrack(t) || t.engine==='audio') continue;
+        for (const p of Object.values(song.patterns)) for (const e of p.tracks[t.id]??[]) e.notes=e.notes.map(n=>n+delta);
+      }
+    })) close();
+  };
+}
+function masterSettings() {
+  const m = state.song.master;
+  const meters = state.render?.metrics;
+  dialog('마스터 설정',`${meters?`<p>음량 보정 ${meters.matchDb.toFixed(1)} dB · 리미터 최대 감쇄 ${meters.gainReductionDb.toFixed(1)} dB</p>`:''}<label><input type="checkbox" id="balance" ${m.balance?'checked':''}> 악기별 기준 음량 보정</label>
+    <div class="row wrap">
+      ${field('목표 LUFS','targetLufs',m.targetLufs??'',-24,-10,.1)}
+      ${field('피크 상한 (dB)','ceilingDb',m.ceilingDb,-6,-.5,.1)}
+      ${field('마스터 게인 (dB)','gain',m.gain,-24,12,.1)}
+    </div>
+    <p>목표 LUFS를 비우면 수동 게인을 유지합니다. 피크에 따라 목표 음량에 도달하지 못할 수 있습니다.</p>
+    <h3>버스 게인 (dB)</h3><div class="row wrap">
+      ${['opendaw','sf2','studio','vocal','audio'].map(k=>field(k,k+'Gain',m[k+'Gain'],-24,12,.1)).join('')}
+    </div>
+    <button id="apply" class="accent">적용 후 렌더</button>`);
+  $('apply').onclick = () => {
+    if (edit(song=>{
+      song.master.balance=$('balance').checked;
+      for (const el of content.querySelectorAll('[data-field]')) {
+        const k = el.dataset.field;
+        if (k==='targetLufs'&&!el.value) delete song.master[k];
+        else song.master[k]=el.valueAsNumber;
+      }
+    })) { close(); audio.render(); }
+  };
+}
+function addTrack() {
+  dialog('트랙 추가',`<label>악기<select id="patch">${instrumentOptions('sf2/grand_piano')}</select></label>
+    <label>트랙 이름<input id="newLabel" type="text" maxlength="160" placeholder="기본 악기 이름 사용"></label>
+    <div class="row wrap"><button id="add" class="accent">트랙 추가</button><button id="voice">${icon('mic')}가이드 보컬</button>
+      <button id="clip">${icon('wave')}오디오 파일</button></div>
+    <p>보컬은 한 음에 한 음절씩 입력합니다. 녹음이나 외부 보컬 합성 결과는 오디오 파일로 추가하세요.</p>`);
+  $('add').onclick = () => {
+    const id = newTrackId();
+    const t = { id, label:$('newLabel').value.trim() || id };
+    changeInstrument(t,$('patch').value);
+    if (edit(song=>song.tracks.push(t),{track:state.song.tracks.length})) {
+      close();
+      document.querySelector('[data-tab="roll"]').click();
+      $('arranger').scrollTop = $('arranger').scrollHeight;
+    }
+  };
+  $('voice').onclick = () => { $('patch').value='vocal/voice'; $('add').click(); };
+  $('clip').onclick = () => pickAudio();
+}
+function newTrackId() {
+  let i = 1;
+  while (state.song.tracks.some(t=>t.id==='track'+i)) i++;
+  return 'track'+i;
+}
+function pickAudio(id=null) {
+  linkTrack=id;
+  $('audioFile').click();
+}
+async function importAudio(file) {
+  const parent = state.song;
+  const target = linkTrack;
+  const decoder = new OfflineAudioContext(2,1,48000);
+  const buf = await decoder.decodeAudioData(await file.arrayBuffer());
+  if (parent!==state.song) throw Error('곡이 바뀌었습니다. 파일을 다시 연결하세요.');
+  if (buf.numberOfChannels>2) throw Error("모노 또는 스테레오 파일을 선택하세요.");
+  const stereo = Array.from({length:buf.numberOfChannels},(_,i)=>buf.getChannelData(i));
+  const clipId = 'clip_'+crypto.getRandomValues(new Uint32Array(4)).join('_');
+  const index = target ? parent.tracks.findIndex(t=>t.id===target) : parent.tracks.length;
+  if (edit(song=>{
+    if (target) song.tracks[index].clipId=clipId;
+    else song.tracks.push({id:newTrackId(),label:file.name.slice(0,160),engine:'audio',clipId,startBeat:0});
+  },{track:index})) {
+    state.audioClips.set(clipId,stereo);
+    close();
+    document.querySelector('[data-tab="roll"]').click();
+    $('arranger').scrollTop = !target ? $('arranger').scrollHeight : $('arranger').scrollTop;
+    status(`${file.name} · ${time(buf.duration)} · 48 kHz`);
+  }
+}
+async function saveProject(announce=true) {
+  const {song,timeline,render} = state;
+  const record = await saveWorkRecord({
+    title:song.title,bpm:song.bpm,key:song.key,scale:song.scale,bars:timeline.totalBars,
+    durationSec:timeline.durationSec,trackCount:song.tracks.length,lufs:render?.metrics.lufs,
+    promptDesc:$('promptDesc').value.trim(),jsonText:JSON.stringify(song),source:'acid310',
+  });
+  if (!(await listSavedWorks()).some(w=>w.id===record.id)) throw Error('저장 공간이 부족합니다. JSON으로 내보내세요.');
+  if (announce) status('악보를 이 브라우저에 저장했습니다. 오디오까지 보관하려면 프로젝트 ZIP을 내보내세요.',1);
+}
+async function history() {
+  const list = await listSavedWorks();
+  dialog('작업 내역',`<p>이 브라우저에 최근 악보 50개를 보관합니다. 오디오와 사용자 SF2는 다시 연결하세요.</p>
+    ${list.map((w,i)=>`<div class="row history-entry">
+      <button data-restore="${i}"><strong>${esc(w.title)}</strong>
+      <span>${esc(new Date(w.savedAt).toLocaleString('ko-KR'))} · ${esc(w.bpm)} BPM · ${esc(w.bars)}마디</span></button>
+      <button data-remove="${i}" aria-label="악보 삭제">${icon('trash')}</button></div>`).join('')}
+    ${list.length?'<button id="clearHistory">전체 삭제</button>':'<p>저장한 악보가 없습니다.</p>'}`);
+  content.querySelectorAll('[data-restore]').forEach(b=>{
+    b.onclick = () => {
+      const w = list[b.dataset.restore];
+      if (openSong(w.jsonText,{render:true})) { $('promptDesc').value=w.promptDesc ?? ''; draft(); }
+    };
+  });
+  content.querySelectorAll('[data-remove]').forEach(b=>{
+    b.onclick = async () => {
+      if (!confirm('저장된 악보를 삭제할까요?')) return;
+      await deleteWorkRecord(list[b.dataset.remove].id);
+      await history();
+    };
+  });
+  if ($('clearHistory')) $('clearHistory').onclick = async () => {
+    if (!confirm('저장된 악보를 모두 삭제할까요?')) return;
+    await clearAllWorks();
+    await history();
+  };
+}
+function exportsPanel() {
+  const {tracks} = state.song;
+  const has = type=>tracks.some(t=>t.engine===type && isTrackAudible(state.song,t));
+  const button = (fmt,name,disabled=false)=>`<button data-export="${fmt}" ${disabled?'disabled':''}>${name}</button>`;
+  dialog('내보내기',`<h3>마스터 · 48 kHz 스테레오</h3>
+    <div class="row wrap">${button('wav','WAV 24-bit')+button('wav32','WAV 32-bit float')+button('wav16','WAV 16-bit')+button('mp3','MP3 192k')+button('mp3-320','MP3 320k')}</div>
+    <h3>악보와 프로젝트</h3>
+    <div class="row wrap">${button('zip','프로젝트 ZIP')+button('json','JSON')+button('midi','MIDI')+button('ustx','OpenUtau · USTX',
+      !state.timeline.tracks.some(t=>t.engine==='vocal'&&t.notes.length))+button('od','openDAW · OD',!has('opendaw'))}</div>
+    <p>ZIP은 악보와 연결된 오디오 원본 전체를 48 kHz WAV로 묶습니다. 잘라낸 부분과 음소거한 녹음도 저장됩니다. 사용자 SF2는 별도로 보관하세요. JSON은 악보만, OD는 openDAW 트랙만 담습니다.</p>
+    <h3>개별 트랙 · WAV 32-bit float</h3>
+    <div class="row"><select id="stemTrack" aria-label="내보낼 트랙">${tracks.filter(t=>isTrackAudible(state.song,t)).map(t=>option(t.id,t.label,tracks[state.track].id)).join('')}</select>
+      ${button('track','트랙 저장',!tracks.some(t=>isTrackAudible(state.song,t)))}</div>
+    <h3>엔진별 스템 · WAV 32-bit float</h3>
+    <div class="row wrap">${['opendaw','sf2','studio','vocal','audio'].map((k,i)=>button('wav-'+k,['openDAW','SF2','ACID310','보컬','오디오'][i],!has(k))).join('')}</div>`);
+  content.querySelectorAll('[data-export]').forEach(b=>{
+    b.onclick=async()=>{
+      const label = b.textContent;
+      b.disabled=true; b.textContent='준비 중…';
+      try {
+        if (b.dataset.export === 'zip') {
+          const { packProject } = await import('/v4-core/project-archive.js');
+          download(state.song, packProject(state.song,state.audioClips), 'application/zip', '.acid310.zip');
+        } else await audio.exportFile(b.dataset.export,$('stemTrack').value);
+      } catch(err) { warn(err); }
+      finally { b.disabled=false; b.textContent=label; }
+    };
+  });
+}
 
 const IDEA_PROMPTS = {
   jazzhop: '서정적이고 따뜻한 로파이 재즈힙합·붐뱁(약 92 BPM, D minor, 스윙 0.61). SF2 로즈·그랜드 피아노의 부드러운 재즈 9th 코드와 나일론 기타 아르페지오, 어쿠스틱 베이스 위에 숨결감 있는 플루트 멜로디와 openDAW 로파이 붐뱁 드럼을 얹어줘.',
@@ -36,1082 +374,141 @@ const REVISION_PRESETS = {
   rhythm: '드럼 그루브와 베이스 라인을 더 묵직하고 존재감 있게 키우고 리듬 변주를 넣어줘.',
 };
 
-const UI_MODE_KEY = 'acid309_v4_ui_mode_v1';
 
-const state = {
-  uiMode: 'easy',
-  lengthMode: 'seconds',
-  bars: 16,
-  seconds: 60,
-  includeExample: true,
-  currentPresetId: V4_PRESETS[0]?.id ?? null,
-  currentWorkId: null,
-  activeJsonTab: 'json', // 'json' | 'history'
-  works: [],
-  rawSongSource: null,
-  song: null,
-  validation: null,
-  render: null,
-  feedbackPrompt: '',
-  rendering: false,
-  renderToken: 0,
-  defaultSf2Loaded: false,
-  customSf2Name: 'GeneralUser-GS.sf2',
-  sf2ManifestUrl: '/v4/vendor/soundfonts/sf2-manifest.json',
-  audioCtx: null,
-  odBuffer: null,
-  sf2Buffer: null,
-  nodes: null,
-  playing: false,
-  loop: true,
-  sectionLoopIdx: null,
-  offsetSec: 0,
-  startedCtxTime: 0,
-  stem: {
-    odVol: 1.0,
-    sf2Vol: 1.0,
-    odMute: false,
-    sf2Mute: false,
-    odSolo: false,
-    sf2Solo: false,
-  },
-};
-
-function formatTime(sec) {
-  const s = Math.max(0, Number(sec) || 0);
-  const m = Math.floor(s / 60);
-  const rem = s - m * 60;
-  return `${String(m).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
+const prefs = { lengthMode:'seconds',seconds:60,bars:16,...loadDraft() };
+function draft() {
+  saveDraft({lengthMode:prefs.lengthMode,seconds:prefs.seconds,bars:prefs.bars,
+    promptDesc:$('promptDesc').value,revisionInput:$('revisionInput').value,jsonInput:$('jsonInput').value});
 }
-
-function formatSavedAt(ms) {
-  if (!ms) return '';
-  const diff = Date.now() - ms;
-  if (diff < 60_000) return '방금 전';
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}분 전`;
-  const d = new Date(ms);
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mi = String(d.getMinutes()).padStart(2, '0');
-  return `${mm}/${dd} ${hh}:${mi}`;
-}
-
-function safeSlug(text) {
-  return String(text || 'acid309-v4')
-    .trim()
-    .replace(/[\\/:*?"<>|]+/g, '')
-    .replace(/\s+/g, '-')
-    .slice(0, 60) || 'acid309-v4';
-}
-
-function downloadBlob(bytes, mime, filename) {
-  const blob = new Blob([bytes], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-
-async function copyText(text) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {}
-  }
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  const ok = document.execCommand('copy');
-  ta.remove();
-  return ok;
-}
-
-function persistDraft() {
-  saveDraft({
-    lengthMode: state.lengthMode,
-    bars: state.bars,
-    seconds: state.seconds,
-    includeExample: state.includeExample,
-    promptDesc: $('promptDesc').value,
-    jsonInput: $('jsonInput').value,
-    revisionInput: $('revisionInput')?.value || '',
+function lengths() {
+  const mode = prefs.lengthMode;
+  $('lengths').innerHTML = QUICK_LENGTHS[mode].map(n=>
+    `<button data-length="${n}" aria-pressed="${prefs[mode]===n}">${n}${mode==='bars'?'마디':'초'}</button>`).join('');
+  $('lengths').querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{ prefs[mode]=Number(b.dataset.length); lengths(); draft(); };
   });
 }
-
-function currentRevisionPromptText() {
-  if (!state.song) return '';
-  const req = $('revisionInput').value.trim() || '현재 곡의 핵심 분위기를 살리면서 리듬과 멜로디 전개를 더 풍부하고 완성도 있게 다듬어줘.';
-  return buildRevisionPrompt(state.song, req, { includeCatalog: true });
-}
-
-function updateRevisionTargetUI() {
-  const hasSong = Boolean(state.song);
-  $('btnCopyRevision').disabled = !hasSong;
-  $('revTargetBadge').textContent = hasSong
-    ? `수정 대상: ${state.song.title} (${state.song.bpm} BPM)`
-    : '수정 대상: 대기 중';
-}
-
-function formatLengthPillLabel(val, mode) {
-  if (mode === 'bars') return `${val}마디`;
-  if (val === 60) return '1분';
-  if (val === 90) return '1분 30초';
-  if (val === 120) return '2분';
-  return `${val}초`;
-}
-
-// ============================================================================
-// 1. Prompt Generator UI
-// ============================================================================
-function currentPromptText() {
-  const desc = $('promptDesc').value.trim() || '사용자의 자유로운 아이디어를 바탕으로 입체적이고 완성도 높은 곡을 만들어주세요.';
-  return buildLlmPrompt({
-    lengthMode: state.lengthMode,
-    bars: state.bars,
-    targetSeconds: state.seconds,
-    description: desc,
-    includeExample: state.includeExample,
+function composer(mode) {
+  dialog('AI 작곡과 악보 입력');
+  $('revTargetBadge').textContent = state.song.title;
+  document.querySelectorAll('[data-mode]').forEach(b=>{
+    $(b.dataset.mode).hidden = b.dataset.mode!==mode;
+    b.classList.toggle('active',b.dataset.mode===mode);
   });
 }
-
-function renderLengthPills() {
-  const root = $('lenQuickPills');
-  root.innerHTML = '';
-  const values = QUICK_LENGTHS[state.lengthMode];
-  const cur = state.lengthMode === 'bars' ? state.bars : state.seconds;
-  for (const val of values) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `pill-btn${cur === val ? ' is-active' : ''}`;
-    btn.textContent = formatLengthPillLabel(val, state.lengthMode);
-    btn.onclick = () => {
-      if (state.lengthMode === 'bars') state.bars = val;
-      else state.seconds = val;
-      renderLengthPills();
-      persistDraft();
-    };
-    root.appendChild(btn);
-  }
-}
-
-function refreshPromptStats() {}
-
-function setLengthMode(mode, shouldPersist = true) {
-  state.lengthMode = mode === 'bars' ? 'bars' : 'seconds';
-  renderLengthPills();
-  if (shouldPersist) persistDraft();
-}
-
-// ============================================================================
-// 2. Work History (IndexedDB + localStorage Fallback) & Diagnostics
-// ============================================================================
-function setJsonPanelTab(tab) {
-  state.activeJsonTab = tab;
-  const isJson = tab === 'json';
-  $('tabJsonInput').classList.toggle('is-active', isJson);
-  $('tabJsonInput').setAttribute('aria-selected', String(isJson));
-  $('tabWorkHistory').classList.toggle('is-active', !isJson);
-  $('tabWorkHistory').setAttribute('aria-selected', String(!isJson));
-  $('paneJsonInput').hidden = !isJson;
-  $('paneWorkHistory').hidden = isJson;
-  $('jsonHeadTools').hidden = !isJson;
-  $('historyHeadTools').hidden = isJson;
-  if (!isJson) renderHistoryList();
-}
-
-async function refreshWorkHistory() {
-  state.works = await listSavedWorks();
-  $('historyCountBadge').textContent = `(${state.works.length})`;
-  renderHistoryList();
-}
-
-function renderHistoryList() {
-  const list = $('historyList');
-  const empty = $('historyEmpty');
-  list.innerHTML = '';
-  empty.hidden = state.works.length > 0;
-  for (const w of state.works) {
-    const item = document.createElement('div');
-    item.className = `history-item${state.currentWorkId === w.id ? ' is-current-work' : ''}`;
-
-    const main = document.createElement('div');
-    main.className = 'history-main';
-
-    const lufsTxt = w.lufs !== null && w.lufs !== undefined ? ` · ${w.lufs} LUFS` : '';
-    const promptLine = w.promptDesc ? `<div class="history-prompt">${w.promptDesc.replace(/</g, '&lt;')}</div>` : '';
-    main.innerHTML = `
-      <div class="history-title-row">
-        <span class="history-title">${String(w.title).replace(/</g, '&lt;')}</span>
-        <span class="history-time mono">${formatSavedAt(w.savedAt)}</span>
-      </div>
-      <div class="history-meta mono">${w.bpm} BPM · ${w.key} ${w.scale} · ${w.bars}마디 · ${w.trackCount}트랙${lufsTxt}</div>
-      ${promptLine}
-    `;
-
-    const actions = document.createElement('div');
-    actions.className = 'history-actions';
-
-    const playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.className = 'hw-btn hw-btn-xs hw-btn-accent';
-    playBtn.textContent = '불러와 재생';
-    playBtn.onclick = async () => {
-      state.currentWorkId = w.id;
-      state.currentPresetId = null;
-      updateSampleBarActive(null);
-      $('jsonInput').value = w.jsonText;
-      if (w.promptDesc) {
-        $('promptDesc').value = w.promptDesc;
-        refreshPromptStats();
-      }
-      persistDraft();
-      renderHistoryList();
-      await loadAndRenderSong(w.jsonText, { autoPlay: true, sourceText: w.jsonText, saveToHistory: false });
-    };
-
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'hw-btn hw-btn-xs';
-    editBtn.textContent = '편집';
-    editBtn.onclick = () => {
-      $('jsonInput').value = w.jsonText;
-      if (w.promptDesc) {
-        $('promptDesc').value = w.promptDesc;
-        refreshPromptStats();
-      }
-      persistDraft();
-      setJsonPanelTab('json');
-      $('jsonInput').focus();
-    };
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'hw-btn hw-btn-xs';
-    delBtn.textContent = '삭제';
-    delBtn.onclick = async () => {
-      await deleteWorkRecord(w.id);
-      if (state.currentWorkId === w.id) state.currentWorkId = null;
-      await refreshWorkHistory();
-    };
-
-    actions.appendChild(playBtn);
-    actions.appendChild(editBtn);
-    actions.appendChild(delBtn);
-    item.appendChild(main);
-    item.appendChild(actions);
-    list.appendChild(item);
-  }
-}
-
-function renderDiagnostics({ status, summary, errors = [], warnings = [], feedback = '' }) {
-  const strip = $('diagStrip');
-  strip.className = `diag-strip${status ? ` is-${status}` : ''}`;
-  $('diagText').textContent = summary;
-
-  const list = $('diagList');
-  list.innerHTML = '';
-  const items = [
-    ...errors.map((m) => ({ cls: 'is-err-item', text: `오류: ${m}` })),
-    ...warnings.map((m) => ({ cls: 'is-warn-item', text: `참고: ${m}` })),
-  ];
-  list.hidden = items.length === 0;
-  for (const item of items) {
-    const li = document.createElement('li');
-    li.className = item.cls;
-    li.textContent = item.text;
-    list.appendChild(li);
-  }
-
-  state.feedbackPrompt = feedback;
-  $('btnCopyFeedback').hidden = !feedback;
-}
-
-function updateSampleBarActive(presetId) {
-  document.querySelectorAll('#sampleQuickBar .sample-btn').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.sampleId === presetId);
-  });
-}
-
-// ============================================================================
-// 3. Dual-Engine Audio Playback (Synced openDAW + SpessaSynth Stems)
-// ============================================================================
-function effectiveStemGains() {
-  const { odVol, sf2Vol, odMute, sf2Mute, odSolo, sf2Solo } = state.stem;
-  const anySolo = odSolo || sf2Solo;
-  const odActive = !odMute && (!anySolo || odSolo);
-  const sf2Active = !sf2Mute && (!anySolo || sf2Solo);
-  return {
-    od: odActive ? odVol : 0,
-    sf2: sf2Active ? sf2Vol : 0,
-  };
-}
-
-function updateStemUI() {
-  if (state.nodes && state.audioCtx) {
-    const g = effectiveStemGains();
-    const t = state.audioCtx.currentTime;
-    if (state.nodes.odGain) state.nodes.odGain.gain.setTargetAtTime(g.od, t, 0.012);
-    if (state.nodes.sf2Gain) state.nodes.sf2Gain.gain.setTargetAtTime(g.sf2, t, 0.012);
-  }
-}
-
-async function ensureAudioCtx() {
-  if (!state.audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    state.audioCtx = new Ctx({ sampleRate: 48000 });
-  }
-  if (state.audioCtx.state === 'suspended') {
-    await state.audioCtx.resume();
-  }
-  return state.audioCtx;
-}
-
-function stereoToAudioBuffer(ctx, stereo, sampleRate) {
-  if (!stereo) return null;
-  const buf = ctx.createBuffer(2, stereo[0].length, sampleRate);
-  buf.copyToChannel(stereo[0], 0);
-  buf.copyToChannel(stereo[1], 1);
-  return buf;
-}
-
-function tearDownNodes() {
-  if (!state.nodes) return;
-  for (const src of [state.nodes.odSrc, state.nodes.sf2Src]) {
-    if (!src) continue;
-    try { src.onended = null; src.stop(); src.disconnect(); } catch {}
-  }
-  try { state.nodes.masterGain.disconnect(); } catch {}
-  state.nodes = null;
-}
-
-function activeLoopRange() {
-  if (!state.render) return { start: 0, end: 0 };
-  if (state.sectionLoopIdx !== null && state.render.timeline.sections[state.sectionLoopIdx]) {
-    const sec = state.render.timeline.sections[state.sectionLoopIdx];
-    return { start: sec.start.sec, end: sec.end.sec };
-  }
-  return { start: 0, end: state.render.durationSec };
-}
-
-async function startPlayback(atSec = state.offsetSec) {
-  if (!state.render || state.rendering) return;
-  const ctx = await ensureAudioCtx();
-  tearDownNodes();
-
-  if (!state.odBuffer && state.render.opendawStem) {
-    state.odBuffer = stereoToAudioBuffer(ctx, state.render.opendawStem, state.render.sampleRate);
-  }
-  if (!state.sf2Buffer && state.render.sf2Stem) {
-    state.sf2Buffer = stereoToAudioBuffer(ctx, state.render.sf2Stem, state.render.sampleRate);
-  }
-
-  const masterGain = ctx.createGain();
-  masterGain.gain.value = 0.85;
-
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -1.2;
-  comp.knee.value = 4;
-  comp.ratio.value = 12;
-  comp.attack.value = 0.002;
-  comp.release.value = 0.06;
-
-  const analyser = ctx.createAnalyser();
-  analyser.fftSize = 1024;
-  analyser.smoothingTimeConstant = 0.78;
-
-  const split = ctx.createChannelSplitter(2);
-  const anL = ctx.createAnalyser();
-  const anR = ctx.createAnalyser();
-  anL.fftSize = 256;
-  anR.fftSize = 256;
-
-  masterGain.connect(comp);
-  comp.connect(analyser);
-  comp.connect(split);
-  split.connect(anL, 0);
-  split.connect(anR, 1);
-  analyser.connect(ctx.destination);
-
-  const dur = state.render.durationSec;
-  const range = activeLoopRange();
-  const shouldLoop = state.loop || state.sectionLoopIdx !== null;
-  let clamped = Math.max(0, Math.min(dur - 0.04, atSec));
-  if (state.sectionLoopIdx !== null && (clamped < range.start || clamped >= range.end - 0.04)) {
-    clamped = range.start;
-  }
-
-  const gains = effectiveStemGains();
-  const now = ctx.currentTime + 0.02;
-
-  const spawn = (buf, gainVal) => {
-    if (!buf) return { src: null, gain: null };
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = shouldLoop;
-    src.loopStart = range.start;
-    src.loopEnd = Math.max(range.start + 0.1, range.end);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(gainVal, now);
-    src.connect(g);
-    g.connect(masterGain);
-    src.start(now, clamped);
-    return { src, gain: g };
-  };
-
-  const odNode = spawn(state.odBuffer, gains.od);
-  const sf2Node = spawn(state.sf2Buffer, gains.sf2);
-  const primary = odNode.src || sf2Node.src;
-  if (primary) {
-    primary.onended = () => {
-      if (!shouldLoop && state.playing) {
-        stopPlayback(true);
-      }
-    };
-  }
-
-  state.nodes = {
-    odSrc: odNode.src,
-    sf2Src: sf2Node.src,
-    odGain: odNode.gain,
-    sf2Gain: sf2Node.gain,
-    masterGain,
-    analyser,
-    split,
-    anL,
-    anR,
-  };
-  state.startedCtxTime = now - clamped;
-  state.offsetSec = clamped;
-  state.playing = true;
-  updateTransportUI();
-}
-
-function currentPlayPosSec() {
-  if (!state.render) return 0;
-  if (!state.playing || !state.audioCtx) return state.offsetSec;
-  const dur = state.render.durationSec;
-  const raw = state.audioCtx.currentTime - state.startedCtxTime;
-  const range = activeLoopRange();
-  const span = Math.max(0.05, range.end - range.start);
-  if (state.sectionLoopIdx !== null) {
-    if (raw < range.start) return raw;
-    return range.start + ((raw - range.start) % span);
-  }
-  return state.loop ? (raw % dur) : Math.min(dur, raw);
-}
-
-function pausePlayback() {
-  if (!state.playing) return;
-  state.offsetSec = currentPlayPosSec();
-  tearDownNodes();
-  state.playing = false;
-  updateTransportUI();
-}
-
-function stopPlayback(resetZero = true) {
-  tearDownNodes();
-  state.playing = false;
-  if (resetZero) {
-    state.offsetSec = state.sectionLoopIdx !== null ? activeLoopRange().start : 0;
-  }
-  updateTransportUI();
-  updateLivePlayheadUI(state.offsetSec);
-}
-
-function updateTransportUI() {
-  const ready = Boolean(state.render) && !state.rendering;
-  const mp3Busy = Boolean(state.encodingMp3);
-  $('btnPlay').disabled = !ready;
-  $('btnStop').disabled = !ready;
-  $('btnExportWav').disabled = !ready;
-  $('btnDownloadWavTop').disabled = !ready;
-  $('btnExportMp3').disabled = !ready || mp3Busy;
-  $('btnDownloadMp3Top').disabled = !ready || mp3Busy;
-  $('btnExportMidi').disabled = !ready;
-  $('btnPlay').classList.toggle('is-playing', state.playing);
-  $('btnPlayText').textContent = state.playing ? '일시정지' : '재생';
-  $('btnLoop').classList.toggle('is-on', state.loop);
-  $('btnLoop').setAttribute('aria-pressed', String(state.loop));
-  updateRevisionTargetUI();
-}
-
-// ============================================================================
-// 4. Section Timeline & Track Channel Strips
-// ============================================================================
-function trackInstrumentLabel(track) {
-  if (track.engine === 'opendaw') {
-    const info = OPENDAW_INSTRUMENTS[track.instrument];
-    const sub = track.params?.kitStyle || track.params?.role || track.params?.preset || track.params?.waveform || '';
-    return info ? `${info.device}${sub ? ` · ${sub}` : ''}` : track.instrument;
-  }
-  if (track.preset === 'custom') {
-    return `SF2 ${track.bank ?? 0}:${track.program ?? 0}${track.isDrum ? ' (드럼)' : ''}`;
-  }
-  const p = SF2_PRESETS[track.preset];
-  return p ? `${p.koName} (${p.bank}:${p.program})` : track.preset;
-}
-
-function renderSectionTimeline() {
-  const root = $('sectionBlocks');
-  root.innerHTML = '';
-  if (!state.render) return;
-  const { sections, totalBars } = state.render.timeline;
-  sections.forEach((sec, idx) => {
-    const el = document.createElement('div');
-    el.className = `sec-seg${state.sectionLoopIdx === idx ? ' is-looped' : ''}`;
-    el.style.width = `${(sec.bars / totalBars) * 100}%`;
-    el.dataset.sectionIndex = String(idx);
-    el.title = `${sec.name} (${sec.bars}마디) — 클릭: 이동 · 더블클릭: 구간 반복`;
-    el.innerHTML = `<span class="sec-name">${sec.name}</span><span class="mono sec-bars">${sec.bars}B</span>`;
-    el.ondblclick = (e) => {
-      e.stopPropagation();
-      state.sectionLoopIdx = state.sectionLoopIdx === idx ? null : idx;
-      renderSectionTimeline();
-      updateTransportUI();
-      if (state.sectionLoopIdx !== null) {
-        state.offsetSec = sec.start.sec;
-        if (state.playing) startPlayback(sec.start.sec);
-        else updateLivePlayheadUI(sec.start.sec);
-      } else if (state.playing) {
-        startPlayback(currentPlayPosSec());
-      }
-    };
-    root.appendChild(el);
-  });
-}
-
-function renderTrackStrips() {
-  // Streamlined single-mode UI omits the per-track card grid; metadata is exposed via window.__acid309Meta
-}
-
-function updateLivePlayheadUI(posSec) {
-  if (!state.render) return;
-  const dur = state.render.durationSec;
-  const pct = dur > 0 ? Math.max(0, Math.min(100, (posSec / dur) * 100)) : 0;
-  $('seekFill').style.width = `${pct.toFixed(2)}%`;
-  $('seekHead').style.left = `${pct.toFixed(2)}%`;
-  $('sectionBar').setAttribute('aria-valuenow', String(Math.round(pct)));
-  $('timeCur').textContent = formatTime(posSec);
-
-  const { sections, bpm, totalBars } = state.render.timeline;
-  const beat = posSec * (bpm / 60);
-  const barIdx = Math.min(totalBars, Math.floor(beat / 4) + 1);
-  const beatInBar = Math.floor(beat % 4) + 1;
-
-  let curSection = sections[0];
-  for (const s of sections) {
-    if (posSec >= s.start.sec && posSec < s.end.sec) { curSection = s; break; }
-  }
-  const segEls = $('sectionBlocks').children;
-  for (let i = 0; i < segEls.length; i++) {
-    segEls[i].classList.toggle('is-current', curSection && i === curSection.index);
-  }
-
-  $('liveSectionReadout').textContent = `BAR ${String(barIdx).padStart(2, '0')}.${beatInBar} · ${curSection?.name ?? ''}`;
-}
-
-// ============================================================================
-// 5. Render Pipeline (Chunked/Cached SF2 + Parallel openDAW + Auto-Save History)
-// ============================================================================
-async function ensureDefaultSoundfont(song, token) {
-  if (state.defaultSf2Loaded) return;
-  if (!song.tracks.some((t) => t.engine === 'sf2')) return;
-  const loaded = await loadCachedDefaultSoundfont({
-    singleUrl: '/v4/vendor/soundfonts/GeneralUser-GS.sf2',
-    manifestUrl: state.sf2ManifestUrl,
-    onProgress: (frac, msg) => {
-      if (token !== state.renderToken) return;
-      const pct = Math.max(4, Math.min(40, Math.round(frac * 40)));
-      $('renderFill').style.width = `${pct}%`;
-      $('renderStatus').textContent = msg;
-    },
-  });
-  if (token !== state.renderToken) return;
-  loadCustomSoundfont(loaded.buffer, loaded.name);
-  state.defaultSf2Loaded = true;
-  state.customSf2Name = loaded.fromCache ? 'GeneralUser-GS.sf2 (캐시)' : 'GeneralUser-GS.sf2';
-}
-
-async function loadAndRenderSong(rawInput, { autoPlay = false, sourceText = null, saveToHistory = false, workSource = 'llm' } = {}) {
-  const token = ++state.renderToken;
-  stopPlayback(true);
-  state.sectionLoopIdx = null;
-
-  let parsed = rawInput;
-  if (typeof rawInput === 'string') {
-    try {
-      parsed = extractJsonFromText(rawInput);
-    } catch (err) {
-      const fb = buildFeedbackPrompt(rawInput, { valid: false, errors: [err.message], warnings: [] });
-      renderDiagnostics({ status: 'err', summary: 'JSON 문법 오류 — 수정 피드백을 복사해 LLM에 다시 요청하세요.', errors: [err.message], feedback: fb });
-      return false;
-    }
-  }
-
-  const validation = validateAndNormalizeV4Song(parsed);
-  if (!validation.valid) {
-    const fb = buildFeedbackPrompt(sourceText ?? rawInput, validation);
-    renderDiagnostics({
-      status: 'err',
-      summary: `스키마 검증 실패 (${validation.errors.length}건) — 수정 피드백을 복사해 LLM에 재요청하세요.`,
-      errors: validation.errors,
-      warnings: validation.warnings,
-      feedback: fb,
-    });
-    return false;
-  }
-
-  state.song = validation.song;
-  state.rawSongSource = sourceText ?? parsed;
-  state.validation = validation;
-  state.rendering = true;
-  state.odBuffer = null;
-  state.sf2Buffer = null;
-  updateTransportUI();
-
-  const { song, stats } = validation;
-  $('songTitle').textContent = song.title;
-  $('songSpecs').textContent = `${song.bpm} BPM · ${song.key} ${song.scale} · ${stats.totalBars}마디 (${formatTime(stats.durationSec)}) · 48 kHz`;
-  $('renderFill').style.width = '5%';
-  $('renderStatus').className = 'mono status-msg';
-  $('renderStatus').textContent = 'SF2 사운드폰트 및 듀얼 엔진 준비 중…';
-
-  renderDiagnostics({
-    status: validation.warnings.length ? 'warn' : 'ok',
-    summary: `검증 통과 · ${stats.totalBars}마디 · ${stats.trackCount}트랙 (openDAW ${stats.opendawTrackCount} + SF2 ${stats.sf2TrackCount}) · ${stats.totalNotes}노트`,
-    warnings: validation.warnings,
-    feedback: validation.warnings.length ? buildFeedbackPrompt(state.rawSongSource, validation) : '',
-  });
-
+async function copy(text) {
   try {
-    await ensureDefaultSoundfont(song, token);
-    if (token !== state.renderToken) return false;
-
-    const res = await renderV4Song(song, {
-      sampleRate: 48000,
-      onProgress: (frac, stage) => {
-        if (token !== state.renderToken) return;
-        const rawFrac = typeof frac === 'number' ? frac : (typeof frac?.progress === 'number' ? frac.progress : 0.5);
-        const safeFrac = Number.isFinite(rawFrac) ? Math.max(0, Math.min(1, rawFrac)) : 0.5;
-        const stageKey = typeof stage === 'string' ? stage : (typeof frac?.stage === 'string' ? frac.stage : '');
-        const pct = Math.max(40, Math.min(100, Math.round(40 + safeFrac * 60)));
-        $('renderFill').style.width = `${pct}%`;
-        const stageText = stageKey === 'opendaw' ? 'openDAW Rust/WASM 렌더링 중…'
-          : stageKey === 'master' ? '48kHz 마스터링·리미터 적용 중…'
-          : stageKey === 'complete' ? '렌더링 완료'
-          : '듀얼 엔진 병렬 렌더링 중…';
-        $('renderStatus').textContent = `${stageText} (${pct}%)`;
-      },
+    if (!navigator.clipboard) throw Error();
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const temp = document.createElement('textarea');
+    temp.value=text;
+    temp.style.position='fixed';
+    temp.style.opacity=0;
+    panel.append(temp);
+    temp.select();
+    const ok = document.execCommand('copy');
+    temp.remove();
+    if (!ok) { $('message').textContent='클립보드 접근을 허용하세요.'; return; }
+  }
+  $('message').textContent='복사했습니다. AI 응답을 JSON 입력 탭에 붙여 넣으세요.';
+}
+function wireComposer() {
+  IDEA_PROMPTS.vocal='102 BPM의 서정적인 한국어 팝. 1절과 후렴 가사를 새로 쓰고 보컬 한 음에 한 음절씩 배치해 줘. 후렴에만 별도 화음 트랙을 넣어 줘.';
+  const chips = (root,dict,labels,target,append=false) => {
+    $(root).innerHTML = Object.keys(dict).map((key,i)=>`<button data-key="${key}">${labels[i]}</button>`).join('');
+    $(root).querySelectorAll('button').forEach(b=>{
+      b.onclick=()=>{
+        $(target).value = (append?$(target).value.trim()+'\n':'') + dict[b.dataset.key];
+        draft();
+      };
     });
-    if (token !== state.renderToken) return false;
-
-    state.render = res;
-    state.rendering = false;
-    const odCount = song.tracks.filter((t) => t.engine === 'opendaw').length;
-    const sfCount = song.tracks.filter((t) => t.engine === 'sf2').length;
-    globalThis.__acid309Meta = {
-      title: song.title,
-      specs: `${song.bpm} BPM · ${song.key} ${song.scale} · ${stats.totalBars}마디 (${formatTime(res.durationSec)}) · 48 kHz`,
-      lufs: `${res.metrics.lufs.toFixed(1)} LUFS`,
-      peak: `${res.metrics.peakDbfs.toFixed(1)} dBTP`,
-      iso: globalThis.crossOriginIsolated ? 'WASM · SAB ON' : 'SAB OFF',
-      status: `준비 완료 · 48 kHz 스테레오 (${formatTime(res.durationSec)})`,
-      sf2: sfCount > 0 ? `${sfCount}트랙 · ${state.customSf2Name}` : '트랙 없음',
-      tracks: `총 ${song.tracks.length}트랙 (openDAW ${odCount} · SF2 ${sfCount})`,
-    };
-    $('timeDur').textContent = formatTime(res.durationSec);
-    $('renderFill').style.width = '100%';
-    $('renderStatus').className = 'mono status-msg is-ready';
-    $('renderStatus').textContent = `준비 완료 · 48 kHz 스테레오 (${formatTime(res.durationSec)})`;
-
-    if (saveToHistory) {
-      const saved = await saveWorkRecord({
-        title: song.title,
-        bpm: song.bpm,
-        key: song.key,
-        scale: song.scale,
-        bars: stats.totalBars,
-        durationSec: res.durationSec,
-        trackCount: stats.trackCount,
-        lufs: res.metrics.lufs,
-        promptDesc: $('promptDesc').value.trim(),
-        jsonText: JSON.stringify(song, null, 2),
-        source: workSource,
-      });
-      state.currentWorkId = saved.id;
-      await refreshWorkHistory();
-    }
-
-    const postFeedback = buildFeedbackPrompt(state.rawSongSource, validation, res.metrics);
-    if (postFeedback && !state.feedbackPrompt) {
-      renderDiagnostics({
-        status: 'warn',
-        summary: `렌더 완료 · 오디오 점검 참고 사항 발견 (${res.metrics.lufs.toFixed(1)} LUFS)`,
-        warnings: [...validation.warnings, ...(res.metrics.clipped ? ['클리핑 위험 감지'] : []), ...(res.metrics.lufs < -40 ? ['오디오 레벨이 지나치게 낮습니다.'] : [])],
-        feedback: postFeedback,
-      });
-    }
-
-    renderSectionTimeline();
-    renderTrackStrips();
-    updateTransportUI();
-    updateLivePlayheadUI(0);
-
-    if (autoPlay) {
-      await startPlayback(0);
-    }
-    return true;
-  } catch (err) {
-    if (token !== state.renderToken) return false;
-    state.rendering = false;
-    $('renderFill').style.width = '0%';
-    $('renderStatus').className = 'mono status-msg is-err';
-    $('renderStatus').textContent = `렌더 오류: ${err.message}`;
-    renderDiagnostics({ status: 'err', summary: `렌더 실패: ${err.message}`, errors: [err.message] });
-    updateTransportUI();
-    return false;
+  };
+  chips('ideas',IDEA_PROMPTS,['재즈 힙합','트랜스','디스코','빅비트','시네마틱','보컬 팝'],'promptDesc');
+  chips('revisions',REVISION_PRESETS,['빠르게','잔잔하게','드롭 강화','멜로디 변주','길이 2배','리듬 강조'],'revisionInput',true);
+  $('lengthMode').value = prefs.lengthMode = prefs.lengthMode==='bars'?'bars':'seconds';
+  $('lengthMode').onchange = e=>{ prefs.lengthMode=e.target.value; lengths(); draft(); };
+  lengths();
+  for (const id of ['promptDesc','revisionInput','jsonInput']) {
+    $(id).value = prefs[id] ?? '';
+    $(id).oninput = draft;
   }
+  $('btnCopyPrompt').onclick = () => copy(buildLlmPrompt({
+    lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
+    description:$('promptDesc').value.trim() || IDEA_PROMPTS.vocal,includeExample:true,
+  }));
+  $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.'));
+  document.querySelectorAll('[data-mode]').forEach(b=>{ b.onclick=()=>composer(b.dataset.mode); });
+  $('currentJson').onclick = () => { $('jsonInput').value=JSON.stringify(state.song,null,2); draft(); };
+  $('readJson').onclick = () => $('jsonFile').click();
+  $('clearJson').onclick = () => { $('jsonInput').value=''; draft(); $('jsonInput').focus(); };
+  $('btnRenderJson').onclick = () => openSong($('jsonInput').value,{play:true,save:true});
+  $('applyJson').onclick = () => openSong($('jsonInput').value);
+  $('btnCopyFeedback').onclick = () => copy(feedback);
 }
 
-function buildMasterForExport() {
-  if (!state.render) return null;
-  const g = effectiveStemGains();
-  const isDefaultMix = Math.abs(g.od - 1) < 1e-4 && Math.abs(g.sf2 - 1) < 1e-4;
-  if (isDefaultMix) return state.render.master;
-  const mixed = mixStems(state.render.opendawStem, state.render.sf2Stem, { opendawGain: g.od, sf2Gain: g.sf2 });
-  return limitStereo(mixed, state.render.sampleRate);
+function readFile(id, action) {
+  $(id).onchange = async e=>{
+    const file = e.target.files[0];
+    e.target.value='';
+    if (!file) return;
+    try { await action(file); } catch (err) { warn(err); }
+  };
 }
-
-// ============================================================================
-// 6. Live Oscilloscope + Spectrum + VU Loop
-// ============================================================================
-const timeData = new Uint8Array(512);
-const freqData = new Uint8Array(256);
-const vuDataL = new Float32Array(256);
-const vuDataR = new Float32Array(256);
-
-function drawFrame() {
-  requestAnimationFrame(drawFrame);
-
-  if (state.playing && state.audioCtx && state.nodes) {
-    updateLivePlayheadUI(currentPlayPosSec());
-  }
-
-  const canvas = $('scopeCanvas');
-  const ctx2d = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
-  ctx2d.fillStyle = '#090C11';
-  ctx2d.fillRect(0, 0, W, H);
-
-  ctx2d.strokeStyle = 'rgba(255,255,255,0.05)';
-  ctx2d.lineWidth = 1;
-  ctx2d.beginPath();
-  ctx2d.moveTo(0, H / 2); ctx2d.lineTo(W, H / 2);
-  ctx2d.stroke();
-
-  if (!state.playing || !state.nodes) return;
-
-  state.nodes.analyser.getByteFrequencyData(freqData);
-  const bars = 64;
-  const bw = W / bars;
-  ctx2d.fillStyle = 'rgba(56, 189, 248, 0.24)';
-  for (let i = 0; i < bars; i++) {
-    const v = freqData[i * 2] / 255;
-    const bh = v * (H - 8);
-    ctx2d.fillRect(i * bw + 1, H - bh, bw - 2, bh);
-  }
-
-  state.nodes.analyser.getByteTimeDomainData(timeData);
-  ctx2d.strokeStyle = '#3EE5A2';
-  ctx2d.lineWidth = 1.8;
-  ctx2d.beginPath();
-  for (let i = 0; i < timeData.length; i++) {
-    const x = (i / (timeData.length - 1)) * W;
-    const y = ((timeData[i] - 128) / 128) * (H * 0.42) + H / 2;
-    if (i === 0) ctx2d.moveTo(x, y);
-    else ctx2d.lineTo(x, y);
-  }
-  ctx2d.stroke();
-}
-
-// ============================================================================
-// 7. Wire Events & Boot
-// ============================================================================
-function selectPresetById(presetId, { autoPlay = false } = {}) {
-  const found = V4_PRESETS.find((p) => p.id === presetId);
-  if (!found) return;
-  state.currentPresetId = found.id;
-  state.currentWorkId = null;
-  updateSampleBarActive(found.id);
-  loadAndRenderSong(found.song, { autoPlay, saveToHistory: false });
-}
-
-function wireEvents() {
-  document.querySelectorAll('#sampleQuickBar .sample-btn').forEach((btn) => {
-    btn.onclick = () => selectPresetById(btn.dataset.sampleId, { autoPlay: false });
-  });
-
-  $('promptDesc').oninput = persistDraft;
-  $('jsonInput').oninput = persistDraft;
-
-  document.querySelectorAll('.idea-chip:not(.rev-chip)').forEach((btn) => {
-    btn.onclick = () => {
-      const key = btn.dataset.idea;
-      if (IDEA_PROMPTS[key]) {
-        $('promptDesc').value = IDEA_PROMPTS[key];
-        persistDraft();
-      }
-    };
-  });
-
-  $('btnCopyPrompt').onclick = async () => {
-    const prompt = currentPromptText();
-    const ok = await copyText(prompt);
-    $('copyPromptStatus').textContent = ok
-      ? '복사 완료 → ChatGPT·Claude·Gemini에 붙여넣고 받은 답을 2번에 넣으세요!'
-      : '클립보드 복사 실패 (브라우저 복사 권한을 확인하세요)';
-    setTimeout(() => { if ($('copyPromptStatus').textContent.startsWith('복사')) $('copyPromptStatus').textContent = ''; }, 5000);
-  };
-
-  // Iterative natural-language song revision workflow
-  $('revisionInput').oninput = persistDraft;
-  document.querySelectorAll('.rev-chip').forEach((btn) => {
-    btn.onclick = () => {
-      const key = btn.dataset.rev;
-      if (!REVISION_PRESETS[key]) return;
-      const cur = $('revisionInput').value.trim();
-      const next = REVISION_PRESETS[key];
-      $('revisionInput').value = cur && !cur.includes(next) ? `${cur}\n${next}` : next;
-      persistDraft();
-      $('revisionInput').focus();
-    };
-  });
-  $('btnCopyRevision').onclick = async () => {
-    if (!state.song) return;
-    const prompt = currentRevisionPromptText();
-    const ok = await copyText(prompt);
-    $('copyRevStatus').textContent = ok
-      ? '복사 완료 → AI에 붙여넣고 받은 새 응답을 2번에 다시 넣으세요!'
-      : '클립보드 복사 실패';
-    $('btnJumpToPaste').hidden = false;
-    setTimeout(() => { if ($('copyRevStatus').textContent.startsWith('복사')) $('copyRevStatus').textContent = ''; }, 6000);
-  };
-  $('btnJumpToPaste').onclick = () => {
-    setJsonPanelTab('json');
-    const ta = $('jsonInput');
-    ta.value = '';
-    persistDraft();
-    const panel = $('panelJson');
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    ta.classList.remove('is-paste-highlight');
-    void ta.offsetWidth;
-    ta.classList.add('is-paste-highlight');
-    ta.focus();
-    renderDiagnostics({ status: 'ok', summary: '수정된 AI 응답을 붙여넣고 [불러오기 & 재생]을 누르세요. 이전 버전은 작업 내역에 보관됩니다.' });
-  };
-
-  // Panel 2 Tabs (JSON Input <-> Saved History)
-  $('tabJsonInput').onclick = () => setJsonPanelTab('json');
-  $('tabWorkHistory').onclick = () => setJsonPanelTab('history');
-
-  $('btnClearJson').onclick = () => {
-    $('jsonInput').value = '';
-    persistDraft();
-    $('jsonInput').focus();
-  };
-  $('btnRenderJson').onclick = () => {
-    const raw = $('jsonInput').value.trim();
-    if (!raw) {
-      renderDiagnostics({ status: 'warn', summary: '먼저 AI 응답 JSON을 붙여넣어 주세요.' });
+async function init() {
+  document.querySelectorAll('[data-icon]').forEach(el=>{ el.outerHTML=icon(el.dataset.icon); });
+  $('projects').onclick = projects;
+  $('ai').onclick = () => composer('compose');
+  $('save').onclick = () => saveProject().catch(warn);
+  $('history').onclick = () => history().catch(warn);
+  $('export').onclick = exportsPanel;
+  $('undo').onclick = () => travel(undo,redo);
+  $('redo').onclick = () => travel(redo,undo);
+  $('close').onclick = close;
+  $('addTrack').onclick = addTrack;
+  $('key').onclick = settings;
+  $('bpm').onchange = e=>edit(song=>{ song.bpm=e.target.valueAsNumber; });
+  $('swing').onchange = e=>edit(song=>{ song.swing=e.target.valueAsNumber/100; });
+  $('master').onclick = masterSettings;
+  wireComposer();
+  readFile('audioFile',importAudio);
+  readFile('jsonFile',async file=>{
+    if (/\.zip$/i.test(file.name)) {
+      const { unpackProject, MAX_PROJECT_BYTES } = await import('/v4-core/project-archive.js');
+      if (file.size > MAX_PROJECT_BYTES) throw Error('프로젝트 ZIP은 최대 320 MiB입니다.');
+      const { song, audioClips } = unpackProject(await file.arrayBuffer());
+      if (openSong(song,{clips:audioClips})) status('프로젝트 복원 · 오디오 '+audioClips.size+'개');
       return;
     }
-    state.currentPresetId = null;
-    updateSampleBarActive(null);
-    loadAndRenderSong(raw, { autoPlay: true, sourceText: raw, saveToHistory: true, workSource: 'llm' });
-  };
-  $('btnCopyFeedback').onclick = async () => {
-    if (!state.feedbackPrompt) return;
-    const ok = await copyText(state.feedbackPrompt);
-    $('btnCopyFeedback').textContent = ok ? '피드백 복사됨 ✓' : '복사 실패';
-    setTimeout(() => { $('btnCopyFeedback').textContent = '수정 피드백 복사'; }, 2500);
-  };
-  $('btnClearHistory').onclick = async () => {
-    await clearAllWorks();
-    state.currentWorkId = null;
-    await refreshWorkHistory();
-  };
-
-  // Transport & Exports
-  $('btnPlay').onclick = () => {
-    if (state.playing) pausePlayback();
-    else startPlayback(state.offsetSec);
-  };
-  $('btnStop').onclick = () => stopPlayback(true);
-  $('btnLoop').onclick = () => {
-    state.loop = !state.loop;
-    if (state.playing) startPlayback(currentPlayPosSec());
-    else updateTransportUI();
-  };
-
-  const handleWavDownload = () => {
-    if (!state.render || !state.song) return;
-    const master = buildMasterForExport();
-    const wavBytes = encodeStereoWav(master[0], master[1], state.render.sampleRate, 16);
-    downloadBlob(wavBytes, 'audio/wav', `${safeSlug(state.song.title)}.wav`);
-  };
-  $('btnExportWav').onclick = handleWavDownload;
-  $('btnDownloadWavTop').onclick = handleWavDownload;
-
-  const handleMp3Download = async () => {
-    if (!state.render || !state.song || state.encodingMp3) return;
-    state.encodingMp3 = true;
-    updateTransportUI();
-    const prevOledLabel = $('btnExportMp3').textContent;
-    const prevTopLabel = $('btnDownloadMp3Top').textContent;
-    const prevStatus = $('renderStatus').textContent;
-    $('btnExportMp3').textContent = 'MP3 인코딩…';
-    $('btnDownloadMp3Top').textContent = 'MP3 인코딩…';
-    $('renderStatus').textContent = '192 kbps MP3 인코딩 중… 0%';
-    try {
-      const master = buildMasterForExport();
-      const mp3Bytes = await encodeStereoMp3(master[0], master[1], {
-        sampleRate: state.render.sampleRate,
-        bitrate: DEFAULT_MP3_BITRATE,
-        onProgress: (frac) => {
-          $('renderStatus').textContent = `192 kbps MP3 인코딩 중… ${Math.round(frac * 100)}%`;
-        },
-      });
-      downloadBlob(mp3Bytes, 'audio/mpeg', `${safeSlug(state.song.title)}.mp3`);
-      $('renderStatus').textContent = `192 kbps MP3 저장 완료 (${(mp3Bytes.byteLength / 1048576).toFixed(2)} MB)`;
-      setTimeout(() => {
-        if (!state.rendering && !state.encodingMp3 && $('renderStatus').textContent.startsWith('192 kbps MP3 저장 완료')) {
-          $('renderStatus').textContent = prevStatus;
-        }
-      }, 3000);
-    } catch (err) {
-      $('renderStatus').textContent = `MP3 인코딩 실패: ${err.message}`;
-    } finally {
-      state.encodingMp3 = false;
-      $('btnExportMp3').textContent = prevOledLabel;
-      $('btnDownloadMp3Top').textContent = prevTopLabel;
-      updateTransportUI();
-    }
-  };
-  $('btnExportMp3').onclick = handleMp3Download;
-  $('btnDownloadMp3Top').onclick = handleMp3Download;
-
-  const handleMidiDownload = () => {
-    if (!state.song) return;
-    const mid = exportV4Midi(state.song);
-    downloadBlob(mid, 'audio/midi', `${safeSlug(state.song.title)}.mid`);
-  };
-  $('btnExportMidi').onclick = handleMidiDownload;
-
-  const handleOdDownload = () => {
-    if (!state.render?.projectBuffer || !state.song) return;
-    downloadBlob(state.render.projectBuffer, 'application/octet-stream', `${safeSlug(state.song.title)}.od`);
-  };
-
-  // Automation hooks for headless MCP / CLI renderer (stem overrides & .od export without UI clutter)
-  globalThis.__acid309SetStem = ({ odVol, sf2Vol, odMute, sf2Mute } = {}) => {
-    if (typeof odVol === 'number') state.stem.odVol = Math.max(0, Math.min(1.5, odVol / 100));
-    if (typeof sf2Vol === 'number') state.stem.sf2Vol = Math.max(0, Math.min(1.5, sf2Vol / 100));
-    if (typeof odMute === 'boolean') state.stem.odMute = odMute;
-    if (typeof sf2Mute === 'boolean') state.stem.sf2Mute = sf2Mute;
-    updateStemUI();
-  };
-  globalThis.__acid309Export = (fmt) => {
-    if (fmt === 'wav') return handleWavDownload();
-    if (fmt === 'mp3') return handleMp3Download();
-    if (fmt === 'midi') return handleMidiDownload();
-    if (fmt === 'od') return handleOdDownload();
-  };
-
-  $('sectionBar').addEventListener('pointerdown', (e) => {
-    if (!state.render) return;
-    const rect = $('sectionBar').getBoundingClientRect();
-    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const targetSec = frac * state.render.durationSec;
-    state.offsetSec = targetSec;
-    updateLivePlayheadUI(targetSec);
-    if (state.playing) startPlayback(targetSec);
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if (!$('btnPlay').disabled) $('btnPlay').click();
-    }
-  });
-}
-
-async function detectStaticConfig() {
-  try {
-    const resp = await fetch('/v4-static-config.json', { cache: 'no-store' });
-    if (!resp.ok) return;
-    const cfg = await resp.json();
-    if (cfg?.staticMode) {
-      document.querySelectorAll('[data-node-only]').forEach((el) => { el.hidden = true; });
-    }
-    if (cfg?.sf2Manifest) {
-      state.sf2ManifestUrl = cfg.sf2Manifest;
-    }
-  } catch {}
-}
-
-async function init() {
-  initV4Engine({
-    wasmBaseUrl: '/v4/vendor/wasm',
-    sf2Url: '/v4/vendor/soundfonts/GeneralUser-GS.sf2',
-  });
-
-  await detectStaticConfig();
-  wireEvents();
-
-  // Restore user's browser-local prompt draft & saved works history
-  const draft = loadDraft();
-  if (draft) {
-    if (typeof draft.seconds === 'number') state.seconds = Math.max(5, Math.min(300, draft.seconds));
-    if (typeof draft.promptDesc === 'string' && draft.promptDesc.trim()) {
-      $('promptDesc').value = draft.promptDesc;
+    if (/\.midi?$/i.test(file.name)) {
+      const {song,warnings} = importMidi(await file.arrayBuffer(),{title:file.name.replace(/\.midi?$/i,'')});
+      if (openSong(song) && warnings.length) dialog('MIDI 가져오기',`<ul>${warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`);
     } else {
-      $('promptDesc').value = IDEA_PROMPTS.jazzhop;
+      $('jsonInput').value=await file.text();
+      composer('json');
+      draft();
+      openSong($('jsonInput').value);
     }
-    if (typeof draft.jsonInput === 'string' && draft.jsonInput.trim()) {
-      $('jsonInput').value = draft.jsonInput;
-    }
-    if (typeof draft.revisionInput === 'string' && draft.revisionInput.trim()) {
-      $('revisionInput').value = draft.revisionInput;
-    }
-  } else {
-    $('promptDesc').value = IDEA_PROMPTS.jazzhop;
-  }
-  setLengthMode('seconds', false);
-
-  await refreshWorkHistory();
-  updateStemUI();
-  drawFrame();
-
-  // Boot with Sample A so visitors immediately hear flagship hybrid quality
-  const first = V4_PRESETS[0];
-  if (first) {
-    updateSampleBarActive(first.id);
-    await loadAndRenderSong(first.song, { autoPlay: false, saveToHistory: false });
-  }
+  });
+  const bank = async file=>{ await audio.setBank(file); editor.redraw(); status('사운드폰트 변경 · '+state.bankName); };
+  readFile('bankFile',bank);
+  $('bankFile').addEventListener('reset', () => bank(null).catch(warn));
+  window.addEventListener('keydown',e=>{
+    if (e.isComposing || panel.open || e.target.matches('textarea,input,select')) return;
+    const key=e.key.toLowerCase();
+    if ((e.ctrlKey||e.metaKey) && ['s','z','y'].includes(key)) {
+      e.preventDefault();
+      $(key==='s'?'save':key==='y'||e.shiftKey?'redo':'undo').click();
+    } else if (e.code==='Space' && !e.repeat) {
+      e.preventDefault();
+      $('btnPlay').click();
+    } else if (e.key==='Delete') editor.deleteNote();
+    else if (e.key==='Escape') $('shade').click();
+  });
+  fetch('/v4-static-config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
+    if (cfg?.staticMode) document.querySelectorAll('[data-node-only]').forEach(el=>{el.hidden=true;});
+  }).catch(()=>{});
+  const first = STUDIO_PRESETS.find(p=>p.id==='sample-f') ?? STUDIO_PRESETS[0];
+  openSong(first.song,{render:true});
 }
-
-init().catch((err) => {
-  $('renderStatus').className = 'mono status-msg is-err';
-  $('renderStatus').textContent = `초기화 오류: ${err.message}`;
-});
+init().catch(warn);
