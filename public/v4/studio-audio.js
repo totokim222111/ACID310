@@ -1,3 +1,4 @@
+import { splitPerformance } from '/v4-core/recordings.js';
 import { isDrumTrack, SF2_PRESETS } from '/v4-core/v4-catalog.js';
 import { validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
 import { encodeStereoWav, exportV4Midi, initV4Engine, loadCustomSoundfont, renderV4Song, exportUstx } from '/v4-core/studio-engine.js';
@@ -50,12 +51,12 @@ function auditionScore(song, track, note) {
   return checked.song;
 }
 
-export function createAudio(s, { status, position, onReady, onError }) {
+export function createAudio(s, { status, position, onReady, onError, onControls }) {
   initV4Engine();
   let ctx, source, buffer, startTime;
   let pending, bankLoading, bankReady = false;
   let preview, previewCache;
-  let generation = 0;
+  let generation = 0, controller;
   let playTicket = 0;
   let overview;
   const canvas = $('scopeCanvas');
@@ -63,7 +64,7 @@ export function createAudio(s, { status, position, onReady, onError }) {
   const samples = new Uint8Array(512);
   const spectrum = new Uint8Array(256);
   let analyser, raf;
-  const engineNames = { render:'렌더 준비', opendaw:'openDAW', sf2:'사운드폰트', vocal:'보컬', master:'마스터링', complete:'렌더 완료' };
+  const engineNames = { render:'렌더 준비',chiaki:'CHiAKi · 로컬 가창 합성 중',take:'CHiAKi · 가창 로딩', opendaw:'openDAW', sf2:'사운드폰트', vocal:'보컬', master:'마스터링', complete:'렌더 완료' };
 
   function controls() {
     $('btnPlay').disabled = !s.song;
@@ -72,6 +73,7 @@ export function createAudio(s, { status, position, onReady, onError }) {
     $('btnLoop').setAttribute('aria-pressed',s.loop);
     $('sectionLoop').setAttribute('aria-pressed',s.loopSection !== null);
     $('render').disabled = Boolean(pending);
+    onControls?.(Boolean(source));
   }
   function paint(sec) {
     if (!s.timeline) return;
@@ -148,7 +150,9 @@ export function createAudio(s, { status, position, onReady, onError }) {
   function invalidate() {
     stop(false);
     generation++;
+    controller?.abort();
     pending = previewCache = null;
+    s.monitorVocal = false;
     buffer = overview = s.render = null;
     $('lufs').textContent = '— LUFS';
     $('peak').textContent = '— dBFS';
@@ -156,7 +160,7 @@ export function createAudio(s, { status, position, onReady, onError }) {
     controls();
   }
   async function ensureBank(version, quiet=false) {
-    if (bankReady || !s.song.tracks.some(t=>t.engine==='sf2')) return;
+    if (bankReady || !splitPerformance(s.song,s.timeline,false).rest.tracks.some(t=>t.engine==='sf2')) return;
     bankLoading ??= loadCachedDefaultSoundfont({
       singleUrl:'/v4/vendor/soundfonts/GeneralUser-GS.sf2',
       manifestUrl:'/v4/vendor/soundfonts/sf2-manifest.json',
@@ -211,7 +215,7 @@ export function createAudio(s, { status, position, onReady, onError }) {
       if (preview!==request) return;
       const key = JSON.stringify(score);
       if (key!==previewCache?.key) {
-        const result = await renderV4Song(score,{sampleRate:48000,audioClips:s.audioClips});
+        const result = await renderV4Song(score,{sampleRate:48000,audioClips:s.audioClips,singer:s.singer,installed:s.installed});
         if (preview!==request) return;
         if (result.metrics.clipped || result.metrics.nonFinite) throw Error('미리듣기 출력 레벨을 확인하세요.');
         previewCache = { key, buffer:audioBuffer(result.master,result.sampleRate) };
@@ -233,7 +237,9 @@ export function createAudio(s, { status, position, onReady, onError }) {
     status('오디오 준비 중…',0);
     await ensureBank(version);
     if (generation!==version) return;
+    controller = new AbortController();
     const res = await renderV4Song(s.song, {
+      singer:s.singer,installed:s.installed,signal:controller.signal,
       sampleRate:48000,audioClips:s.audioClips,
       onProgress:(value,stage)=>{
         if (generation!==version) return;
@@ -278,7 +284,19 @@ export function createAudio(s, { status, position, onReady, onError }) {
       ctx ??= new AudioContext({sampleRate:48000});
       const [res] = await Promise.all([render(),ctx.resume()]);
       if (!res || ticket!==playTicket) return;
-      buffer ??= audioBuffer(res.master,res.sampleRate);
+      if (!buffer) {
+        const solo=s.monitorVocal && res.vocalStem;
+        buffer=audioBuffer(solo||res.master,res.sampleRate);
+        if (solo) {
+          let peak=.001;
+          for(const channel of solo)for(let i=0;i<channel.length;i++)peak=Math.max(peak,Math.abs(channel[i]));
+          const gain=Math.min(.84/peak,10**((res.metrics.matchDb||0)/20));
+          for(let c=0;c<2;c++){
+            const data=buffer.getChannelData(c);
+            for(let i=0;i<data.length;i++)data[i]*=gain;
+          }
+        }
+      }
       const [start,end] = range();
       if (s.offset<start || s.offset>=end) s.offset=start;
       // Monitor the actual mastered samples. No extra gain or dynamics stage.
@@ -297,6 +315,14 @@ export function createAudio(s, { status, position, onReady, onError }) {
       controls();
       frame();
     } catch (err) { stop(false); onError(err); }
+  }
+  // Toggle the monitor without editing the project or its exported mix.
+  function monitor() {
+    if (!s.render?.vocalStem) return;
+    s.monitorVocal=!s.monitorVocal;
+    buffer=null;
+    if(source)play();
+    controls();
   }
   function seek(sec) {
     const [start,end] = range();
@@ -322,7 +348,7 @@ export function createAudio(s, { status, position, onReady, onError }) {
       const version = generation;
       await ensureBank(version);
       if (generation!==version) return;
-      const take = await renderV4Song(song,{sampleRate:48000,audioClips:s.audioClips,isolateTrack:trackId,stemsOnly:true});
+      const take = await renderV4Song(song,{sampleRate:48000,audioClips:s.audioClips,singer:s.singer,installed:s.installed,isolateTrack:trackId,stemsOnly:true});
       const channels = take[track.engine+'Stem'];
       if (!channels) throw Error('선택한 트랙이 비어 있습니다.');
       return download(song,encodeStereoWav(...channels,48000,32),'audio/wav','-'+track.id+'.wav');
@@ -360,5 +386,5 @@ export function createAudio(s, { status, position, onReady, onError }) {
   $('seek').oninput = e => seek(e.target.valueAsNumber/100*s.timeline.durationSec);
   $('render').onclick = () => { invalidate(); render(); };
   globalThis.__acid309Export = exportFile;
-  return { stop,play,seek,loopSection,audition,stopAudition,invalidate,paint,render,setBank,exportFile };
+  return { stop,play,seek,monitor,loopSection,audition,stopAudition,invalidate,paint,render,setBank,exportFile };
 }

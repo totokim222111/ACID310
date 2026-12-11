@@ -20,9 +20,59 @@ def check(page, url, folder):
     problems = []
     page.on("pageerror", lambda err: problems.append(str(err)))
     page.on("response", lambda res: problems.append(res.url) if res.status >= 400 else None)
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
     page.goto(url)
+    expect(page.locator("#promptDesc")).to_be_visible()
+    expect(page.locator("#arranger")).to_be_hidden()
+    expect(page.locator("[data-demo]")).to_have_count(7)
+    for width in [320, 390, 680, 900, 1024, 1440]:
+        page.set_viewport_size({"width": width, "height": 840})
+        assert page.evaluate("document.documentElement.scrollWidth") == width
+    page.click("#lyricBox summary")
+    page.fill("#lyrics", "여름의 긴 그림자")
+    page.select_option("#lengthMode", "bars")
+    page.click('[data-length="32"]')
+    page.click("#btnCopyPrompt")
+    expect(page.locator("#copyToast")).to_be_visible()
+    text = page.evaluate("navigator.clipboard.readText()")
+    assert "여름의 긴 그림자" in text and "정확히 32마디" in text and "grand_piano" in text
+    page.fill("#revisionInput", "후렴을 한 번 더")
+    page.click("#btnCopyRevision")
+    page.wait_for_function("async()=> (await navigator.clipboard.readText()).includes('후렴을 한 번 더')")
+    assert "파란 신호" in page.evaluate("navigator.clipboard.readText()")
     expect(page.locator("#renderStatus")).to_contain_text("준비 완료", timeout=120000)
+    expect(page.locator("#voiceName")).to_contain_text("CHiAKi")
+    page.click("#showLyrics")
+    cue = page.locator("[data-cue]").filter(has_text="파란").first
+    expect(cue).to_be_visible()
+    cue.click()
+    expect(page.locator("#homeStatus")).to_contain_text("파란")
+    expect(page.locator("#timeCur")).not_to_have_text("00:00.0")
+    page.click("#soloVocal")
+    expect(page.locator("#soloVocal")).to_have_attribute("aria-pressed", "true")
+    page.click("#homePlay")
+    page.click("#homeLoop")
+    expect(page.locator("#homeLoop")).to_have_attribute("aria-pressed", "true")
+    page.click("#homeLoop")
+    page.fill("#jsonInput", "not a score")
+    page.click("#applyJson")
+    expect(page.locator("#diagStrip")).to_have_class("error")
+    expect(page.locator("#nowTitle")).to_have_text("파란 신호")
+    page.click("#currentJson")
+    saved = page.input_value("#jsonInput")
+    assert json.loads(saved)["title"] == "파란 신호"
+    saved = json.dumps({"version":"acid310.v1","title":"다시 만나","bpm":100,
+        "tracks":[{"id":"a","engine":"sf2","preset":"grand_piano"},{"id":"b","engine":"sf2","preset":"harp"}],
+        "patterns":{"v":{"bars":2,"tracks":{"a":[{"step":0,"note":60,"len":8}],"b":[{"step":4,"note":67,"len":8}]}}},
+        "arrangement":[{"pattern":"v","bars":2}]})
+    page.fill("#jsonInput", "AI reply\n```json\n" + saved + "\n```")
+    page.click("#applyJson")
+    expect(page.locator("#diagStrip")).not_to_have_class("error")
+    expect(page.locator("#nowTitle")).to_have_text("다시 만나")
+    page.click("#detail")
+    expect(page.locator("#arranger")).to_be_visible()
     page.click("#btnPlay")
+    expect(page.locator("#renderStatus")).to_contain_text("준비 완료", timeout=30000)
     expect(page.locator("#timeCur")).not_to_have_text("00:00.0")
     page.click("#btnStop")
 
@@ -104,6 +154,11 @@ def check(page, url, folder):
     expect(page.locator("#songTitle")).to_have_text("첫눈의 역")
     expect(page.locator("#timeCur")).not_to_have_text("00:00.0", timeout=30000)
     page.click("#btnStop")
+    page.click("#ai")
+    expect(page.locator("#nowTitle")).to_have_text("첫눈의 역")
+    page.click('[data-demo="d"]')
+    expect(page.locator("#nowTitle")).to_have_text("파란 신호")
+    expect(page.locator("#voiceName")).to_contain_text("CHiAKi", timeout=30000)
     assert not problems, problems
 
 

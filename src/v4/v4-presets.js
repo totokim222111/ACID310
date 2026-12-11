@@ -230,23 +230,90 @@ export const V4_PRESETS = [
 
 // Keep the original public v4 collection as a stable compatibility surface.
 const genres = ['재즈 힙합', '트랜스', '디스코 팝', '보컬 팝', '시네마틱', '네오 소울'];
-// Rebalance the original demos by ear after correcting the old CC7 and
-// supersaw mappings. Keep their original event data and the v4 API intact.
+// The studio editions leave space for the soloist. Clone nested events so a
+// v4 import and a v1 arrangement can be opened in the same session.
 const faders = [
-  { drums: -2, keys: -5, piano: -7, guitar: -5, bass: -3, lead: -5, chime: -14 },
-  { drums: -1, lead: -10, pad: -14, bass: -3, choir: -10, strings: -10, piano: -9 },
-  { drums: -2, stab: -12, lead: -10, slap: -3, guitar: -6, rhodes: -7 },
+  { drums: -4, keys: -10, piano: -6.6, guitar: -15, bass: -9.7, lead: -7.6, chime: -17 },
+  { drums: -1, lead: -12, pad: -13, bass: -9, choir: -16, strings: -12, piano: -5.6 },
+  { drums: -2, stab: -11.9, lead: -5.6, slap: -9.7, guitar: -12, rhodes: -7.6 },
 ];
+const names = ['창가의 오후', '수평선 너머', '한밤의 그루브'];
 function studioMix({song}, index) {
-  const tracks = song.tracks.map(track => ({ ...track, volume: faders[index][track.id] }));
+  const tracks = song.tracks.map(track => {
+    const t = {...track, volume: faders[index][track.id]};
+    if (index === 2 && t.id === 'lead') return sf('lead', 'tenor_sax', t.volume,
+      {humanize:{seed:32,velocity:.028,timingMs:8}, reverbSend:.22, delaySend:.08});
+    if (t.id === 'slap') return sf('slap', 'acoustic_bass', t.volume, {sidechain:.37, reverbSend:.08});
+    if (index === 1 && t.id === 'bass') {
+      t.params = {...t.params, waveform:'square', resonance:.23, drive:.09, envMod:.4, decay:.24};
+    }
+    if (t.id === 'stab') return sf('stab', 'trumpet', t.volume, {pan: -.19, reverbSend: .22});
+    if (t.id === 'rhodes') return sf('rhodes', 'grand_piano', t.volume, {pan: .24, reverbSend: .23});
+    if (t.id === 'lead' && t.params?.unison) {
+      t.params = {...t.params, detune: 16, release: .19, sustain: .67};
+      t.delaySend = .21;
+    }
+    return t;
+  });
+  const patterns = structuredClone(song.patterns);
+  for (const [part,{tracks:lane}] of Object.entries(patterns)) {
+    if (index === 0) {
+      lane.guitar = lane.guitar.filter(e => part === 'peak' || (part === 'groove' && e.step % 16 >= 8));
+      if (part === 'outro') lane.lead = lane.lead.filter(e => e.step < 35);
+      if (part === 'intro') lane.keys = [];
+    } else if (index === 1) {
+      if (part !== 'build') lane.choir = [];
+      if (part !== 'peak') lane.pad = [];
+      if (part === 'drop') lane.strings = lane.strings.slice(2);
+      if (part === 'build') {
+        lane.bass = [];
+        lane.piano = lane.piano.filter(e => e.step % 8 === 0).map(e => ({...e,len:7.5,vel:.69,strum:{seconds:.028}}));
+      }
+      if (part === 'drop' || part === 'anthem') {
+        lane.bass = lane.bass.filter(e => e.step%4 === 2).map(e => ({...e, note:tranceRoots[Math.floor(e.step/16)],len:1.65}));
+        lane.lead = lane.lead.filter(e => e.step%16 < 11);
+      }
+      for (const e of lane.lead) e.note = e.note.replace(/\d$/, octave => Number(octave)-1);
+      if (part === 'anthem') lane.piano = lane.piano.filter(e => e.step % 8 === 0).map(e => ({...e,len:7.2}));
+      if (part !== 'peak') lane.bass = lane.bass.filter(e => part === 'build' || e.step % 4 !== 0);
+      if (part === 'build') lane.lead = [];
+      if (part === 'drop') lane.piano = lane.piano.filter(e => e.step % 16 >= 10);
+      if (part === 'anthem') lane.lead = lane.lead.filter(e => e.step < 46);
+    } else {
+      for (const e of lane.lead) e.note = e.note.replace(/\d$/, octave => Number(octave)-1);
+      if (part === 'drop') lane.lead = lane.lead.filter(e => e.step%16 < 11);
+      lane.stab = lane.stab.filter(e => e.step % 16 !== 0).map(e => ({
+        ...e, notes: e.notes.slice(-2), len: e.step % 16 === 6 ? 1.2 : .92, vel: .76,
+      }));
+      if (part !== 'peak') lane.guitar = lane.guitar.filter(e => e.step % 16 < 8);
+      if (part === 'outro') lane.lead = [];
+    }
+    if (part === 'outro' || part === 'anthem') {
+      // A final downbeat on the tonic, then let the instrumental release play.
+      for (const events of [...Object.values(lane).filter(Array.isArray), ...Object.values(lane.drums)]) {
+        for (let i = events.length-1; i >= 0; i--) {
+          if (events[i].step >= 48) events.splice(i, 1);
+          else events[i].len = Math.min(events[i].len, 48-events[i].step);
+        }
+      }
+      const chords = [['D3','A3','C4','E4','F4'],['A2','E3','A3','C4','E4'],['F2','C3','Ab3','Eb4','G4']];
+      const keys = index===2 ? lane.rhodes : lane.piano;
+      keys.push({step:48,notes:chords[index],len:9,vel:.69,strum:{seconds:.014}});
+      lane.drums.bd.push({step:48,len:.8,vel:.78});
+      if (index===0) lane.lead.push({step:48,note:'D5',len:6.8,vel:.62});
+      if (index===1) lane.strings.push({step:48,notes:['A3','C4','E4'],len:9,vel:.67});
+      if (index===2) lane.stab.push({step:48,notes:['C4','F4','Ab4'],len:1.3,vel:.77});
+    }
+  }
   const arrangement = song.arrangement.map(section => ({ ...section, automation: section.automation.map(ramp =>
-    ramp.track === 'lead' && ramp.param === 'volume' ? { ...ramp, from: -10, to: -5 }
+    ramp.track === 'lead' && index === 2 ? {...ramp, param:'volume', from:-6.6, to:-4.6}
+      : ramp.track === 'lead' && ramp.param === 'volume' ? { ...ramp, from: -14.6, to: -9.6 }
       : ramp.track === 'lead' && ramp.param === 'cutoff' ? { ...ramp, to: Math.min(.83, ramp.to) } : ramp) }));
-  return { ...song, tracks, arrangement, version: 'acid310.v1',
+  return { ...song, title: names[index], patterns, tracks, arrangement, version: 'acid310.v1',
     master: { ...song.master, balance: true, targetLufs: -15, gain: 0 } };
 }
 export const STUDIO_PRESETS = [
-  ...V4_PRESETS.map((entry, i) => ({ ...entry, song: studioMix(entry, i) })),
+  ...V4_PRESETS.map((entry, i) => ({ ...entry, title: names[i], song: studioMix(entry, i) })),
   ...[sampleD, sampleE, sampleF].map((song, i) => ({
     id: ['sample-d', 'sample-e', 'sample-f'][i],
     title: song.title, badge: ['샘플 D', '샘플 E', '샘플 F'][i],

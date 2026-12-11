@@ -10,7 +10,7 @@ const sf = (id, label, preset, volume, pan, reverbSend, timingMs = 0, extra = {}
   ...extra,
 });
 const voice = (id, label, volume, tone, pan) => ({
-  id, label, engine: 'vocal', instrument: 'voice', volume, pan, reverbSend: .23, delaySend: .09,
+  id, label, engine: 'vocal', instrument: 'voice', volume, pan, reverbSend: .32, delaySend: .115,
   params: { tone, breath: .16, vibrato: .29 },
 });
 const fade = (track, from, to) => ({ track, param: 'volume', from, to });
@@ -45,8 +45,8 @@ function line(pitches, steps, lengths, velocities, lyrics = '') {
 // D. The four-note vocal pickup returns in the coda. The second singer only
 // answers selected phrases; each lane stays monophonic for export to OpenUtau.
 const lyrics = [
-  [], [],
-  line('E4 G4 A4 G4', [2, 5, 8, 10], [2.8, 2.8, 1.9, 4.4], [.71, .66, .78, .67], '비가 그쳐'),
+  [], line('C4', [14], [1.9], [.63], '이'),
+  line('E4 E4 G4 A4 G4', [0, 2, 5, 8, 10], [1.9, 2.8, 2.8, 1.9, 4.4], [.66, .71, .66, .78, .67], '제 비가 그쳐'),
   line('E4 G4 B4 G4', [0, 3, 6, 10], [2.8, 2.9, 3.8, 3.9], [.76, .68, .75, .63], '유리 위로'),
   line('A4 G4 F4 A4', [1, 4, 6, 9], [2.8, 1.8, 2.9, 5.6], [.72, .69, .78, .74], '네가 보여'),
   line('G4 E4 D4 C4', [0, 3, 6, 8], [2.9, 2.7, 1.9, 4.5], [.72, .68, .71, .65], '건너편에'),
@@ -100,7 +100,7 @@ function popBar(chord, i) {
   const stop = i === 11 || i === 19;
   const beat = i >= 4 && !end;
   const strum = { strum: { seconds: .013 } };
-  const guitar = (i < 8 || chorus || i === 20)
+  const guitar = (i < 2 || chorus || i === 20)
     ? (i % 2 ? [0, 3, 6, 10, 12, 14] : [0, 2, 5, 8, 11, 14]).map((step, j) =>
       note(step, keys[[0, 2, 3, 1, 3, 2][j]] + 12, j === 5 ? 1.7 : 2.9, [.68, .52, .59, .65, .56, .49][j]))
     : [];
@@ -121,7 +121,7 @@ function popBar(chord, i) {
       ...event, note: harmony[i].split(' ')[j], vel: sixteenth(event.vel * .9),
     })) : [],
     glass: pickup[i] ?? [],
-    keys: end ? [note(0, keys, i === 22 ? 15 : 10, .64, strum)]
+    keys: end ? [note(0, keys, i === 22 ? 15 : 10, .61, strum)]
       : [note(0, keys, chorus ? 5.5 : 7.6, chorus ? .77 : .68, strum),
         note(chorus ? 6 : 8, keys.slice(1), stop ? 2.5 : 5.9, chorus ? .68 : .58, strum)],
     guitar,
@@ -141,20 +141,20 @@ export const sampleD = score({
   master: { balance: true, targetLufs: -15 },
   reverb: { decay: .56, damping: .53, gain: -6 }, delay: { beats: .75, feedback: .22, gain: -10 },
   tracks: [
-    voice('song', '주선율', -8, .51, 0), voice('reply', '아래 화음', -15, .34, .19),
-    sf('keys', '전기 피아노', 'rhodes', -9, -.21, .19, 8),
-    sf('guitar', '손끝의 기타', 'nylon_guitar', -7.5, .28, .24, 9),
-    sf('glass', '유리종', 'glockenspiel', -8, .13, .32, 5),
-    sf('strings', '현악 2성', 'slow_strings', -13, -.15, .32),
-    sf('bass', '핑거 베이스', 'finger_bass', -6, 0, .035, 3),
-    sf('kit', '드럼', 'sf2_drums_standard', -6, 0, .12, 3),
+    voice('song', '주선율', -5.8, .51, 0), voice('reply', '아래 화음', -11, .34, .19),
+    sf('keys', '그랜드 피아노', 'grand_piano', -10.6, -.17, .31, 12),
+    sf('guitar', '하프 아르페지오', 'harp', -13.4, .28, .36, 13),
+    sf('glass', '비브라폰', 'vibraphone', -8.1, .13, .38, 6),
+    sf('strings', '현악 2성', 'slow_strings', -17, -.15, .32),
+    sf('bass', '콘트라베이스', 'acoustic_bass', -9.7, 0, .06, 5),
+    sf('kit', '드럼', 'sf2_drums_standard', -12, 0, .12, 7),
   ],
 }, [
-  ['rain', '빗소리', pop.slice(0, 2), [fade('keys', -6, -8)]],
-  ['verse', '횡단보도', pop.slice(2, 8), [fade('keys', -8, -9)]],
-  ['count', '카운트다운', pop.slice(8, 12), [fade('strings', -18, -12)]],
-  ['hook', '파란 신호', pop.slice(12, 20), [fade('reply', -16, -13)]],
-  ['cross', '건너편', pop.slice(20), [fade('keys', -9, -15), fade('reply', -13, -18)]],
+  ['rain', '빗소리', pop.slice(0, 2), [fade('keys', -7.6, -9.6)]],
+  ['verse', '횡단보도', pop.slice(2, 8), [fade('keys', -9.6, -10.6)]],
+  ['count', '카운트다운', pop.slice(8, 12), [fade('strings', -22, -16)]],
+  ['hook', '파란 신호', pop.slice(12, 20), [fade('reply', -14, -11)]],
+  ['cross', '건너편', pop.slice(20), [fade('keys', -10.6, -16.6), fade('reply', -11, -18)]],
 ]);
 
 // E. An oboe takes up the piano's theme. A violin then carries it above a
@@ -255,21 +255,21 @@ export const sampleE = score({
   master: { balance: true, targetLufs: -18 },
   reverb: { decay: .78, damping: .41, gain: -4 },
   tracks: [
-    sf('piano', '피아노', 'grand_piano', -6, -.09, .31, 8),
-    sf('oboe', '오보에', 'oboe', -7, .12, .31, 4),
-    sf('violin', '바이올린', 'violin', -7, -.33, .35, 4),
-    sf('harp', '하프', 'harp', -10, -.44, .38, 10),
-    sf('cello', '첼로', 'cello', -7, .23, .22, 6),
-    sf('middle', '현악 합주', 'slow_strings', -11, 0, .36, 3),
-    sf('horn', '호른', 'french_horn', -10, .35, .33, 7),
+    sf('piano', '피아노', 'grand_piano', -7.6, -.09, .31, 8),
+    sf('oboe', '오보에', 'oboe', -11.8, .12, .31, 4),
+    sf('violin', '바이올린', 'violin', -12.3, -.33, .35, 4),
+    sf('harp', '하프', 'harp', -10.4, -.44, .38, 10),
+    sf('cello', '첼로', 'cello', -8.8, .23, .22, 6),
+    sf('middle', '현악 합주', 'slow_strings', -16, 0, .36, 3),
+    sf('horn', '호른', 'french_horn', -12.9, .35, .33, 7),
     sf('timpani', '팀파니', 'timpani', -9, .08, .3),
   ],
 }, [
-  ['shore', '물가', sea.slice(0, 4), [fade('middle', -20, -14)]],
-  ['sails', '출항', sea.slice(4, 8), [fade('middle', -14, -12)]],
-  ['current', '해류', sea.slice(8, 12), [fade('middle', -12, -9), fade('horn', -15, -9)]],
-  ['horizon', '수평선', sea.slice(12, 16), [fade('horn', -9, -12)]],
-  ['return', '귀항', sea.slice(16), [fade('middle', -11, -18), fade('cello', -7, -12)]],
+  ['shore', '물가', sea.slice(0, 4), [fade('middle', -24, -18)]],
+  ['sails', '출항', sea.slice(4, 8), [fade('middle', -18, -16)]],
+  ['current', '해류', sea.slice(8, 12), [fade('middle', -16, -13), fade('horn', -15.4, -9.4)]],
+  ['horizon', '수평선', sea.slice(12, 16), [fade('horn', -9.4, -12.4)]],
+  ['return', '귀항', sea.slice(16), [fade('middle', -15, -22), fade('cello', -8.8, -13.8)]],
 ]);
 
 // F. A sixteenth-note pocket, call-and-response horns, four bars in half time
@@ -374,19 +374,19 @@ export const sampleF = score({
   master: { balance: true, targetLufs: -15 },
   reverb: { decay: .48, damping: .57, gain: -7 },
   tracks: [
-    sf('kit', '펑크 드럼', 'sf2_drums_jazz', -6.5, 0, .12, 3),
-    sf('bass', '핑거 베이스', 'finger_bass', -6.5, 0, .025, 4),
-    sf('keys', '로즈', 'rhodes', -9, -.29, .19, 9, { chorusSend: .13 }),
-    sf('chops', '커팅 기타', 'muted_guitar', -9, .37, .17, 7),
-    sf('sax', '테너 색소폰', 'tenor_sax', -7.5, -.06, .27, 6),
-    sf('trumpet', '트럼펫', 'trumpet', -12, .28, .23, 4),
-    sf('bone', '트롬본', 'trombone', -10.5, -.23, .24, 8),
-    sf('vibe', '비브라폰', 'vibraphone', -4.5, .11, .3, 6),
+    sf('kit', '펑크 드럼', 'sf2_drums_jazz', -11, 0, .12, 3),
+    sf('bass', '피치카토 베이스', 'acoustic_bass', -11.2, 0, .025, 4),
+    sf('keys', '그랜드 피아노', 'grand_piano', -9.6, -.29, .19, 9, { chorusSend: .13 }),
+    sf('chops', '커팅 기타', 'muted_guitar', -13, .37, .17, 7),
+    sf('sax', '테너 색소폰', 'tenor_sax', -6.6, -.06, .27, 6),
+    sf('trumpet', '트럼펫', 'trumpet', -9.4, .28, .23, 4),
+    sf('bone', '트롬본', 'trombone', -9, -.23, .24, 8),
+    sf('vibe', '비브라폰', 'vibraphone', -3.6, .11, .3, 6),
   ],
 }, [
-  ['pickup', '승강장', jam.slice(0, 4), [fade('keys', -6, -9)]],
+  ['pickup', '승강장', jam.slice(0, 4), [fade('keys', -7.6, -10.6)]],
   ['head', '관악기 문답', jam.slice(4, 12)],
-  ['break', '하프타임', jam.slice(12, 16), [fade('chops', -16, -11)]],
-  ['reprise', '다시 합주', jam.slice(16, 22), [fade('chops', -10, -8)]],
+  ['break', '하프타임', jam.slice(12, 16), [fade('chops', -16, -11), fade('kit', -15, -11), fade('bass', -15, -11.2)]],
+  ['reprise', '다시 합주', jam.slice(16, 22), [fade('chops', -13, -11)]],
   ['tag', '종점', jam.slice(22)],
 ]);

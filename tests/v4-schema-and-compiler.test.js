@@ -218,7 +218,7 @@ test('HTTP v4 presets, prompt, validation, v3 live route, source ESM, SSE isolat
   assert.equal((await post('/api/v4/validate', { song: presets[1].song })).status, 200);
   const live = await get('/live/');
   const html = await live.text();
-  assert.match(html, /href="\/"[^>]*>DAW<\/a>/);
+  assert.match(html, /href="\/"[^>]*>AI 작곡<\/a>/);
   assert.match(html, /\/css\/studio\.css/);
   assert.match(html, /\/js\/studio-app\.js/);
   assert.equal(await (await get('/live')).text(), html);

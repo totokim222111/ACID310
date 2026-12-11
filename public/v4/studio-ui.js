@@ -1,3 +1,4 @@
+import { recordedPresets } from '/v4-core/recordings.js';
 import { STUDIO_INSTRUMENTS } from '/v4-core/studio-instruments.js';
 import { DRUMS, OPENDAW_INSTRUMENTS, SF2_PRESETS } from '/v4-core/v4-catalog.js';
 
@@ -14,6 +15,7 @@ export const time = sec => {
   return `${String(Math.floor(tenths / 600)).padStart(2, '0')}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
 };
 const paths = {
+  copy: 'M9 9h12v12H9zM6 15H3V3h12v3',
   folder: 'M3 19V5h6l2 3h10v11z',
   down: 'm6 9 6 6 6-6',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
@@ -37,7 +39,7 @@ export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="$
 export const color = i => ['#74d9eb','#b79afc','#f5ad77','#72debc','#f290b5','#8eaaff','#d7da72','#db9dea'][i % 8];
 export function instrumentName(t) {
   if (t.engine === 'studio') return STUDIO_INSTRUMENTS[t.preset].koName;
-  if (t.engine === 'vocal') return '가이드 보컬';
+  if (t.engine === 'vocal') return '보컬';
   if (t.engine === 'audio') return '오디오 클립';
   if (t.engine === 'sf2') return SF2_PRESETS[t.preset]?.koName ?? `SF2 ${t.bank}:${t.program}`;
   const variant = t.params.kitStyle || t.params.role || t.params.preset || '';
@@ -49,9 +51,9 @@ export function instrumentOptions(value) {
   groups.set('ACID310', Object.entries(STUDIO_INSTRUMENTS).map(([key, p])=>option('studio/'+key,p.koName,value)));
   for (const [key, p] of Object.entries(SF2_PRESETS)) {
     if (!groups.has(p.category)) groups.set(p.category, []);
-    groups.get(p.category).push(option('sf2/'+key, p.koName, value));
+    groups.get(p.category).push(option('sf2/'+key, p.koName+(recordedPresets.includes(key)?' · 녹음 지원':''), value));
   }
-  return option('vocal/voice','가이드 보컬', value) + Array.from(groups, ([label, list]) =>
+  return option('vocal/voice','보컬', value) + Array.from(groups, ([label, list]) =>
     `<optgroup label="${esc(label)}">${list.join('')}</optgroup>`).join('') + option('sf2/custom','SF2 직접 지정',value);
 }
 export function changeInstrument(track, value) {

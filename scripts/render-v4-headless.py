@@ -205,7 +205,7 @@ RENDER = r"""async opts => {
   }
   engine.initV4Engine();
   if (opts.sf2) engine.loadCustomSoundfont(await read(opts.sf2), 'Local SoundFont');
-  const options = {sampleRate: rate, audioClips};
+  const options = {sampleRate: rate, audioClips, singer:opts.singer, installed:opts.installed};
   let full = await engine.renderV4Song(song, options);
   const {metrics, frames, durationSec} = full;
   if (metrics.nonFinite) throw Error('Non-finite audio detected.');
@@ -266,8 +266,10 @@ RENDER = r"""async opts => {
     if (!response.ok) throw Error('Cannot save export: ' + kind + ' / ' + response.status);
     return body.size;
   };
-  return {title:song.title, duration_sec:durationSec, frames, sample_rate:rate, tracks:trackIds, buses,
-    lufs:metrics.lufs, peak:metrics.peakDbfs, metrics, warnings, analysis};
+  if (full.singers.includes('guide')) warnings.push('Guide vocal. Install CHiAKi with npm run setup:vocal for Korean singing.');
+  return {singers:full.singers, credit:full.singers.some(s=>s.startsWith('chiaki'))?'Vocal: CHiAKi (DiffSinger)':null,
+    title:song.title, duration_sec:durationSec, frames, sample_rate:rate, tracks:trackIds, buses,
+    recorded_tracks:full.recordedTracks, lufs:metrics.lufs, peak:metrics.peakDbfs, metrics, warnings, analysis};
 }"""
 
 
@@ -326,8 +328,13 @@ def render(args):
     score = None
     if args.json is not None:
         score = sys.stdin.read() if args.json == "-" else Path(args.json).read_text(encoding="utf-8-sig")
+    voices = ROOT / ".voices"
+    bank = Path(os.getenv("ACID310_VOICEBANK", voices / "Chiaki"))
+    runtime = voices / "runtime" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    python = os.getenv("ACID310_SINGER_PYTHON", str(runtime) if runtime.is_file() else sys.executable)
+    installed = (bank / "files/acoustic.onnx").is_file()
     options = {
-        "json": score, "analyze": args.analyze, "midi": media(args.midi, {".mid", ".midi"}),
+        "singer": args.singer, "installed": installed, "json": score, "analyze": args.analyze, "midi": media(args.midi, {".mid", ".midi"}),
         "midiTitle": Path(args.midi).stem if args.midi else None,
         "formats": formats, "bitrate": args.bitrate, "trackIds": args.track, "clips": list(clips.items()),
         "sf2": media(args.sf2, {".sf2"}), "adjust": {
@@ -356,6 +363,17 @@ def render(args):
             try:
                 context = browser.new_context(service_workers="block")
                 context.route(origin + "input/*", serve)
+                def synthesize(route):
+                    payload = route.request.post_data_buffer or b""
+                    if not installed or not 0 < len(payload) <= 2 * 1024 * 1024:
+                        return route.fulfill(status=422, body="Check local singer installation and input size.")
+                    proc = subprocess.run([python, str(ROOT / "scripts/acid310_singer.py")],
+                                          input=payload, capture_output=True, timeout=args.timeout)
+                    if proc.returncode != 0:
+                        return route.fulfill(status=422, body=proc.stderr.decode("utf-8","replace")[-300:])
+                    return route.fulfill(content_type="audio/wav", body=proc.stdout)
+
+                context.route(origin + "api/310/sing", synthesize)
                 page = context.new_page()
                 page.set_default_timeout(args.timeout * 1000)
                 page.goto(origin)
@@ -416,6 +434,7 @@ def main():
     parser.add_argument("--sf2-vol", type=int, choices=range(151), metavar="0..150")
     parser.add_argument("--od-mute", action="store_true")
     parser.add_argument("--sf2-mute", action="store_true")
+    parser.add_argument("--singer", choices=["auto","guide","chiaki"], default="auto")
     parser.add_argument("--analyze", action="store_true", help="Measure loudness and stereo balance by bus and section")
     parser.add_argument("--validate-only", action="store_true", help="Render and measure without writing files")
     parser.add_argument("--timeout", type=int, default=600, help="Navigation timeout in seconds")

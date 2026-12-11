@@ -72,7 +72,7 @@ def song(c, track, root, mode, validation=False):
         bars = 2
     channel = dict(default_values(c['TRACK_PARAMS']), id='probe', label='Probe', volume=-8, pan=0)
     channel.update(track)
-    master = dict(default_values(c['MASTER_PARAMS']), balance=mode == 'balanced')
+    master = dict(default_values(c['MASTER_PARAMS']), balance=mode == 'balanced', recordings=False)
     return [dict(title='Reference', bpm=120, swing=.5, tracks=[channel], master=master,
                  reverb=default_values(c['REVERB_PARAMS']), delay=default_values(c['DELAY_PARAMS']),
                  arrangement=[dict(pattern='a', name='A', bars=bars, automation=[])],

@@ -173,7 +173,7 @@ function synthesize(track, lane, rate, samples) {
   }
 }
 
-export function renderVocals(song, timeline, sampleRate = 48000) {
+export function renderVocals(song, timeline, sampleRate = 48000, takes) {
   let stereo = null, scratch;
   for (const track of song.tracks) {
     if (track.engine !== 'vocal' || !isTrackAudible(song, track)) continue;
@@ -184,7 +184,9 @@ export function renderVocals(song, timeline, sampleRate = 48000) {
       stereo = [new Float32Array(frames), new Float32Array(frames)];
       scratch = new Float32Array(frames);
     } else scratch.fill(0);
-    synthesize(track, lane, sampleRate, scratch);
+    const sung=takes?.get(track.id);
+    if (sung) scratch.set(sung.subarray(0,scratch.length));
+    else synthesize(track, lane, sampleRate, scratch);
     mixStereoTrack([scratch], stereo, track, lane, song, timeline, sampleRate);
   }
   return stereo;

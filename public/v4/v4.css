@@ -159,7 +159,7 @@ dialog::backdrop{background:#050710ab}
 .dialog-title{justify-content:space-between;margin-bottom:18px}
 .dialog-title h2{font-size:18px}
 .dialog-title button{padding:6px}
-dialog section>*,#composer>div>*{margin-top:12px}
+dialog section>*{margin-top:12px}
 dialog ul{padding-left:20px}
 dialog h3{margin-top:20px}
 #message,.error,.error p,.error li{color:var(--warm)}
@@ -239,7 +239,6 @@ dialog h3{margin-top:20px}
   dialog{padding:15px}
   .examples button{padding:8px}
   .examples span{font-size:11px}
-  #composer .row{flex-wrap:wrap}
 }
 @media(max-width:370px){
   #history span,#save span{display:none}

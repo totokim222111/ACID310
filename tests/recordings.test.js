@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {recordedPresets, recordingTrim, splitPerformance} from '../src/v4/recordings.js';
+import {performanceInput, takeKey, takes, prepareVocals} from '../src/v4/singing.js';
+import {STUDIO_PRESETS, V4_PRESETS} from '../src/v4/v4-presets.js';
+import {compileToTimeline} from '../src/v4/v4-compiler.js';
+import {validateAndNormalizeV4Song,extractJsonFromText} from '../src/v4/v4-schema.js';
+import {buildLlmPrompt} from '../src/v4/v4-prompt.js';
+
+const asset=name=>readFileSync(new URL('../public/v4/vendor/recordings/'+name,import.meta.url));
+const normalize=raw=>{
+  const result=validateAndNormalizeV4Song(raw);
+  assert.deepEqual(result.errors,[]);
+  return result.song;
+};
+
+test('all mapped zones fit their actual Ogg Opus duration and use known trims',()=>{
+  const map=JSON.parse(asset('index.json'));
+  const files=new Map();
+  assert.equal(Object.values(map).flat().length,308);
+  assert.equal(recordedPresets.length,18);
+  for(const preset of recordedPresets)assert.ok(Number.isFinite(recordingTrim[preset]));
+  for(const [pitch,layer,rr,key,offset,len] of Object.values(map).flat()){
+    assert.ok(pitch>=0 && pitch<=127 && layer>0 && rr>0);
+    if(!files.has(key)){
+      const file=asset(key+'.ogg');
+      assert.equal(file.toString('ascii',0,4),'OggS');
+      const header=file.indexOf('OpusHead'),last=file.lastIndexOf('OggS');
+      assert.ok(header>0 && last>header);
+      files.set(key,Number(file.readBigUInt64LE(last+6))-file.readUInt16LE(header+10));
+    }
+    assert.ok(offset>=0 && len>0 && offset+len<=files.get(key),key);
+  }
+  assert.equal(files.size,16);
+  assert.equal(new Set(map.piano.map(row=>row[0])).size,21);
+  assert.equal(new Set(map.piano.map(row=>row[1])).size,3);
+});
+
+test('switching bank, legacy or explicit opt-out preserves factory notes and does not double a hybrid drum kit',()=>{
+  const song=normalize({version:'acid310.v1',title:'test',bpm:112,
+    tracks:[{id:'kit',engine:'sf2',preset:'sf2_drums_standard'}],
+    patterns:{a:{bars:1,tracks:{kit:[36,42,56,75].map((note,i)=>({note,step:i*3,len:1}))}}},
+    arrangement:[{pattern:'a',bars:1}]});
+  const timeline=compileToTimeline(song);
+  const {parts,timeline:rest}=splitPerformance(song,timeline);
+  assert.deepEqual(parts[0].lane.notes.map(n=>n.pitch),[36,42]);
+  assert.deepEqual(rest.tracks[0].notes.map(n=>n.pitch),[56,75]);
+  assert.equal(timeline.tracks[0].notes.length,4);
+  assert.equal(splitPerformance(song,timeline,true).parts.length,0);
+  song.master.recordings=false;
+  assert.equal(splitPerformance(song,timeline).parts.length,0);
+  assert.equal(normalize(V4_PRESETS[0].song).master.recordings,false);
+  assert.equal(V4_PRESETS[1].song.patterns.drop.tracks.bass.length,64);
+  for(const p of STUDIO_PRESETS){
+    const s=normalize(p.song);
+    assert.ok(splitPerformance(s,compileToTimeline(s)).parts.length>=2);
+  }
+});
+
+test('a take survives a fader change but cannot be used for changed words, pitch, timing or expression',async()=>{
+  const song=normalize(STUDIO_PRESETS.find(p=>p.id==='sample-d').song);
+  const timeline=compileToTimeline(song);
+  for(const [i,name] of ['blue-lead','blue-harmony'].entries()){
+    const t=song.tracks[i];
+    const key=()=>takeKey(performanceInput(t,timeline.tracks[i],timeline.durationSec));
+    assert.equal(takes.get(await key()),name);
+    assert.ok(asset(name+'.ogg').includes('OpusHead'));
+    t.volume-=3;
+    assert.equal(takes.get(await key()),name);
+    const first=timeline.tracks[i].notes[0];
+    for(const [k,val] of Object.entries({lyric:'빛',pitch:59,sec:.35,velocity:.1})){
+      const old=first[k];first[k]=val;
+      assert.equal(takes.has(await key()),false);
+      first[k]=old;
+    }
+    t.params.breath=.74;
+    assert.equal(takes.has(await key()),false);
+  }
+  const fallback=await prepareVocals(song,timeline,48000);
+  assert.deepEqual(fallback.singers,['guide']);
+  assert.equal(fallback.pcm.size,0);
+  await assert.rejects(prepareVocals(song,timeline,48000,{singer:'chiaki'}),/setup:vocal/);
+});
+
+test('a general song prompt demonstrates playable acoustic parts without copying the electronic template',()=>{
+  const score=normalize(extractJsonFromText(buildLlmPrompt({description:'한국어 보컬과 잔잔한 피아노'})));
+  const {parts,rest}=splitPerformance(score,compileToTimeline(score));
+  assert.equal(parts.length,5);
+  assert.deepEqual(rest.tracks.map(t=>t.engine),['vocal']);
+});

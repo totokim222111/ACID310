@@ -23,9 +23,9 @@
     {
       "id": "felt",
       "label": "첫눈 · 피아노",
-      "engine": "studio",
-      "preset": "felt_piano",
-      "volume": -5,
+      "engine": "sf2",
+      "preset": "grand_piano",
+      "volume": -6.6,
       "pan": 0,
       "reverbSend": 0.32,
       "delaySend": 0.06,
@@ -38,9 +38,9 @@
     {
       "id": "bells",
       "label": "창밖의 불빛",
-      "engine": "studio",
-      "preset": "clock_celesta",
-      "volume": -12,
+      "engine": "sf2",
+      "preset": "vibraphone",
+      "volume": -9.1,
       "pan": 0.22,
       "reverbSend": 0.38,
       "delaySend": 0.22,
@@ -65,7 +65,7 @@
       "label": "발걸음",
       "engine": "studio",
       "preset": "velvet_sub",
-      "volume": -8,
+      "volume": -12,
       "pan": 0,
       "reverbSend": 0,
       "delaySend": 0
@@ -75,7 +75,7 @@
       "label": "낡은 스피커",
       "engine": "studio",
       "preset": "tape_keys",
-      "volume": -12,
+      "volume": -16,
       "pan": -0.19,
       "reverbSend": 0.22,
       "delaySend": 0.12,
@@ -88,9 +88,9 @@
     {
       "id": "air",
       "label": "멀리서",
-      "engine": "studio",
-      "preset": "air_choir",
-      "volume": -15,
+      "engine": "sf2",
+      "preset": "slow_strings",
+      "volume": -19.0,
       "pan": 0.11,
       "reverbSend": 0.44,
       "delaySend": 0
@@ -105,25 +105,25 @@
             "step": 0,
             "note": 66,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 5,
             "note": 69,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 8,
             "note": 73,
             "len": 4.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 14,
             "note": 71,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 0,
@@ -133,7 +133,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -142,25 +142,25 @@
             "step": 9,
             "note": 61,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 16,
             "note": 69,
             "len": 5.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 23,
             "note": 66,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 26,
             "note": 64,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 16,
@@ -170,7 +170,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -179,31 +179,31 @@
             "step": 25,
             "note": 57,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 32,
             "note": 66,
             "len": 2.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 36,
             "note": 69,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 39,
             "note": 76,
             "len": 4.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 45,
             "note": 74,
             "len": 2.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 32,
@@ -213,7 +213,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -222,25 +222,25 @@
             "step": 41,
             "note": 64,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 48,
             "note": 73,
             "len": 4.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 54,
             "note": 69,
             "len": 2.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 59,
             "note": 64,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 48,
@@ -250,7 +250,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -259,7 +259,7 @@
             "step": 57,
             "note": 62,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           }
         ],
         "bells": [
@@ -326,31 +326,31 @@
             "step": 0,
             "note": 66,
             "len": 2.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 4,
             "note": 69,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 7,
             "note": 73,
             "len": 2.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 10,
             "note": 74,
             "len": 2.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 14,
             "note": 71,
             "len": 1.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 0,
@@ -360,7 +360,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -369,31 +369,31 @@
             "step": 9,
             "note": 61,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 16,
             "note": 69,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 21,
             "note": 66,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 24,
             "note": 64,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 29,
             "note": 62,
             "len": 2.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 16,
@@ -403,7 +403,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -412,31 +412,31 @@
             "step": 25,
             "note": 57,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 32,
             "note": 64,
             "len": 2.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 36,
             "note": 67,
             "len": 2.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 39,
             "note": 71,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 44,
             "note": 74,
             "len": 2.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 32,
@@ -446,7 +446,7 @@
               55
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -455,37 +455,37 @@
             "step": 41,
             "note": 62,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 48,
             "note": 73,
             "len": 4.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 54,
             "note": 71,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 57,
             "note": 69,
             "len": 2.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 60,
             "note": 64,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 62,
             "note": 66,
             "len": 1.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 48,
@@ -495,7 +495,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -504,7 +504,7 @@
             "step": 57,
             "note": 62,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           }
         ],
         "bells": [
@@ -805,25 +805,25 @@
             "step": 0,
             "note": 74,
             "len": 4.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 6,
             "note": 73,
             "len": 1.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 8,
             "note": 69,
             "len": 2.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 12,
             "note": 71,
             "len": 2.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 0,
@@ -833,7 +833,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -842,31 +842,31 @@
             "step": 9,
             "note": 57,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 16,
             "note": 73,
             "len": 3.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 21,
             "note": 76,
             "len": 1.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 24,
             "note": 78,
             "len": 3.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 29,
             "note": 76,
             "len": 1.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 16,
@@ -876,7 +876,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -885,25 +885,25 @@
             "step": 25,
             "note": 61,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 32,
             "note": 74,
             "len": 2.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 36,
             "note": 73,
             "len": 2.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 40,
             "note": 71,
             "len": 5.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 32,
@@ -913,7 +913,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -922,31 +922,31 @@
             "step": 41,
             "note": 61,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 48,
             "note": 69,
             "len": 2.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 52,
             "note": 71,
             "len": 1.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 55,
             "note": 73,
             "len": 1.78,
-            "vel": 0.85
+            "vel": 0.756
           },
           {
             "step": 58,
             "note": 76,
             "len": 3.78,
-            "vel": 0.785
+            "vel": 0.699
           },
           {
             "step": 48,
@@ -956,7 +956,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -965,7 +965,7 @@
             "step": 57,
             "note": 62,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           }
         ],
         "bells": [
@@ -1304,25 +1304,25 @@
             "step": 0,
             "note": 78,
             "len": 4.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 6,
             "note": 76,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 8,
             "note": 74,
             "len": 3.78,
-            "vel": 0.8
+            "vel": 0.712
           },
           {
             "step": 13,
             "note": 71,
             "len": 1.78,
-            "vel": 0.735
+            "vel": 0.654
           },
           {
             "step": 0,
@@ -1332,7 +1332,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -1341,25 +1341,25 @@
             "step": 9,
             "note": 61,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 16,
             "note": 69,
             "len": 4.78,
-            "vel": 0.7
+            "vel": 0.623
           },
           {
             "step": 22,
             "note": 66,
             "len": 2.78,
-            "vel": 0.635
+            "vel": 0.565
           },
           {
             "step": 26,
             "note": 64,
             "len": 3.78,
-            "vel": 0.7
+            "vel": 0.623
           },
           {
             "step": 16,
@@ -1369,7 +1369,7 @@
               54
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -1378,37 +1378,37 @@
             "step": 25,
             "note": 57,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 32,
             "note": 66,
             "len": 2.78,
-            "vel": 0.7
+            "vel": 0.623
           },
           {
             "step": 36,
             "note": 69,
             "len": 1.78,
-            "vel": 0.635
+            "vel": 0.565
           },
           {
             "step": 39,
             "note": 73,
             "len": 3.78,
-            "vel": 0.7
+            "vel": 0.623
           },
           {
             "step": 44,
             "note": 71,
             "len": 1.78,
-            "vel": 0.635
+            "vel": 0.565
           },
           {
             "step": 46,
             "note": 69,
             "len": 1.78,
-            "vel": 0.7
+            "vel": 0.623
           },
           {
             "step": 32,
@@ -1418,7 +1418,7 @@
               57
             ],
             "len": 9,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -1427,13 +1427,13 @@
             "step": 41,
             "note": 62,
             "len": 4.3,
-            "vel": 0.43
+            "vel": 0.383
           },
           {
             "step": 48,
             "note": 74,
             "len": 10.78,
-            "vel": 0.7
+            "vel": 0.623
           },
           {
             "step": 48,
@@ -1443,7 +1443,7 @@
               54
             ],
             "len": 12,
-            "vel": 0.56,
+            "vel": 0.498,
             "strum": {
               "seconds": 0.026
             }
@@ -1532,86 +1532,6 @@
             "vel": 0.7,
             "strum": {
               "seconds": 0.019
-            }
-          }
-        ],
-        "keys": [
-          {
-            "step": 3.75,
-            "notes": [
-              54,
-              57,
-              61
-            ],
-            "len": 2.4,
-            "vel": 0.56,
-            "strum": {
-              "seconds": 0.012
-            }
-          },
-          {
-            "step": 7,
-            "notes": [
-              54,
-              57,
-              61
-            ],
-            "len": 2.4,
-            "vel": 0.68,
-            "strum": {
-              "seconds": 0.012
-            }
-          },
-          {
-            "step": 12,
-            "notes": [
-              54,
-              57,
-              61
-            ],
-            "len": 2.4,
-            "vel": 0.51,
-            "strum": {
-              "seconds": 0.012
-            }
-          },
-          {
-            "step": 19.75,
-            "notes": [
-              50,
-              54,
-              57
-            ],
-            "len": 2.4,
-            "vel": 0.56,
-            "strum": {
-              "seconds": 0.012
-            }
-          },
-          {
-            "step": 23,
-            "notes": [
-              50,
-              54,
-              57
-            ],
-            "len": 2.4,
-            "vel": 0.68,
-            "strum": {
-              "seconds": 0.012
-            }
-          },
-          {
-            "step": 28,
-            "notes": [
-              50,
-              54,
-              57
-            ],
-            "len": 2.4,
-            "vel": 0.51,
-            "strum": {
-              "seconds": 0.012
             }
           }
         ],

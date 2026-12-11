@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 import { OPENDAW_INSTRUMENTS, SF2_PRESETS, DRUMS, TRACK_PARAMS, VOICE_PARAMS, HUMANIZE_PARAMS, MASTER_PARAMS } from '../src/v4/v4-catalog.js';
 import { STUDIO_INSTRUMENTS } from '../src/v4/studio-instruments.js';
+import { recordedPresets, recordingTrim } from '../src/v4/recordings.js';
+import { hasSinger } from '../src/server/singer.js';
 import { mixProfile } from '../src/v4/calibration.js';
 import { STUDIO_PRESETS } from '../src/v4/v4-presets.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
@@ -37,6 +39,7 @@ const output = {
   name: string('Filename stem, without extension. Defaults to the title.'),
   audio_clips: { type: 'object', description: 'Map song clipId to explicit local WAV, MP3, FLAC, Ogg or WebM files.',
     additionalProperties: { type: 'string', minLength: 1 } },
+  singer: { ...choices(['auto','chiaki','guide']), description:'auto uses the matching pre-rendered take, installed local CHiAKi, or guide. chiaki requires local installation and renders fresh.' },
   analyze: { type: 'boolean', description: 'Measure LUFS, sample peak, channel RMS and stereo correlation per bus and section.' },
   sf2_path: string('Optional local .sf2 file replacing GeneralUser for this render.'),
   track_ids: { type: 'array', items: string('Active track id'), minItems: 1, uniqueItems: true,
@@ -103,14 +106,18 @@ function catalog({ engine, query = '', offset = 0, limit = 40 }) {
   const all = [
     ...Object.entries(OPENDAW_INSTRUMENTS).map(([instrument, data]) => ({ engine: 'opendaw', instrument, ...data })),
     ...Object.entries(STUDIO_INSTRUMENTS).map(([preset, data]) => ({ engine: 'studio', preset, ...data })),
-    ...Object.entries(SF2_PRESETS).map(([preset, data]) => ({ engine: 'sf2', preset, ...data })),
+    ...Object.entries(SF2_PRESETS).map(([preset, data]) => ({
+      engine:'sf2', preset, ...data, recorded:recordedPresets.includes(preset),
+      recordingTrimDb:recordingTrim[preset],
+    })),
     { engine: 'vocal', instrument: 'voice', role: '보컬 · lyric per note, + for melisma',
+      modes:['auto','chiaki','guide'], installed:hasSinger(), credit:'Vocal: CHiAKi (DiffSinger)',
       params: VOICE_PARAMS, event: { step: 0, note: 'D4', len: 4, lyric: '노' } },
     { engine: 'audio', role: '오디오 · local recording or rendered vocal', clipId: 'take1', startBeat: 0,
       optional: ['offsetSec', 'lengthSec', 'fadeInSec', 'fadeOutSec'] },
   ];
   const matches = all.filter(item => (!engine || item.engine === engine)
-    && [item.preset, item.instrument, item.role, item.koName, item.device, item.category].join(' ').toLowerCase()
+    && [item.preset, item.instrument, item.role, item.koName, item.device, item.category, item.recorded ? '녹음 recorded' : ''].join(' ').toLowerCase()
       .includes(query.trim().toLowerCase()));
   return {
     total: matches.length, offset, next: offset + limit < matches.length ? offset + limit : null,
@@ -251,6 +258,7 @@ function runRenderer(score, args, outDir, formats, signal, staged) {
   const seconds = Math.min(3600, Math.max(10, Number(process.env.ACID310_RENDER_TIMEOUT) || 600));
   const pyArgs = [renderer, '--json=-', '--out-dir=' + outDir, '--format=' + formats.join(','),
     '--name=' + safeStem(args.name ?? score.title), '--bitrate=' + (args.bitrate ?? 192), '--timeout=' + Math.round(seconds)];
+  if (args.singer) pyArgs.push('--singer='+args.singer);
   if (args.analyze) pyArgs.push('--analyze');
   for (const id of args.track_ids ?? []) {
     if (!score.tracks.some(t => t.id === id && isTrackAudible(score, t))) throw new Error('Unknown or inactive track: ' + id);

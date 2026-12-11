@@ -1,3 +1,4 @@
+import { recordedPresets } from './recordings.js';
 import {
   AUTOMATION_PARAMS, DELAY_PARAMS, DRUMS, HUMANIZE_PARAMS, MASTER_PARAMS, OPENDAW_INSTRUMENTS,
   REVERB_PARAMS, SCALES, SF2_PRESETS, TRACK_PARAMS, VOICE_PARAMS,
@@ -49,9 +50,39 @@ const golden = {
 };
 
 function exampleFor(description) {
-  if (/보컬\s*없|가사\s*없|연주곡|instrumental|no vocals?/iu.test(description)
-    || !/보컬|가사|노래|가창|\bsing(?:er|ing)?\b|vocals?\b|lyrics?\b/iu.test(description)) return golden;
-  const song = structuredClone(golden);
+  const decision=description.split('곡 유형은 다음 지시를 우선해 줘.').at(-1);
+  const vocal=!/보컬\s*없|가사\s*없|연주곡|instrumental|no vocals?/iu.test(decision) &&
+    /보컬|가사|노래|가창|\bsing(?:er|ing)?\b|vocals?\b|lyrics?\b/iu.test(decision);
+  // Keep the acid example for explicit electronic briefs. For a general
+  // request demonstrate a smaller, acoustic arrangement and a clear handoff.
+  const song=structuredClone(golden);
+  if (!/트랜스|테크노|브레이크비트|하우스|303|909|acid|trance|techno|edm|breakbeat|house/iu.test(description)) {
+    song.tracks = [
+      {id:'beat',engine:'sf2',preset:'sf2_drums_standard',volume:-12},
+      {id:'saw',label:'피아노',engine:'sf2',preset:'grand_piano',volume:-10,pan:-.14,reverbSend:.24},
+      {id:'bass',engine:'sf2',preset:'acoustic_bass',volume:-11},
+      {id:'harp',engine:'sf2',preset:'harp',volume:-11,pan:.25,reverbSend:.32,
+        humanize:{timingMs:6,velocity:.035,seed:31}},
+      {id:'strings',engine:'sf2',preset:'slow_strings',volume:-17,pan:.12,reverbSend:.28},
+    ];
+    const {intro,chorus,variation,outro}=song.patterns;
+    for(const pattern of [intro,chorus,variation,outro]) {
+      const t=pattern.tracks;
+      if(t.guitar)t.harp=t.guitar;
+      if(t.choir)t.strings=t.choir;
+      delete t.guitar;delete t.choir;delete t.acid;
+    }
+    chorus.tracks.bass='A1 - - - - - . . E2 - - . . . . . F2 - - - - - . . C3 - - . . . E2 .';
+    variation.tracks.bass='D2 - - - - - . . A2 - - . . . . . G2 - - - - - . . D3 - - . . . . .';
+    song.arrangement[1].automation=[{track:'strings',param:'volume',from:-21,to:-16}];
+    song.arrangement[2].automation=[];
+    song.arrangement[3].automation=[{track:'strings',param:'volume',from:-16,to:-24}];
+    if(vocal) {
+      chorus.tracks.harp=chorus.tracks.harp.filter(n=>n.step>=28);
+      variation.tracks.harp=[{step:25,note:'B4',len:2,vel:.64},{step:28,note:'G4',len:2.7,vel:.58}];
+    }
+  }
+  if (!vocal) return song;
   song.tracks.push({ id: 'lead', engine: 'vocal', instrument: 'voice', volume: -7, params: { breath: .14, tone: .5, vibrato: .31 } });
   song.patterns.chorus.tracks.lead = [
     { step: 0, note: 'A4', len: 3, vel: .78, lyric: '저' }, { step: 3, note: 'C5', len: 4, vel: .81, lyric: '녁' },
@@ -74,6 +105,9 @@ const projectRules = [
   '- 4/4 한 곡 안에서 템포는 고정입니다. tracks 1–32개, arrangement 1–128구간, 구간당 1–128마디, 전체 1–256마디, 최장 720초입니다. 화음·반복을 펼친 뒤 15만 음 이내로 구성하세요.',
   '- track.id와 패턴 이름은 영숫자로 시작하고 영숫자, _, -만 쓰며 최대 64자입니다. 각 트랙에는 고유한 id와 engine을 쓰고 필요하면 label을 붙이세요.',
   `- master에는 ${formatParams(MASTER_PARAMS)}를 쓸 수 있습니다. gain과 각 엔진의 Gain은 dB입니다.`,
+  `- 실제 악기 녹음이 있는 engine "sf2"의 preset은 ${recordedPresets.join(', ')}입니다. 어쿠스틱 악기는 이 목록에서 우선 선택하세요. master.recordings의 기본값은 true입니다.`,
+  '- 동시에 앞에 나올 선율은 하나만 정하세요. 주선율보다 반주를 5–9 dB 작게 시작하고, 같은 박자와 음역에서 같은 코드를 여러 음색으로 계속 겹치지 마세요. 구간마다 악기를 쉬게 하고 마지막 한두 박에 잔향을 남기세요.',
+  '- 한국어 가창은 한글 완성형 음절을 쓰고 한 음절에 대개 0.18초 이상을 주세요. 긴 모음은 +로 잇고, 숨을 쉴 때는 0.25초 이상 비우세요. 받침이 있는 빠른 가사는 박자를 나누어 발음할 시간을 주세요.',
   '- master.balance는 음색별 레벨 보정입니다. 최종 음량을 맞출 때만 master.targetLufs(-24..-10)를 추가하세요. 팝은 -15, 실내악은 -18에서 시작하고 피크 여유를 남기세요.',
   `- 믹서 필드는 트랙 최상위에 둡니다. ${formatParams(TRACK_PARAMS)}. volume은 dB, pan은 -1 왼쪽과 +1 오른쪽입니다. sidechain은 킥 덕킹, chorusSend는 SF2용입니다.`,
   `- 연주 트랙의 선택 필드 humanize는 {\"timingMs\":6,\"velocity\":0.04,\"seed\":17}처럼 씁니다. ${formatParams(HUMANIZE_PARAMS)}. seed는 정수입니다.`,
@@ -118,7 +152,7 @@ export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds =
     '- 먼저 사용자가 원하는 장르에 맞춰 곡의 중심이 될 2–4마디 모티프를 정하세요. 리듬이나 끝음 하나를 바꿔 다시 들려주고, 다른 악기가 답할 공간을 남기세요.',
     '- 구간마다 리듬, 코드 전위, 음역, 악기 출입 중 하나 이상을 바꾸세요. 절정 앞에서는 반주를 잠깐 덜어내고 마지막 화음 뒤에는 잔향이 사라질 시간을 두세요.',
     '- 킥과 베이스, 주선율은 중앙에 두고 반주와 대선율을 좌우로 벌리세요. 저음에는 좁은 화음을 피하고 건반과 현악이 같은 옥타브에서 같은 코드를 계속 쌓지 않게 하세요.',
-    '- 주선율은 -8 dB, 반주는 -12 dB 부근에서 출발하세요. 악센트는 vel 0.8–0.95, 약박은 0.5–0.7부터 조절하고 현과 관악기의 긴 음에는 볼륨 곡선을 주세요.',
+    '- 주선율은 -7 dB, 반주는 -13 dB 부근에서 출발하세요. 악센트는 vel 0.8–0.95, 약박은 0.5–0.7부터 조절하고 현과 관악기의 긴 음에는 볼륨 곡선을 주세요.',
     '', '## 프로젝트',
     '- 최상위에 version "acid310.v1", title(1–160자), bpm(40–220), key(C, F#, Eb 등), scale, swing(0.50–0.72, 기본 0.50), tracks, patterns, arrangement를 씁니다.',
     `- scale은 ${Object.keys(SCALES).join(', ')} 중 하나입니다. key 기본 C, scale 기본 minor입니다.`,
@@ -150,7 +184,7 @@ export function buildRevisionPrompt(currentSong, revisionRequest, { includeCatal
     '', '## 수정 요청', request, '',
     '## 수정 원칙',
     '- 요청한 부분을 고치고 기존 조성, 핵심 모티프, 마디 수와 트랙 ID는 요청에 맞는 한 유지하세요.',
-    '- 기존 가사와 오디오 clipId를 보존하세요. 외부 녹음을 사용할 경우 템포를 바꾸면 startBeat의 실제 시간이 바뀌므로 녹음 위치와 길이도 확인하세요.',
+    '- 가사 변경 지시가 없으면 기존 가사를 유지하세요. 오디오 clipId를 보존하세요. 외부 녹음을 사용할 경우 템포를 바꾸면 startBeat의 실제 시간이 바뀌므로 녹음 위치와 길이도 확인하세요.',
     '- 동일한 패턴을 여러 구간에서 참조하는 경우 특정 구간만 고치려면 패턴을 새 이름으로 복제해 그 구간에 연결하세요.',
     '- 설명과 주석을 생략하고 곡 전체를 JSON 객체 하나로 ```json 코드 블록에 반환하세요.',
     ...(includeCatalog ? [

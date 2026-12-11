@@ -1,3 +1,4 @@
+import { createHome, toast } from './create.js';
 import { SCALES, isDrumTrack } from '/v4-core/v4-catalog.js';
 import { STUDIO_PRESETS } from '/v4-core/v4-presets.js';
 import { compileToTimeline, isTrackAudible } from '/v4-core/v4-compiler.js';
@@ -10,15 +11,18 @@ import { createEditor } from './studio-editor.js';
 import { createAudio, download } from './studio-audio.js';
 
 const state = {
-  song:null, timeline:null, render:null, track:0, section:0, loopSection:null,
+  song:null, singer:"auto", installed:false, timeline:null, render:null, track:0, section:0, loopSection:null,
   loop:false, offset:0, audioClips:new Map(), bankName:'GeneralUser-GS.sf2',
 };
 const undo = [], redo = [];
-let editor, validation, feedback, linkTrack;
+let editor, home, validation, feedback, linkTrack;
 const panel = $('panel');
 const content = $('content');
 const close = () => panel.close();
 function status(message, amount=0) {
+  $('homeStatus').classList.remove('error');
+  $('homeStatus').dataset.ready=String(amount===1 && message.startsWith('준비 완료'));
+  $('homeStatus').textContent = $('homeStatus').dataset.ready==='true' ? '' : message;
   $('renderStatus').textContent = message;
   $('renderStatus').title = message;
   $('renderStatus').classList.remove('error');
@@ -29,12 +33,12 @@ function warn(error) {
   if (panel.open) $('message').textContent = text;
   status(text);
   $('renderStatus').classList.add('error');
+  $('homeStatus').classList.add('error');
 }
 function dialog(title, html) {
   $('heading').textContent = title;
   $('message').textContent = '';
-  $('composer').hidden = html !== undefined;
-  content.hidden = !$('composer').hidden;
+  content.hidden = false;
   content.innerHTML = html ?? '';
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
@@ -49,14 +53,20 @@ function diagnostics(v, source, metrics) {
     `${v.stats.totalBars}마디 · ${v.stats.trackCount}트랙 · ${v.stats.totalNotes}개 음표`;
   $('diagList').innerHTML = errors.concat(warnings).map(m=>`<li>${esc(m)}</li>`).join('');
   feedback = buildFeedbackPrompt(source,v,metrics);
-  $('btnCopyFeedback').hidden = !feedback;
+  $('btnCopyFeedback').hidden = !feedback || !(errors.length || warnings.length);
 }
 const audio = createAudio(state,{
-  status, position:sec=>editor?.position(sec),onError:warn,
-  onReady:res=>diagnostics(validation,state.song,res.metrics),
+  status, position:sec=>document.body.dataset.page==='create'?home?.paint(sec):editor?.position(sec),onError:warn,
+  onControls:playing=>home?.sync(playing),
+  onReady:res=>{
+    home?.ready(res);
+    if(res.singers.includes('guide'))$('renderStatus').textContent+=' · 가이드 보컬';
+    if (!$('diagStrip').classList.contains('error')) diagnostics(validation,state.song,res.metrics);
+  },
 });
 function songHeader() {
   const { song,timeline } = state;
+  home?.info();
   $('songTitle').textContent = song.title;
   $('songSpecs').textContent = `${timeline.totalBars}마디 · ${song.arrangement.length}구간`;
   $('bpm').value = song.bpm;
@@ -82,7 +92,7 @@ function setSong(v, { track=state.track,section=state.section,reset=false }={}) 
     state.offset = state.timeline.sections[state.section].start.sec;
   } else if (state.offset >= state.timeline.durationSec) state.offset = 0;
   songHeader();
-  editor.redraw();
+  if(document.body.dataset.page==='edit') editor.redraw();
   audio.paint(state.offset);
   diagnostics(v,v.song);
   const missing = v.song.tracks.filter(t=>t.engine==='audio' && !state.audioClips.has(t.clipId));
@@ -135,7 +145,10 @@ function openSong(input, { play=false, render=false, save=false, clips }={}) {
     const focus = v.song.tracks.findIndex(t=>!isDrumTrack(t) && firstPattern.tracks[t.id]?.some(e=>e.notes.length>1));
     setSong(v,{track:Math.max(0,focus),section:0,reset:true});
     close();
-    if (play) audio.play();
+    if (play) {
+      audio.play();
+      if(document.body.dataset.page==='create' && matchMedia('(max-width:860px)').matches) $('listen').scrollIntoView();
+    }
     else if (render) audio.render();
     if (save) saveProject(false).catch(warn);
     return true;
@@ -164,7 +177,7 @@ function projects() {
     <h3>예제 곡</h3>
     <div class="examples">${STUDIO_PRESETS.map((p,i)=>`<button data-song="${i}" style="--tint:${color(i)}">
       <strong>${esc(p.title)}</strong><span>${esc(p.genre)} · ${p.bpm} BPM · ${p.bars}마디</span></button>`).join('')}</div>
-    <button id="snow" class="quiet">첫눈의 역 · ACID310 전용 악기 6종 듣기</button>
+    <button id="snow" class="quiet">첫눈의 역 · 그랜드 피아노와 앰비언트 신스</button>
     <p>편곡에서 클립을 눌러 피아노 롤을 엽니다. 재생은 Space, 저장은 Ctrl+S, 실행 취소는 Ctrl+Z입니다.</p>`);
   $('snow').onclick = async () => {
     const button = $('snow');
@@ -215,6 +228,7 @@ function masterSettings() {
   const m = state.song.master;
   const meters = state.render?.metrics;
   dialog('마스터 설정',`${meters?`<p>음량 보정 ${meters.matchDb.toFixed(1)} dB · 리미터 최대 감쇄 ${meters.gainReductionDb.toFixed(1)} dB</p>`:''}<label><input type="checkbox" id="balance" ${m.balance?'checked':''}> 악기별 기준 음량 보정</label>
+    <label><input type="checkbox" id="recordings" ${m.recordings?'checked':''}> 녹음 악기 우선 사용</label>
     <div class="row wrap">
       ${field('목표 LUFS','targetLufs',m.targetLufs??'',-24,-10,.1)}
       ${field('피크 상한 (dB)','ceilingDb',m.ceilingDb,-6,-.5,.1)}
@@ -228,6 +242,7 @@ function masterSettings() {
   $('apply').onclick = () => {
     if (edit(song=>{
       song.master.balance=$('balance').checked;
+      song.master.recordings=$('recordings').checked;
       for (const el of content.querySelectorAll('[data-field]')) {
         const k = el.dataset.field;
         if (k==='targetLufs'&&!el.value) delete song.master[k];
@@ -239,7 +254,7 @@ function masterSettings() {
 function addTrack() {
   dialog('트랙 추가',`<label>악기<select id="patch">${instrumentOptions('sf2/grand_piano')}</select></label>
     <label>트랙 이름<input id="newLabel" type="text" maxlength="160" placeholder="기본 악기 이름 사용"></label>
-    <div class="row wrap"><button id="add" class="accent">트랙 추가</button><button id="voice">${icon('mic')}가이드 보컬</button>
+    <div class="row wrap"><button id="add" class="accent">트랙 추가</button><button id="voice">${icon('mic')}보컬</button>
       <button id="clip">${icon('wave')}오디오 파일</button></div>
     <p>보컬은 한 음에 한 음절씩 입력합니다. 녹음이나 외부 보컬 합성 결과는 오디오 파일로 추가하세요.</p>`);
   $('add').onclick = () => {
@@ -290,6 +305,7 @@ async function saveProject(announce=true) {
   const record = await saveWorkRecord({
     title:song.title,bpm:song.bpm,key:song.key,scale:song.scale,bars:timeline.totalBars,
     durationSec:timeline.durationSec,trackCount:song.tracks.length,lufs:render?.metrics.lufs,
+    lyrics:$('lyrics').value,kind:prefs.kind,
     promptDesc:$('promptDesc').value.trim(),jsonText:JSON.stringify(song),source:'acid310',
   });
   if (!(await listSavedWorks()).some(w=>w.id===record.id)) throw Error('저장 공간이 부족합니다. JSON으로 내보내세요.');
@@ -306,7 +322,12 @@ async function history() {
   content.querySelectorAll('[data-restore]').forEach(b=>{
     b.onclick = () => {
       const w = list[b.dataset.restore];
-      if (openSong(w.jsonText,{render:true})) { $('promptDesc').value=w.promptDesc ?? ''; draft(); }
+      if (openSong(w.jsonText,{render:true})) {
+        $('promptDesc').value=w.promptDesc ?? '';
+        $('lyrics').value=w.lyrics ?? '';
+        $('lyricBox').open=Boolean($('lyrics').value.trim());
+        document.querySelector('[data-kind="'+(['music','song'].includes(w.kind)?w.kind:'auto')+'"]').click();
+      }
     };
   });
   content.querySelectorAll('[data-remove]').forEach(b=>{
@@ -328,6 +349,7 @@ function exportsPanel() {
   const button = (fmt,name,disabled=false)=>`<button data-export="${fmt}" ${disabled?'disabled':''}>${name}</button>`;
   dialog('내보내기',`<h3>마스터 · 48 kHz 스테레오</h3>
     <div class="row wrap">${button('wav','WAV 24-bit')+button('wav32','WAV 32-bit float')+button('wav16','WAV 16-bit')+button('mp3','MP3 192k')+button('mp3-320','MP3 320k')}</div>
+    ${has('vocal')?'<p>CHiAKi로 만든 곡의 표기 문구는 Vocal: CHiAKi (DiffSinger)입니다.</p>':''}
     <h3>악보와 프로젝트</h3>
     <div class="row wrap">${button('zip','프로젝트 ZIP')+button('json','JSON')+button('midi','MIDI')+button('ustx','OpenUtau · USTX',
       !state.timeline.tracks.some(t=>t.engine==='vocal'&&t.notes.length))+button('od','openDAW · OD',!has('opendaw'))}</div>
@@ -353,11 +375,13 @@ function exportsPanel() {
 }
 
 const IDEA_PROMPTS = {
-  jazzhop: '서정적이고 따뜻한 로파이 재즈힙합·붐뱁(약 92 BPM, D minor, 스윙 0.61). SF2 로즈·그랜드 피아노의 부드러운 재즈 9th 코드와 나일론 기타 아르페지오, 어쿠스틱 베이스 위에 숨결감 있는 플루트 멜로디와 openDAW 로파이 붐뱁 드럼을 얹어줘.',
-  trance: '웅장하고 벅찬 감성의 유포릭 업리프팅 트랜스(약 138 BPM, A minor). SF2 콘서트 콰이어·슬로우 스트링·피아노 브레이크다운 빌드 후 openDAW 909 트랜스 킥, 롤링 16분음표 303 베이스, 5유니즌 슈퍼쏘우 앤섬 리드가 시원하게 폭발하게 만들어줘.',
-  funkedm: '경쾌하고 그루비한 펑크·디스코 EDM 팝(약 124 BPM, F minor). SF2 펑키 슬랩 베이스와 클린 디스코 기타 리듬, 로즈 코드 프리코러스에서 openDAW 909 하우스 킥과 강렬한 사이드체인 5유니즌 슈퍼쏘우 페스티벌 드롭으로 터지게 구성해줘.',
-  bigbeat: '공격적이고 거친 90년대 브레이크비트·빅비트(약 136 BPM, D phrygian). openDAW 펀치감 있는 빅비트 드럼과 왜곡된 303 애시드 베이스, 레이브 스탭 위에 SF2 일렉 디스토션 기타 파워코드 리프와 오케스트라 힛을 강렬하게 얹어줘.',
-  cinematic: '영화 OST 같은 서정적인 시네마틱 피아노 & 스트링 연주곡(약 92 BPM, D minor). SF2 그랜드 피아노 독주로 시작해 슬로우 스트링, 콘서트 콰이어, 하프가 서서히 겹쳐지고, 후반부엔 부드러운 로파이 드럼과 은은한 FM 벨이 여운을 남기게 만들어줘.',
+  vocal:`비가 그친 밤, 횡단보도 건너편에 서 있는 너.
+잔잔한 피아노로 시작해서 후렴에 현악과 화음이 번지는 한국어 보컬 팝을 만들어 줘. 102 BPM, C장조.`,
+  jazzhop:'늦은 오후의 재즈 힙합. 92 BPM, D단조. 플루트가 두 마디씩 노래하면 피아노가 뒤에서 받도록 해 줘. 콘트라베이스와 약간 늦는 스네어로 그루브를 만들어 줘.',
+  trance:'138 BPM, A단조의 업리프팅 트랜스. 피아노와 현악기로 시작해서 909 킥과 엇박 베이스 위로 슈퍼쏘 리드가 터지게 해 줘. 첫 드롭 직전 한 박을 비워 줘.',
+  funkedm:'124 BPM의 디스코 팝. 짧은 기타 커팅과 피아노 코드 사이로 테너 색소폰이 들어오고 후렴에서 트럼펫이 대답하게 해 줘.',
+  cinematic:'느린 84 BPM의 영화 음악. 첼로가 길게 깔리고 오보에와 바이올린이 같은 선율을 주고받다가 마지막 한 마디는 하프만 남겨 줘.',
+  bigbeat:'136 BPM의 거친 브레이크비트. 잘게 쪼개진 드럼과 303 베이스로 시작하고 드롭에서는 디스토션 기타와 킥을 번갈아 들려줘.',
 };
 
 const QUICK_LENGTHS = {
@@ -377,7 +401,7 @@ const REVISION_PRESETS = {
 
 const prefs = { lengthMode:'seconds',seconds:60,bars:16,...loadDraft() };
 function draft() {
-  saveDraft({lengthMode:prefs.lengthMode,seconds:prefs.seconds,bars:prefs.bars,
+  saveDraft({kind:prefs.kind,lyrics:$('lyrics').value,lengthMode:prefs.lengthMode,seconds:prefs.seconds,bars:prefs.bars,
     promptDesc:$('promptDesc').value,revisionInput:$('revisionInput').value,jsonInput:$('jsonInput').value});
 }
 function lengths() {
@@ -389,12 +413,9 @@ function lengths() {
   });
 }
 function composer(mode) {
-  dialog('AI 작곡과 악보 입력');
-  $('revTargetBadge').textContent = state.song.title;
-  document.querySelectorAll('[data-mode]').forEach(b=>{
-    $(b.dataset.mode).hidden = b.dataset.mode!==mode;
-    b.classList.toggle('active',b.dataset.mode===mode);
-  });
+  close();
+  home.page(true);
+  $(mode==='json'?'jsonInput':'promptDesc').focus();
 }
 async function copy(text) {
   try {
@@ -405,41 +426,60 @@ async function copy(text) {
     temp.value=text;
     temp.style.position='fixed';
     temp.style.opacity=0;
-    panel.append(temp);
+    document.body.append(temp);
     temp.select();
     const ok = document.execCommand('copy');
     temp.remove();
-    if (!ok) { $('message').textContent='클립보드 접근을 허용하세요.'; return; }
+    if (!ok) { toast('클립보드 접근을 허용하세요.'); return; }
   }
-  $('message').textContent='복사했습니다. AI 응답을 JSON 입력 탭에 붙여 넣으세요.';
+  toast('복사했습니다. 사용 중인 AI 대화창에 붙여 넣으세요.');
 }
 function wireComposer() {
-  IDEA_PROMPTS.vocal='102 BPM의 서정적인 한국어 팝. 1절과 후렴 가사를 새로 쓰고 보컬 한 음에 한 음절씩 배치해 줘. 후렴에만 별도 화음 트랙을 넣어 줘.';
+  function kind(value) {
+    prefs.kind=['song','music'].includes(value)?value:'auto';
+    document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',prefs.kind===b.dataset.kind));
+    $('lyricBox').hidden=prefs.kind==='music';
+  }
+  document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind(b.dataset.kind);draft();});
+  kind(prefs.kind);
+  $('lyrics').value=prefs.lyrics??'';
+  $('lyrics').oninput=()=>{ if($('lyrics').value.trim())kind('song');draft(); };
+  $('lyricBox').open=Boolean($('lyrics').value.trim());
   const chips = (root,dict,labels,target,append=false) => {
     $(root).innerHTML = Object.keys(dict).map((key,i)=>`<button data-key="${key}">${labels[i]}</button>`).join('');
     $(root).querySelectorAll('button').forEach(b=>{
       b.onclick=()=>{
         $(target).value = (append?$(target).value.trim()+'\n':'') + dict[b.dataset.key];
+        if(root==='ideas')kind(($('lyrics').value.trim()||b.dataset.key==='vocal')?'song':'music');
         draft();
       };
     });
   };
-  chips('ideas',IDEA_PROMPTS,['재즈 힙합','트랜스','디스코','빅비트','시네마틱','보컬 팝'],'promptDesc');
+  chips('ideas',IDEA_PROMPTS,['보컬 팝','재즈 힙합','트랜스','디스코','시네마틱','빅비트'],'promptDesc');
   chips('revisions',REVISION_PRESETS,['빠르게','잔잔하게','드롭 강화','멜로디 변주','길이 2배','리듬 강조'],'revisionInput',true);
   $('lengthMode').value = prefs.lengthMode = prefs.lengthMode==='bars'?'bars':'seconds';
   $('lengthMode').onchange = e=>{ prefs.lengthMode=e.target.value; lengths(); draft(); };
   lengths();
   for (const id of ['promptDesc','revisionInput','jsonInput']) {
-    $(id).value = prefs[id] ?? '';
+    $(id).value = prefs[id] ?? (id==='promptDesc'?IDEA_PROMPTS.vocal:'');
     $(id).oninput = draft;
   }
-  $('btnCopyPrompt').onclick = () => copy(buildLlmPrompt({
-    lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
-    description:$('promptDesc').value.trim() || IDEA_PROMPTS.vocal,includeExample:true,
-  }));
+  $('btnCopyPrompt').onclick = () => {
+    const lyrics=$('lyrics').value.trim();
+    const voice=prefs.kind==='music'?'보컬 없이 연주곡으로 만들어 줘.':
+      lyrics?'아래 가사를 순서대로 쓰고, 한 음절씩 보컬 트랙에 넣어 줘.\n'+lyrics:
+      prefs.kind==='song'?'한국어 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
+    const description=$('promptDesc').value.trim()||'여유로운 템포로 피아노 선율을 중심에 두고 작곡해 줘.';
+    copy(buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
+      description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true}));
+  };
   $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.'));
-  document.querySelectorAll('[data-mode]').forEach(b=>{ b.onclick=()=>composer(b.dataset.mode); });
-  $('currentJson').onclick = () => { $('jsonInput').value=JSON.stringify(state.song,null,2); draft(); };
+  for (const [id,action] of [['promptDesc','btnCopyPrompt'],['jsonInput','btnRenderJson'],['revisionInput','btnCopyRevision']]) {
+    $(id).onkeydown=e=>{
+      if(!e.isComposing && e.key==='Enter' && (e.ctrlKey||e.metaKey)){e.preventDefault();$(action).click();}
+    };
+  }
+  $('currentJson').onclick = () => { $('jsonInput').value=JSON.stringify(state.song); draft(); };
   $('readJson').onclick = () => $('jsonFile').click();
   $('clearJson').onclick = () => { $('jsonInput').value=''; draft(); $('jsonInput').focus(); };
   $('btnRenderJson').onclick = () => openSong($('jsonInput').value,{play:true,save:true});
@@ -470,6 +510,7 @@ async function init() {
   $('bpm').onchange = e=>edit(song=>{ song.bpm=e.target.valueAsNumber; });
   $('swing').onchange = e=>edit(song=>{ song.swing=e.target.valueAsNumber/100; });
   $('master').onclick = masterSettings;
+  home=createHome(state,{audio,openSong,editor,dialog,warn});
   wireComposer();
   readFile('audioFile',importAudio);
   readFile('jsonFile',async file=>{
@@ -499,16 +540,17 @@ async function init() {
     if ((e.ctrlKey||e.metaKey) && ['s','z','y'].includes(key)) {
       e.preventDefault();
       $(key==='s'?'save':key==='y'||e.shiftKey?'redo':'undo').click();
-    } else if (e.code==='Space' && !e.repeat) {
+    } else if (e.code==='Space' && !e.repeat && !e.target.matches('button,summary')) {
       e.preventDefault();
       $('btnPlay').click();
-    } else if (e.key==='Delete') editor.deleteNote();
+    } else if (e.key==='Delete' && document.body.dataset.page==='edit') editor.deleteNote();
     else if (e.key==='Escape') $('shade').click();
   });
   fetch('/v4-static-config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
+    state.installed=Boolean(cfg?.singer);
     if (cfg?.staticMode) document.querySelectorAll('[data-node-only]').forEach(el=>{el.hidden=true;});
   }).catch(()=>{});
-  const first = STUDIO_PRESETS.find(p=>p.id==='sample-f') ?? STUDIO_PRESETS[0];
+  const first = STUDIO_PRESETS.find(p=>p.id==='sample-d') ?? STUDIO_PRESETS[0];
   openSong(first.song,{render:true});
 }
 init().catch(warn);

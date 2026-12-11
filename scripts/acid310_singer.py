@@ -1,0 +1,300 @@
+"""Local Korean singing synthesis. Input is a single monophonic ACID310 take.
+Model files stay in the original CHiAKi v1.8.1 installation (see docs/vocals.md).
+"""
+import errno
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import wave
+
+
+def offline():
+    # No network is needed for inference. On Linux with libseccomp, also block
+    # outbound sockets at the OS level before the runtime creates any threads.
+    if not sys.platform.startswith('linux'):
+        return
+    import ctypes as c
+    try:
+        sc = c.CDLL('libseccomp.so.2')
+    except OSError:
+        return
+    sc.seccomp_init.restype = c.c_void_p
+    ctx = c.c_void_p(sc.seccomp_init(0x7fff0000))
+    if not ctx:
+        raise RuntimeError("Cannot initialize network filter")
+    try:
+        for name in (b'socket', b'connect', b'sendto', b'sendmsg', b'sendmmsg'):
+            number = sc.seccomp_syscall_resolve_name(name)
+            if number >= 0 and sc.seccomp_rule_add(ctx, 0x50000 | errno.EPERM, number, 0):
+                raise RuntimeError("Cannot configure network filter")
+        if sc.seccomp_load(ctx):
+            raise RuntimeError("Cannot activate network filter")
+    finally:
+        sc.seccomp_release(ctx)
+
+
+RATE, HOP = 44100, 512
+FPS = RATE/HOP
+VOWELS = 'a e ya ye eo e yeo ye o wa we we yo u weo we wi yu eu eui i'.split()
+INITIAL = 'g kk n d tt r m b pp s ss - j jj ch k t p h'.split()
+FINAL = '- K K K N N N T L K M L L T P L M P P T T NG T T K T P T'.split()
+CARRY = '- g kk s n j - d r g m b s t p - m b ss s ss - j ch k t p -'.split()
+REMAIN = {3:'K', 5:'N', 6:'N', 9:'L', 10:'L', 11:'L', 12:'L', 13:'L', 14:'L', 15:'L', 18:'P'}
+
+
+def syllable(text):
+    val = ord((text or '아')[0])-0xac00
+    if not 0 <= val < 11172:
+        # A few common scat syllables make lyric-free sketches usable.
+        return syllable({'la':'라','na':'나','ooh':'우','oo':'우','oh':'오','ah':'아',
+                         'da':'다','ma':'마','mm':'음','ha':'하','i':'이','ee':'이',
+                         'u':'우','e':'에','o':'오','a':'아'}.get((text or '').lower(),'아'))
+    return [INITIAL[val//588], VOWELS[val//28%21], FINAL[val%28], val%28]
+
+
+def pronounce(notes):
+    """Approximate liaison, nasalization, fortition and common Korean clusters.
+    A rest keeps the two syllables independent. A tie carries the vowel.
+    """
+    parts = []
+    for i, (s, e, p, v, text) in enumerate(notes):
+        if text == '+' and i:
+            last = parts[-1]
+            parts.append(['-', 'i' if last[1] == 'eui'
+                          else last[1].lstrip('wy'), last[2], last[3]])
+            last[2] = '-'
+            continue
+        b = syllable(text)
+        if i and s-notes[i-1][1] < .095:
+            a = parts[-1]
+            c = a[3]
+            if c and c != 21 and b[0] == '-':
+                onset = CARRY[c]
+                if b[1] == 'i':
+                    onset = {'d':'j','t':'ch'}.get(onset,onset)
+                a[2], b[0] = REMAIN.get(c,'-'), onset
+            elif c in (6,15,27) and b[0] in ('g','d','j','s'):
+                a[2] = REMAIN.get(c,'-')
+                b[0] = {'g':'k','d':'t','j':'ch','s':'ss'}[b[0]]
+            elif b[0] == 'h' and a[2] in ('K','T','P'):
+                b[0] = {'K':'k','T':'t','P':'p'}[a[2]]
+                a[2] = '-'
+            elif a[2] in ('K','P','T'):
+                if b[0] in ('n','m','r'):
+                    a[2] = {'K':'NG','P':'M','T':'N'}[a[2]]
+                    if b[0] == 'r':
+                        b[0] = 'n'
+                else:
+                    b[0] = {'g':'kk','d':'tt','j':'jj','s':'ss','b':'pp'}.get(b[0],b[0])
+            if a[2] in ('N','L') and b[0] == 'r' or a[2] == 'L' and b[0] == 'n':
+                a[2], b[0] = 'L','l'
+            elif a[2] in ('M','NG') and b[0] == 'r':
+                b[0] = 'n'
+        # Word-initial ㅂ before ㅣ is excessively aspirated in this bank.
+        # A short closed onset gives "비" a clean bilabial attack.
+        if (not i or s-notes[i-1][1] > .16) and b[:2] == ['b','i']:
+            b[0]='pp'
+        parts.append(b)
+    out = []
+    for onset, nucleus, coda, _ in parts:
+        pre = [] if onset=='-' else [onset]
+        if onset in ("ch","j","jj") and nucleus.startswith("y"):
+            nucleus=nucleus[1:]
+        if nucleus[0] in "yw":
+            pre.append(nucleus[0])
+            nucleus = nucleus[1:]
+        elif nucleus == 'eui':
+            pre.append('eu')
+            nucleus = 'i'
+        out.append((['ko/'+x for x in pre+[nucleus]+([] if coda=='-' else [coda])], len(pre)))
+    return out
+
+
+def validate(data):
+    duration = data.get('duration',0)
+    notes = data.get('notes',[])
+    if not 0 < duration <= 720.01 or not isinstance(notes,list) or not 1 <= len(notes) <= 5000:
+        raise ValueError('Invalid singing duration or note count')
+    last = -1
+    for s,e,p,v,lyric in notes:
+        if not (last+.03 <= s and 0 <= s < e <= duration+.002 and e-s >= .03 and
+                0 <= p <= 127 and 0 < v <= 1 and isinstance(lyric,str) and len(lyric)<=128):
+            raise ValueError('Check singing notes, pitch, duration and spacing (minimum 30 ms).')
+        last = s
+    for k in ('breath','tone','vibrato'):
+        if not 0 <= data.get(k,.5) <= 1:
+            raise ValueError(k)
+    return notes
+
+
+def phrases(notes):
+    # Cut at a musical breath if possible. Bound memory even on a tied line.
+    a = 0
+    while a < len(notes):
+        best = end = a+1
+        gap = -.5
+        while end < len(notes):
+            rest = notes[end][0]-notes[end-1][1]
+            if rest > .80 or notes[end][1]-notes[a][0] > 10 or end-a >= 90:
+                break
+            if notes[end][0]-notes[a][0] > 5 and rest >= gap and notes[end][4] != '+':
+                best,gap = end,rest
+            end += 1
+        if end < len(notes) and gap >= .10 and notes[end][0]-notes[end-1][1] < .40:
+            end = best
+        yield a,end
+        a=end
+
+
+def model_input(words,frames):
+    return np.diff([w[2] for w in words]+[frames])
+
+
+def ints(v):
+    return np.asarray([v],np.int64)
+
+
+def floats(v):
+    return np.asarray([v],np.float32)
+
+
+class Singer:
+    def __init__(self, root):
+        self.root=root
+        self.tokens=json.loads((root/'files/phonemes.json').read_bytes())
+        self.variance=json.loads((root/'files/phonemes-variance.json').read_bytes())
+        self.sessions={}
+        self.opt=ort.SessionOptions()
+        self.opt.intra_op_num_threads=min(4,os.cpu_count() or 1)
+        self.opt.inter_op_num_threads=1
+        self.opt.enable_cpu_mem_arena=False
+        self.opt.log_severity_level=3
+
+    def run(self,name,**inputs):
+        if name not in self.sessions:
+            file=self.root/('dsvocoder/chiaki_vocoder_2026.12.1.onnx' if name=='voc' else f'files/{name}.onnx')
+            self.sessions[name]=ort.InferenceSession(str(file),self.opt,providers=['CPUExecutionProvider'])
+        return self.sessions[name].run(None,inputs)
+
+    def speaker(self,model,n):
+        return np.tile(np.fromfile(self.root/model/'embeds/chiaki.emb','<f4'),(1,n,1))
+
+    def sing(self,notes,phones,data):
+        # At the project boundary there is no pre-roll. Move only the
+        # first vowel into the note so the initial consonant survives.
+        if notes[0][0]<.12 and phones[0][1]:
+            s,e,*rest=notes[0]
+            notes=[[s+min(.12-s,(e-s)*.32),e,*rest]]+notes[1:]
+        first=notes[0][0]-.28
+        words=[(['SP'],notes[0][2],0,0)]
+        for i,(s,e,p,v,text) in enumerate(notes):
+            ph,anchor=phones[i]
+            words.append((ph,p,round((s-first)*FPS),anchor))
+            if i+1 == len(notes) or notes[i+1][0]-e >= .125:
+                words.append((['SP'],p,round((e-first)*FPS),0))
+        frames=words[-1][2]+22
+        if frames>1350:
+            raise ValueError('A single vocal note exceeds 15 seconds. Divide it using + ties.')
+        labels=[l for ph,_,_,_ in words for l in ph]
+        langs=ints([8 if l.startswith('ko/') else 0 for l in labels])
+        kw=dict(tokens=ints([self.variance[l] for l in labels]),languages=langs)
+        wd=model_input(words,frames)
+        enc,mask=self.run('linguistic-dur',**kw,word_div=ints([len(w[0]) for w in words]),word_dur=ints(wd))
+        pred,=self.run('dur',encoder_out=enc,x_masks=mask,
+            ph_midi=ints([m for ph,m,_,_ in words for l in ph]),spk_embed=self.speaker('dsdur',len(labels)))
+        # Anchor vowels on the beat. Never let a predicted consonant steal the
+        # preceding vowel, even in rapid passages or around a silence.
+        bounds=[]
+        for i,(ph,m,k,vi) in enumerate(words):
+            pr=pred[0,len(bounds):len(bounds)+len(ph)]
+            if vi:
+                natural=np.maximum(pr[:vi],1)
+                limits=[8 if l in ('ko/w','ko/y') else 10 if l=='ko/r' else 14 for l in ph[:vi]]
+                weights=np.minimum(natural*.85,limits)
+                allowance=min(14,max(vi,int(wd[i-1]*(.72 if words[i-1][0]==['SP'] else .34))))
+                ratio=min(1,allowance/weights.sum())
+                bounds.extend([k-max(vi-j,round(weights[j:].sum()*ratio)) for j in range(vi)])
+            bounds.append(k)
+            if len(ph)>vi+1:
+                tail=max(2,min(12,round(wd[i]*.31),round(pr[-1]*1.14)))
+                bounds.append(k+max(1,wd[i]-tail))
+        for i in range(1,len(bounds)):
+            bounds[i]=max(bounds[i],bounds[i-1]+1)
+        if bounds[-1]>=frames:
+            raise ValueError('Vocal phrase is too dense for the selected singer.')
+        dur=ints(np.diff(bounds+[frames]))
+        z=np.zeros((1,frames),np.float32)
+        one=np.ones_like(z)
+        mid=floats([w[1] for w in words])
+        pitch_x,_=self.run('linguistic-pitch',**kw,ph_dur=dur)
+        curves,=self.run('pitch',encoder_out=pitch_x,ph_dur=dur,note_midi=mid,note_dur=ints(wd),
+            pitch=z,expr=one,retake=one.astype(bool),spk_embed=self.speaker('dspitch',frames),steps=np.asarray(10,'int64'))
+        # Keep the singer's attack and transitions; pull sustained pitch toward the written note.
+        target=np.repeat(mid[0],wd)
+        ideal=np.convolve(np.pad(target,5,mode='edge'),np.hanning(11)/5,'valid')
+        pitch=ideal+.77*np.clip(curves[0]-ideal,-3.8,3.8)
+
+        sec=np.arange(frames)/FPS+first
+        for s,e,m,velocity,text in notes:
+            held=np.clip((sec-s-.18)/.18,0,1)*np.clip((e-sec)/.08,0,1)
+            pitch+=held*(data.get('vibrato',.32)-.17)*.4*np.sin(2*np.pi*5.44*sec)
+        pi=floats(pitch)
+        x,_=self.run('linguistic-variance',**kw,ph_dur=dur)
+        br,tn=self.run('variance',encoder_out=x,ph_dur=dur,pitch=pi,breathiness=z,tension=z,
+            retake=np.ones((1,frames,2),bool),spk_embed=self.speaker('dsvariance',frames),steps=np.asarray(40,'int64'))
+        br=np.clip(br+(data.get('breath',.15)-.15)*9,-92,-10)
+        tn=np.clip(tn+(data.get('tone',.48)-.48)*2.6,-9,9)
+        f0=(440*2**((pi-69)/12)).astype(np.float32)
+        mel,=self.run('acoustic',tokens=ints([self.tokens[l] for l in labels]),languages=langs,durations=dur,
+            f0=f0,tension=tn,breathiness=br,gender=z,velocity=one,spk_embed=self.speaker('',frames),
+            depth=np.asarray(.3,'float32'),steps=np.asarray(20,'int64'))
+        samples,=self.run('voc',mel=mel,f0=f0)
+        wav=samples[0]
+        if not np.isfinite(wav).all():
+            raise ValueError('Invalid singer result')
+        # Preserve natural transitions, stop leakage in rests and follow note velocity.
+        t=np.arange(len(wav))/RATE+first
+        env=np.interp(t,[n[0] for n in notes],[n[3] for n in notes])/.76
+        env*=np.clip((t-notes[0][0]+.244)/.065,0,1)*np.clip((notes[-1][1]+.125-t)/.092,0,1)
+        for j,n in enumerate(notes[:-1]):
+            rest=notes[j+1][0]-n[1]
+            if rest>.25:
+                env*=np.clip(np.maximum(n[1]+.11-t,t-notes[j+1][0]+.20)/.062,0,1)
+        return round(first*RATE),wav*env
+
+    def render(self,data):
+        notes=validate(data)
+        phones=pronounce(notes)
+        out=np.zeros(math.ceil(RATE*data['duration']),np.float32)
+        for a,b in phrases(notes):
+            start,x=self.sing(notes[a:b],phones[a:b],data)
+            i,j=max(0,start),min(len(out),start+len(x))
+            out[i:j]+=x[i-start:j-start]
+        # Measure active 50 ms blocks once per take. Leave the singer's phrase dynamics intact.
+        rms=np.sqrt(np.mean(np.square(np.pad(out,(0,(-len(out))%2205))).reshape(-1,2205),axis=1))
+        active=rms[rms>.006]
+        if not len(active):
+            raise ValueError('No singing detected in the rendered take')
+        gain=min(.92/max(.001,np.max(np.abs(out))),.144/max(.01,np.percentile(active,70)))
+        return out*gain
+
+
+def main():
+    offline()
+    global np,ort
+    import numpy as np
+    import onnxruntime as ort
+    ort.disable_telemetry_events()
+    ort.set_seed(1222)
+    data=json.loads(sys.stdin.buffer.read(2*1024*1024))
+    root=Path(os.environ.get('ACID310_VOICEBANK',Path(__file__).resolve().parents[1]/'.voices'/'Chiaki'))
+    samples=Singer(root).render(data)
+    with wave.open(sys.stdout.buffer,'wb') as f:
+        f.setparams((1,2,RATE,0,'NONE','none'))
+        f.writeframes((np.clip(samples,-1,1)*32767).astype('<i2').tobytes())
+
+
+if __name__=='__main__':
+    main()

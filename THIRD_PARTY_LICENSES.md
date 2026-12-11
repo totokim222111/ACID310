@@ -282,3 +282,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## ACID310 instrument recordings and singing
+
+- **Salamander Grand Piano v3**, Alexander Holm. 63 recordings, three velocity layers at 21 pitches. [Original library](https://archive.org/details/SalamanderGrandPianoV3) and [FLAC source via kinwie](https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404). [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). Please preserve this attribution when redistributing the adapted samples.
+- **[VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)**. 177 recordings. Versilian Studios / Sam Gossner and Ivy Audio / Simon Dalzell, cutting by Elan Hickler / Soundemote. [Project](http://vis.versilstudios.net/vsco-community.html) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- **[Versilian Community Sample Library](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e)**. 68 recordings by Versilian Studios LLC. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+ACID310 adapted these excerpts by trimming the onset and tail, applying high-pass filters, gain and fades, resampling to 48 kHz, and grouping with silent gaps for stereo Opus encoding. See the [per-file source hashes and paths](https://github.com/totokim222111/ACID310/blob/main/docs/recordings.tsv). The audio assets retain their individual terms.
+
+**Vocal: CHiAKi (DiffSinger)**, version 1.8.1. Sung parts in 파란 신호, its comparison and isolated vocal, 저녁 하늘 and 햇살 아래 were synthesized with CHiAKi. No voicebank or model weights are bundled. [Official distribution](https://huggingface.co/chiakic/chiaki-diffsinger/tree/43420b4815c1853691eab7e53837a66c093479f5) · [Terms](https://chiaki.ch/en/character/chiaki). Consult the distribution's terms.txt before use.

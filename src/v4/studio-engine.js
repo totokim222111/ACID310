@@ -6,8 +6,10 @@ import {
   ApiImpl, spessaSynth,
 } from '/v4/vendor/acid310-sdk.js';
 import { buildOpenDawProject, compileToTimeline, isTrackAudible, renderSf2Tracks } from './v4-compiler.js';
+import { splitPerformance, playRecordings } from './recordings.js';
 import { mixProfile } from './calibration.js';
 import { renderInstruments } from './studio-instruments.js';
+import { prepareVocals } from './singing.js';
 import { renderVocals } from './vocal.js';
 import { renderAudioClips, masterBuses, matchFrames } from './studio-mix.js';
 export { exportUstx } from './vocal.js';
@@ -98,7 +100,7 @@ async function renderOpenDaw(song, timeline, sampleRate, report) {
 }
 
 export async function renderV4Song(input, {
-  sampleRate = 48000, onProgress, audioClips, isolateTrack, stemsOnly = false,
+  sampleRate = 48000, onProgress, audioClips, isolateTrack, stemsOnly = false, singer, installed, signal,
 } = {}) {
   if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 96000)
     throw new RangeError('지원 샘플레이트는 8–96 kHz입니다.');
@@ -121,19 +123,22 @@ export async function renderV4Song(input, {
   const m = song.master;
   onProgress?.(0, 'render');
   const audioStem = matchFrames(renderAudioClips(song, timeline, audioClips, sampleRate), frames, m.audioGain);
-  const hasSf2 = song.tracks.some(t => t.engine === 'sf2');
+  const performance = splitPerformance(song,timeline,customSoundfont && !customSoundfont.factory);
+  const hasSf2 = performance.rest.tracks.some(t => t.engine === 'sf2');
   const bank = hasSf2 && (customSoundfont?.buffer ?? getDefaultSoundfont());
   const [{ stem, projectBuffer }, sf2] = await Promise.all([
     renderOpenDaw(song, timeline, sampleRate, v => onProgress?.(.6 * v, 'opendaw')),
-    hasSf2 ? Promise.resolve(bank).then(bytes => renderSf2Tracks(spessaSynth, bytes, song, timeline, sampleRate)) : null,
+    hasSf2 ? Promise.resolve(bank).then(bytes => renderSf2Tracks(spessaSynth, bytes, performance.rest, performance.timeline, sampleRate)) : null,
   ]);
-  onProgress?.(.65, 'vocal');
+  const {pcm,singers} = await prepareVocals(song,timeline,sampleRate,{singer,installed,onProgress,signal});
+  onProgress?.(.77, 'vocal');
   const opendawStem = matchFrames(stem, frames, m.opendawGain - 5);
-  const sf2Stem = matchFrames(sf2 && [sf2.left, sf2.right], frames, m.sf2Gain + 8.5);
+  const sf2Stem = await playRecordings(performance.parts, song, timeline, sampleRate,
+    matchFrames(sf2 && [sf2.left, sf2.right], frames, m.sf2Gain + 8.5));
   const studioStem = matchFrames(renderInstruments(song, timeline, sampleRate), frames, m.studioGain);
-  const vocalStem = matchFrames(renderVocals(song, timeline, sampleRate), frames, m.vocalGain);
+  const vocalStem = matchFrames(renderVocals(song, timeline, sampleRate, pcm), frames, m.vocalGain);
   const data = { sampleRate, durationSec: timeline.durationSec, frames,
-    opendawStem, sf2Stem, studioStem, vocalStem, audioStem, timeline, projectBuffer };
+    opendawStem, sf2Stem, studioStem, vocalStem, audioStem, timeline, projectBuffer, singers, recordedTracks:performance.parts.map(t=>t.track.id) };
   if (stemsOnly) return data;
   onProgress?.(.82, 'master');
   const mix = masterBuses([opendawStem, sf2Stem, studioStem, vocalStem, audioStem], m, frames, sampleRate);

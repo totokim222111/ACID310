@@ -10,12 +10,12 @@ tracks:
   - track_name: "주선율"
     mute: false
     solo: false
-    volume: -8
+    volume: -5.8
     pan: 0
   - track_name: "아래 화음"
     mute: false
     solo: false
-    volume: -15
+    volume: -11
     pan: 19
 voice_parts:
   - name: "주선율"
@@ -23,6 +23,24 @@ voice_parts:
     position: 0
     duration: 46080
     notes:
+      - position: 3600
+        duration: 228
+        tone: 60
+        lyric: "이"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 46, period: 189, depth: 14, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 3840
+        duration: 228
+        tone: 64
+        lyric: "제"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 46, period: 189, depth: 14, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 80}]
       - position: 4080
         duration: 339
         tone: 64

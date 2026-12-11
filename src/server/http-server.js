@@ -1,4 +1,6 @@
 import { STUDIO_INSTRUMENTS } from '../v4/studio-instruments.js';
+import { recordedPresets, recordingTrim } from '../v4/recordings.js';
+import { hasSinger, sing } from './singer.js';
 import { engineSdk } from './engine-sdk.js';
 import { OPENDAW_INSTRUMENTS, SF2_PRESETS } from '../v4/v4-catalog.js';
 import { randomUUID } from 'node:crypto';
@@ -25,7 +27,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp', '.woff2': 'font/woff2',
-  '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
   '.wasm': 'application/wasm', '.sf2': 'application/octet-stream', '.od': 'application/octet-stream',
 };
 const ISOLATION_HEADERS = {
@@ -229,14 +231,14 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: '1.0.0' });
+      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: '1.1.0' });
       if (path === '/api/guide') return url.searchParams.get('format') === 'md'
         ? send(res, 200, 'text/markdown; charset=utf-8', COMPOSING_GUIDE_MARKDOWN) : json(res, 200, getComposingGuide());
       if (path === '/api/presets') return json(res, 200, { presets: listPresets() });
-      if (path === '/v4-static-config.json') return json(res, 200, { staticMode: false });
+      if (path === '/v4-static-config.json') return json(res, 200, { staticMode: false, singer: hasSinger() });
       if (path === '/v4/vendor/soundfonts/sf2-manifest.json') return json(res, 200, { parts: [] });
       if (path === '/v4/vendor/acid310-sdk.js') return send(res, 200, MIME['.js'], engineSdk());
-      if (path === '/api/310/catalog') return json(res, 200, { studio: STUDIO_INSTRUMENTS, sf2: SF2_PRESETS, opendaw: OPENDAW_INSTRUMENTS, vocal: ['voice'], audio: true });
+      if (path === '/api/310/catalog') return json(res, 200, { studio: STUDIO_INSTRUMENTS, sf2: SF2_PRESETS, opendaw: OPENDAW_INSTRUMENTS, vocal: ['voice'], singer:hasSinger(), recordedPresets, recordingTrim, audio: true });
       if (path === '/api/310/presets') return json(res, 200, { presets: STUDIO_PRESETS });
       if (path === '/api/v4/presets') return json(res, 200, { presets: V4_PRESETS });
       if (path.startsWith('/api/v4/presets/') || path.startsWith('/api/310/presets/')) {
@@ -269,6 +271,14 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
       if (path === '/api/events') throw httpError(405, 'Use GET for the event stream');
       if (!path.startsWith('/api/') && await serveStatic(res, path)) return;
     } else if (req.method === 'POST') {
+      if (path === '/api/310/sing') {
+        if (req.headers.origin !== origin.origin || !req.headers['content-type']?.startsWith('application/json'))
+          throw httpError(403,'Local singing requires a same-origin JSON request');
+        if (!hasSinger()) throw httpError(503,'한국어 가수를 설치하세요. npm run setup:vocal');
+        const data = await readJson(req);
+        try { return send(res,200,'audio/wav',await sing(data,res)); }
+        catch(e) { throw httpError(422,e.message); }
+      }
       if (path === '/api/v4/prompt' || path === '/api/310/prompt') {
         const body = await readJson(req);
         try {

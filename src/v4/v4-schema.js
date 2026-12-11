@@ -233,6 +233,7 @@ export function validateAndNormalizeV4Song(input) {
   const delay = parameters(input.delay, DELAY_PARAMS, 'delay');
   const master = parameters(input.master, input.master?.targetLufs === undefined ? MASTER_PARAMS
     : { ...MASTER_PARAMS, targetLufs: { min: -24, max: -10 } }, 'master');
+  if (version==='acid309.v4' && input.master?.recordings===undefined) master.recordings=false;
   // No loudness target means preserve manual gain. Balancing alone does not override the master fader.
   const trackById = new Map();
   const tracks = [];

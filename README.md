@@ -1,22 +1,37 @@
-# ACID310
+# ACID310 1.1
 
-**브라우저에서 작곡하고, 악기와 목소리를 트랙별로 다듬고, 같은 프로젝트를 로컬 MCP로 렌더합니다.** MIDI로 시작하거나 직접 피아노 롤에 음을 그려도 됩니다. AI가 작성한 JSON을 열면 악보와 편곡을 그대로 편집할 수 있습니다.
+**말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
-[설치](#로컬에서-시작하기) · [편곡 예제](docs/composition.md) · [보컬](docs/vocals.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [엔진과 검증](docs/engine.md)
+[시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [검증](docs/engine.md)
 
-![ACID310에서 막차의 잼을 연 화면. 트랙별 편곡, 피아노 롤, 믹서와 악기 설정](docs/studio.png)
+![ACID310의 AI 작곡 화면. 왼쪽에 곡 설명과 AI 응답, 오른쪽에 파란 신호 재생과 수정 요청](docs/create.png)
 
 ## 먼저 듣기
 
-모두 저장소의 악보를 내장 엔진으로 렌더했습니다. 아래 링크는 320 kbps MP3이며 음량은 인코딩 전 48 kHz WAV에서 측정했습니다.
+[한국어 보컬 팝 전후 비교](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/blue-compare.mp3) · [재즈 전후 비교](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/jazz-compare.mp3)
 
-| 곡 | 들어볼 부분 | 통합 음량 | 웹에서 열기 |
-| --- | --- | ---: | --- |
-| [첫눈의 역](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/first-snow.mp3) | 펠트 피아노와 첼레스타로 시작하는 [자체 합성 악기 6종](docs/instruments.md) | −17.0 LUFS | 프로젝트 → 첫눈의 역 · [JSON](public/v4/first-snow.json) |
-| [파란 신호](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/blue-signal.mp3) | 한국어 가이드 보컬과 아래 화음 · [OpenUtau 악보](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/blue-signal.ustx) | −15.0 LUFS | 샘플 D |
-| [먼 바다의 지도](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/cinema.mp3) | 피아노 동기를 오보에와 현악기가 이어받는 실내악 | −18.0 LUFS | 샘플 E |
-| [막차의 잼](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/last-train.mp3) | 브라스 문답과 하프타임 비브라폰 독주 | −15.1 LUFS | 샘플 F |
-| [유포릭 트랜스](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/trance.mp3) | 909 킥, 303 베이스, 5중 슈퍼쏘우 리드 | −15.0 LUFS | 샘플 B |
+두 파일 모두 **처음 9.5초는 1.0, 10.15초부터는 1.1**입니다. 같은 곡에서 같은 시간대를 잘라 양쪽을 약 −17 LUFS로 맞췄습니다. 음색과 편곡을 함께 바꾼 비교입니다.
+
+**Vocal: CHiAKi (DiffSinger)** · [파란 신호 보컬만](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/blue-vocal.mp3) · [OpenUtau 악보](docs/blue-signal.ustx)
+
+같은 멜로디에 다른 가사를 넣고 로컬 MCP로 각각 합성했습니다. 반주를 빼고 첫 자음과 받침, 음 사이의 연결을 비교해 보세요.
+
+- [저녁 하늘 별이 뜨면 너의 이름 불러봐](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/night.mp3) · [악보](docs/night.json)
+- [햇살 아래 멀리 멀리 바람 따라 날아가](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/breeze.mp3) · [악보](docs/breeze.json)
+
+### 예제 일곱 곡
+
+각 링크는 엔진이 출력한 320 kbps MP3입니다. 음량은 인코딩 전 48 kHz WAV에서 측정했습니다.
+
+| 곡 | 들어볼 부분 | 통합 음량 |
+| --- | --- | ---: |
+| [창가의 오후](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/jazzhop.mp3) | 어쿠스틱 베이스와 플루트 사이로 들어오는 피아노 | −15.1 LUFS |
+| [수평선 너머](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/trance.mp3) | 피아노와 현악에서 303 베이스와 슈퍼쏘우로 이어지는 트랜스 | −15.0 LUFS |
+| [한밤의 그루브](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/disco.mp3) | 테너 색소폰과 트럼펫이 짧게 주고받는 디스코 | −15.0 LUFS |
+| [파란 신호](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/blue-signal.mp3) | 한국어 주선율과 아래 화음, 하프와 비브라폰 | −15.0 LUFS |
+| [먼 바다의 지도](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/cinema.mp3) | 피아노 선율을 오보에와 바이올린이 이어받는 실내악 | −18.0 LUFS |
+| [막차의 잼](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/last-train.mp3) | 금관과 색소폰의 문답, 하프타임 비브라폰 독주 | −15.0 LUFS |
+| [첫눈의 역](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/first-snow.mp3) | 그랜드 피아노와 현악에 테이프 건반과 패드를 더한 겨울 소품 | −17.0 LUFS |
 
 ## 로컬에서 시작하기
 
@@ -30,20 +45,20 @@ npm start
 
 [http://127.0.0.1:3100](http://127.0.0.1:3100)을 최신 Chrome 또는 Edge에서 엽니다. 기존 303·909 라이브 연주 화면은 [/live/](http://127.0.0.1:3100/live/)에 있습니다.
 
-1. **상단 곡 제목**을 눌러 예제를 고르거나 MIDI, JSON, ACID310 프로젝트 ZIP을 엽니다. 새 곡에서 트랙을 추가해도 됩니다.
-2. **편곡**에서 클립을 고릅니다. 피아노 롤의 빈 곳을 누르면 음표가 생깁니다. 끌어서 옮기고 오른쪽 끝을 잡아 길이를 바꿉니다. 미리듣기로 선택한 악기를 한 마디 들어 봅니다.
-3. **믹서**에서 트랙별 음량과 팬을 맞춥니다. 필요한 구간만 반복하고 솔로로 반주와 주선율을 비교합니다. Space로 재생·일시 정지, Ctrl+Z로 실행 취소, Ctrl+Shift+Z로 다시 실행합니다.
-4. **내보내기 → 프로젝트 ZIP**으로 악보와 연결한 녹음을 함께 백업합니다. Ctrl+S와 브라우저 작업 내역은 악보만 저장합니다. 사용자 SF2는 별도로 보관하세요.
+1. **곡 설명**에 장르와 분위기, 악기, 원하는 전개를 씁니다. 보컬곡이라면 직접 쓴 가사도 넣을 수 있습니다.
+2. **LLM 요청문 복사**를 누르고 쓰고 있는 ChatGPT, Claude, Gemini 등에 붙여 넣습니다. 웹에서 모델을 직접 호출하거나 API 키를 요구하지 않습니다.
+3. 답변 전체를 **AI 응답**에 붙여 넣고 **불러와 재생**을 누릅니다. **가사**에서 한 줄을 눌러 해당 구간으로 이동하고 **보컬만**으로 발음을 확인합니다.
+4. **현재 곡 수정**에 “첫 후렴은 피아노만 남겨 두고 마지막 후렴에서 화음을 더해 줘”처럼 씁니다. **수정 요청문 복사**에 현재 악보가 함께 들어갑니다. 수정한 답변도 같은 칸에서 엽니다.
 
-## 작곡과 믹싱
+**새 가사로 노래를 만들 때** 로컬에서 [가수 이용 조건과 설치 방법](docs/vocals.md)을 확인하고 `npm run setup:vocal`을 한 번 실행하세요. 〈파란 신호〉에는 미리 합성한 두 성부가 들어 있습니다. 가수가 없는 환경에서 악보를 바꾸면 변경된 성부는 멜로디 확인용 전자음으로 들립니다.
 
-- **악기** — 내장 GeneralUser GS에서 이름으로 고를 수 있는 항목을 48개에서 193개로 늘렸습니다. GM 128개, GS 변주 54개, 드럼 킷 11개입니다. 여기에 openDAW 신시사이저와 드럼, ACID310 전용 합성 악기 6종을 함께 쓸 수 있습니다.
-- **레벨과 배치** — 원본 샘플은 보존하고 렌더할 때 악기·드럼별 게인을 적용합니다. 팬을 지정하지 않은 악기에는 기본 위치를 제안합니다. [407개 측정 구간과 비교 결과](docs/calibration.md), [라이브 909의 12개 타격음 보정](docs/live-calibration.md)을 공개합니다.
-- **보컬** — 음표에 한글 음절과 이어 부르기 기호를 적어 멜로디와 화음을 듣습니다. 내장 음성은 전자음에 가까운 가이드입니다. [무료 가수별 설치와 사용 조건](docs/vocals.md)을 확인한 뒤 USTX를 OpenUtau에서 합성하고 WAV를 가져올 수 있습니다. 외부 가수는 별도 설치합니다.
-- **작곡 요청** — AI 작곡 창에서 길이와 편곡 지시를 정해 요청문을 복사합니다. 쓰고 있는 언어 모델에 요청하고 응답을 붙여 넣으면 악보를 검증합니다. 편집기에서 직접 모델을 호출하지 않습니다.
-- **다른 DAW로 이동** — MIDI 또는 곡 첫 박부터 길이를 맞춘 48 kHz 32비트 float WAV 스템을 사용합니다. 마스터는 WAV 16·24비트 PCM, 32비트 float 또는 MP3 192·320 kbps로 저장합니다. OD 파일에는 활성 openDAW 트랙만 들어갑니다.
+## 음색과 편집
 
-현재 한 곡은 **4/4박자, 고정 40–220 BPM, 최대 32트랙·256마디·12분**입니다. 메인 편집기는 수정한 악보를 렌더한 뒤 재생합니다. 가변 템포, VST 플러그인 호스팅, 실시간 멀티트랙 녹음은 지원하지 않습니다.
+- 피아노·관현악·재즈 리듬 등 **18개 프리셋**에서 [실제 악기 녹음 308개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 6종](docs/instruments.md)도 쓸 수 있습니다.
+- **세부 편집**에서 피아노 롤, 믹서, 팬과 이펙트를 조정합니다. MIDI와 JSON은 **프로젝트**에서 엽니다. **내보내기 → 프로젝트 ZIP**으로 악보와 연결한 녹음을 함께 백업합니다. 브라우저 작업 내역은 악보만 저장합니다. 사용자 SF2는 별도로 보관하세요.
+- MIDI, USTX, 48 kHz 32비트 float WAV 스템, WAV 16·24비트 PCM, 32비트 float 마스터와 MP3 192·320 kbps를 내보냅니다. OD에는 활성 openDAW 트랙만 들어갑니다.
+
+한 곡은 **4/4박자, 고정 40–220 BPM, 최대 32트랙·256마디·12분**입니다. 악보를 바꾸면 다시 렌더합니다. 가변 템포, VST 호스팅, 실시간 멀티트랙 녹음은 지원하지 않습니다.
 
 ## 로컬 MCP
 

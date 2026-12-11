@@ -94,6 +94,24 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 
 마지막 예시는 악보에 `keys`, `vox` 트랙과 `clipId:"take1"` 오디오가 있는 경우다. 스템을 일부만 추출해도 전체 믹스에 필요한 클립은 제공한다. 원하는 보컬을 OpenUtau에서 WAV로 렌더한 뒤 [보컬 안내](vocals.md)에 따라 오디오 트랙에 연결할 수 있다. `sf2_path`로 이번 렌더에만 다른 SF2 뱅크를 적용할 수 있다. SF2와 음원은 각각 최대 512 MiB다. WAV·MP3·FLAC·Ogg·WebM 중 설치된 Chromium이 디코딩할 수 있는 모노 또는 스테레오 파일을 쓴다.
 
+### 한국어 보컬과 녹음 악기
+
+`acid310_catalog`에 `{"engine":"vocal"}`을 보내면 `installed`와 크레딧을 확인할 수 있다. `{"query":"녹음"}`이나 `{"query":"recorded"}`로 [실제 녹음이 연결된 프리셋](recordings.md)을 찾는다. `recordingTrimDb`는 이 음색을 선택했을 때 쓰는 별도 게인이다.
+
+[로컬 가수](vocals.md)를 설치한 후 저장소 루트를 작업 디렉터리로 지정한 예다.
+
+```json
+{"name":"acid310_render","arguments":{"json_path":"docs/night.json","singer":"chiaki","formats":["wav24","mp3"],"bitrate":320}}
+```
+
+오디오 렌더의 `singer`와 CLI의 `--singer`는 같은 값을 쓴다.
+
+- `auto`는 성부별로 악보와 일치하는 예제 녹음(`chiaki-take`), 설치한 가수(`chiaki`), 전자 가이드(`guide`) 순으로 선택한다.
+- `chiaki`는 로컬에서 새로 합성한다. 가수가 없으면 실패하므로 최종 출력에 가이드가 섞이는 것을 막을 수 있다.
+- `guide`는 빠르게 음정을 확인할 때 쓴다.
+
+결과의 `singers`, `credit`, `recorded_tracks`, `warnings`에서 사용한 가창 방식과 악기 녹음, 경고를 확인한다.
+
 ### 결과 읽기
 
 - `files`는 파일별 절대 경로와 바이트 수를 담는다. 기본 출력 폴더는 `renders`다. 같은 파일이 있으면 번호를 덧붙여 보존한다.

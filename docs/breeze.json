@@ -1,0 +1,155 @@
+{
+  "version": "acid310.v1",
+  "title": "바람",
+  "bpm": 106,
+  "key": "C",
+  "scale": "major",
+  "tracks": [
+    {
+      "id": "lead",
+      "label": "주선율",
+      "engine": "vocal",
+      "instrument": "voice",
+      "volume": -8,
+      "pan": 0,
+      "reverbSend": 0.27,
+      "delaySend": 0.08,
+      "params": {
+        "vibrato": 0.32,
+        "breath": 0.15,
+        "tone": 0.48
+      }
+    }
+  ],
+  "patterns": {
+    "verse": {
+      "bars": 4,
+      "tracks": {
+        "lead": [
+          {
+            "step": 2,
+            "note": "G4",
+            "len": 2.8,
+            "lyric": "햇",
+            "vel": 0.73
+          },
+          {
+            "step": 5,
+            "note": "E4",
+            "len": 2.8,
+            "lyric": "살",
+            "vel": 0.66
+          },
+          {
+            "step": 8,
+            "note": "G4",
+            "len": 2.8,
+            "lyric": "아",
+            "vel": 0.75
+          },
+          {
+            "step": 11,
+            "note": "A4",
+            "len": 3.7,
+            "lyric": "래",
+            "vel": 0.78
+          },
+          {
+            "step": 16,
+            "note": "C5",
+            "len": 3.9,
+            "lyric": "멀",
+            "vel": 0.82
+          },
+          {
+            "step": 20,
+            "note": "B4",
+            "len": 2.9,
+            "lyric": "리",
+            "vel": 0.7
+          },
+          {
+            "step": 23,
+            "note": "A4",
+            "len": 2.75,
+            "lyric": "멀",
+            "vel": 0.73
+          },
+          {
+            "step": 26,
+            "note": "G4",
+            "len": 4.3,
+            "lyric": "리",
+            "vel": 0.66
+          },
+          {
+            "step": 32,
+            "note": "D5",
+            "len": 3.9,
+            "lyric": "바",
+            "vel": 0.84
+          },
+          {
+            "step": 36,
+            "note": "C5",
+            "len": 2.8,
+            "lyric": "람",
+            "vel": 0.77
+          },
+          {
+            "step": 39,
+            "note": "B4",
+            "len": 2.9,
+            "lyric": "따",
+            "vel": 0.75
+          },
+          {
+            "step": 42,
+            "note": "G4",
+            "len": 4.4,
+            "lyric": "라",
+            "vel": 0.66
+          },
+          {
+            "step": 48,
+            "note": "A4",
+            "len": 2.9,
+            "lyric": "날",
+            "vel": 0.74
+          },
+          {
+            "step": 51,
+            "note": "E4",
+            "len": 2.9,
+            "lyric": "아",
+            "vel": 0.68
+          },
+          {
+            "step": 54,
+            "note": "D4",
+            "len": 4,
+            "lyric": "가",
+            "vel": 0.72
+          },
+          {
+            "step": 58,
+            "note": "C4",
+            "len": 4.55,
+            "lyric": "+",
+            "vel": 0.64
+          }
+        ]
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "pattern": "verse",
+      "bars": 4
+    }
+  ],
+  "master": {
+    "balance": true,
+    "targetLufs": -17
+  }
+}

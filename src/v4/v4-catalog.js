@@ -175,7 +175,7 @@ export const REVERB_PARAMS = { decay: unit(.62), damping: unit(.36), gain: numbe
 export const DELAY_PARAMS = { beats: { values: [.25, .5, .75, 1, 1.5, 2], default: .75 }, feedback: unit(.36), gain: number(-24, 0, -7) };
 export const VOICE_PARAMS = { vibrato: unit(.32), breath: unit(.15), tone: unit(.48) };
 export const HUMANIZE_PARAMS = { timingMs: number(0, 30, 0), velocity: number(0, .2, 0), seed: number(0, 65535, 1) };
-export const MASTER_PARAMS = { balance: oneOf([true, false]), ceilingDb: number(-6, -.5, -1.2),
+export const MASTER_PARAMS = { balance: oneOf([true, false]), recordings: oneOf([true, false]), ceilingDb: number(-6, -.5, -1.2),
   studioGain: number(-24, 12, 0), vocalGain: number(-24, 12, 0), audioGain: number(-24, 12, 0), opendawGain: number(-24, 12, 0), sf2Gain: number(-24, 12, 0), gain: number(-24, 12, 0) };
 export const AUTOMATION_PARAMS = {
   cutoff: TRACK_PARAMS.filterCutoff, resonance: TRACK_PARAMS.filterResonance, volume: TRACK_PARAMS.volume,
