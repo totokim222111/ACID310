@@ -54,6 +54,22 @@ function auditionScore(song, track, note) {
 export function createAudio(s, { status, position, onReady, onError, onControls }) {
   initV4Engine();
   let ctx, source, buffer, startTime;
+  // Monitoring controls sit after the meters. Renders, stems and exported
+  // files always use the original samples, even while the output is muted.
+  let output, level = 1;
+  function setVolume(value) {
+    if (!Number.isFinite(value)) return;
+    level = clamp(value, 0, 1);
+    if (output) output.gain.setTargetAtTime(level, ctx.currentTime, .012);
+  }
+  function speakers() {
+    if (!output) {
+      output = ctx.createGain();
+      output.gain.value = level;
+      output.connect(ctx.destination);
+    }
+    return output;
+  }
   let pending, bankLoading, bankReady = false;
   let preview, previewCache;
   let generation = 0, controller;
@@ -87,19 +103,19 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     pen.clearRect(0,0,w,h);
     if (overview) {
       for (let i=0;i<w;i++) {
-        pen.fillStyle = i < w*fraction ? '#7bf5ca' : '#71828c';
+        pen.fillStyle = i < w*fraction ? '#ff814e' : '#71828c';
         pen.fillRect(i,h/2-overview[i],1,overview[i]*2);
       }
     }
     if (source) {
       analyser.getByteFrequencyData(spectrum);
-      pen.fillStyle = '#79f4c855';
+      pen.fillStyle = '#ff864e55';
       for (let i=0;i<64;i++) {
         const height = spectrum[Math.floor((i/64)**2*255)]*h/255;
         pen.fillRect(i*w/64,h-height,w/64-2,height);
       }
       analyser.getByteTimeDomainData(samples);
-      pen.strokeStyle = '#96f8d4';
+      pen.strokeStyle = '#ffb387';
       pen.lineWidth = 2;
       pen.beginPath();
       for (let i=0;i<samples.length;i++) pen.lineTo(i*w/samples.length,samples[i]/256*h);
@@ -222,7 +238,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       }
       const player = ctx.createBufferSource();
       player.buffer = previewCache.buffer;
-      player.connect(ctx.destination);
+      player.connect(speakers());
       player.onended = () => { if (preview===request) stopAudition(); };
       player.start();
       request.player = player;
@@ -299,7 +315,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       }
       const [start,end] = range();
       if (s.offset<start || s.offset>=end) s.offset=start;
-      // Monitor the actual mastered samples. No extra gain or dynamics stage.
+      // Meter the mastered samples before the optional listening attenuation.
       source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = s.loop || s.loopSection!==null;
@@ -307,7 +323,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       source.loopEnd = end;
       analyser = ctx.createAnalyser();
       analyser.fftSize = samples.length;
-      source.connect(analyser).connect(ctx.destination);
+      source.connect(analyser).connect(speakers());
       source.onended = () => stop();
       const when = ctx.currentTime+.015;
       startTime = when-s.offset;
@@ -386,5 +402,5 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
   $('seek').oninput = e => seek(e.target.valueAsNumber/100*s.timeline.durationSec);
   $('render').onclick = () => { invalidate(); render(); };
   globalThis.__acid309Export = exportFile;
-  return { stop,play,seek,monitor,loopSection,audition,stopAudition,invalidate,paint,render,setBank,exportFile };
+  return { stop,play,seek,monitor,setVolume,loopSection,audition,stopAudition,invalidate,paint,render,setBank,exportFile };
 }

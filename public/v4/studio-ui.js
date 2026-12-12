@@ -15,8 +15,21 @@ export const time = sec => {
   return `${String(Math.floor(tenths / 600)).padStart(2, '0')}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
 };
 const paths = {
-  copy: 'M9 9h12v12H9zM6 15H3V3h12v3',
-  folder: 'M3 19V5h6l2 3h10v11z',
+  diagonal:'M6 18 18 6M6 6h12v12',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 0 1 6 0c0 2.5-3 2.5-3 5m0 3v.1',
+  xCircle:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0m-13-3 6 6m-6 0 6-6',
+  edit:'m15 5 4 4M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1ZM14 21h7',
+  dice:'m6 4 12-1q2-.2 2.2 2l1 12q.2 2-2 2.2l-12 1q-2 .2-2.2-2l-1-12Q4 4 6 4ZM8 8h.4M16.5 7h.4M12 12h.4M8.6 16h.4M17 15h.4',
+  braces:'M9 3Q6 3 6 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3m6-18q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3',
+  lyrics:'M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-1-2V5q0-2 2-2Zm2 5h10M7 12h7',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  equalizer:'M2 10v4M7 5v14M12 3v18M17 8v8M22 10v4',
+  score:'M11 19V5l10-2v14M11 9l10-2M11 19a3.5 2.5 0 1 1-7 0 3.5 2.5 0 0 1 7 0Zm10-2a3.5 2.5 0 1 1-7 0 3.5 2.5 0 0 1 7 0Z',
+  left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',
+  volume:'M3 9h4l5-4v14l-5-4H3Zm13-.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13',
+  mute:'M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m-5 0 5-5',
+  copy: 'M11 9h8q2 0 2 2v8q0 2-2 2h-8q-2 0-2-2v-8q0-2 2-2ZM5 15q-2 0-2-2V5q0-2 2-2h8q2 0 2 2',
+  folder: 'M2 17V6q0-2 2-2h5l3 3h8q2 0 2 2v8q0 2-2 2H4q-2 0-2-2Z',
   down: 'm6 9 6 6 6-6',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   redo: 'm15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
@@ -36,7 +49,7 @@ const paths = {
   trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
 };
 export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${['play','pause','stop'].includes(name) ? 'currentColor' : 'none'}"><path d="${paths[name]}"/></svg>`;
-export const color = i => ['#74d9eb','#b79afc','#f5ad77','#72debc','#f290b5','#8eaaff','#d7da72','#db9dea'][i % 8];
+export const color = i => ['#ffa06c','#b79afc','#edc973','#8bcdff','#f290b5','#8eaaff','#f27987','#db9dea'][i % 8];
 export function instrumentName(t) {
   if (t.engine === 'studio') return STUDIO_INSTRUMENTS[t.preset].koName;
   if (t.engine === 'vocal') return '보컬';

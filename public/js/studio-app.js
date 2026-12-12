@@ -576,7 +576,7 @@ function renderKnobs() {
     const norm = normFromValue(spec, value);
     const angle = -135 + norm * 270;
     const uid = `k_${state.activeSlot}_${spec.key}`;
-    const arcColor = spec.tone === 'accent' ? '#F0521E' : spec.tone === 'cyan' ? '#22D3EE' : '#3EE5A2';
+    const arcColor = spec.tone === 'accent' ? '#F0521E' : spec.tone === 'cyan' ? '#22D3EE' : '#B39FFF';
     const ptrColor = spec.tone === 'accent' ? '#FF6B3D' : spec.tone === 'cyan' ? '#67E8F9' : '#F4F7FA';
 
     const item = document.createElement('div');
@@ -1173,7 +1173,7 @@ function renderKeyboardBar() {
         if (!state.editorDirty) syncEditorFromSong();
         renderSynthSequencer();
       }),
-      mkBtn('SLD', step?.slide ? 'is-on-mint' : '', '선택 스텝 슬라이드 토글', () => {
+      mkBtn('SLD', step?.slide ? 'is-on-violet' : '', '선택 스텝 슬라이드 토글', () => {
         if (!pattern || !step?.note) return;
         step.slide = !step.slide;
         controller.setStep(state.activePattern303, i, { ...step });
@@ -1219,7 +1219,7 @@ function renderKeyboardBar() {
       if (!state.editorDirty) syncEditorFromSong();
       renderSynthSequencer();
     }),
-    mkBtn('자동진행', state.kbdAutoStep ? 'is-on-mint' : '', '건반 입력 후 자동으로 다음 스텝 이동 (실기 TB-303 방식)', () => {
+    mkBtn('자동진행', state.kbdAutoStep ? 'is-on-violet' : '', '건반 입력 후 자동으로 다음 스텝 이동 (실기 TB-303 방식)', () => {
       state.kbdAutoStep = !state.kbdAutoStep;
       renderKeyboardBar();
     }),
@@ -1596,7 +1596,7 @@ function renderArrangement() {
 
   const gridLines = `<g stroke="#1E2735" stroke-width="1"><line x1="0" y1="${padY}" x2="${W}" y2="${padY}"/><line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}"/><line x1="0" y1="${H - padY}" x2="${W}" y2="${H - padY}"/></g>`;
   const divLines = `<g stroke="#2F3B4F" stroke-width="1" stroke-dasharray="3 3">${boundaries.map((x) => `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H}"/>`).join('')}</g>`;
-  svg.innerHTML = `${gridLines}${divLines}<polyline fill="none" stroke="#3B82F6" stroke-width="2" points="${cutoffPts.join(' ')}"/><polyline fill="none" stroke="#F0521E" stroke-width="2" points="${resPts.join(' ')}"/><polyline fill="none" stroke="#3EE5A2" stroke-width="1.6" stroke-dasharray="4 2" points="${thirdPts.join(' ')}"/>`;
+  svg.innerHTML = `${gridLines}${divLines}<polyline fill="none" stroke="#3B82F6" stroke-width="2" points="${cutoffPts.join(' ')}"/><polyline fill="none" stroke="#F0521E" stroke-width="2" points="${resPts.join(' ')}"/><polyline fill="none" stroke="#B39FFF" stroke-width="1.6" stroke-dasharray="4 2" points="${thirdPts.join(' ')}"/>`;
 
   const blocksEl = $('sectionBlocks');
   blocksEl.innerHTML = '';
@@ -1730,7 +1730,7 @@ function drawOscilloscope(samples) {
   if (!samples || !samples.length) return;
   const len = samples.length;
   ctx.save();
-  ctx.strokeStyle = 'rgba(62, 229, 162, 0.28)';
+  ctx.strokeStyle = 'rgba(179, 159, 255, 0.28)';
   ctx.lineWidth = 5;
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -1741,7 +1741,7 @@ function drawOscilloscope(samples) {
   }
   ctx.stroke();
 
-  ctx.strokeStyle = '#3EE5A2';
+  ctx.strokeStyle = '#B39FFF';
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();

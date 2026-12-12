@@ -231,7 +231,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: '1.1.0' });
+      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: '1.2.0' });
       if (path === '/api/guide') return url.searchParams.get('format') === 'md'
         ? send(res, 200, 'text/markdown; charset=utf-8', COMPOSING_GUIDE_MARKDOWN) : json(res, 200, getComposingGuide());
       if (path === '/api/presets') return json(res, 200, { presets: listPresets() });

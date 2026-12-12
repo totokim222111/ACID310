@@ -19,7 +19,7 @@
   --oled-panel: #151A22;
   --oled-border: #28303D;
   --oled-text: #E4EAF2;
-  --oled-mint: #3EE5A2;
+  --oled-signal: #B39FFF;
   --oled-cyan: #38BDF8;
   --oled-amber: #F59E0B;
   --accent: #C83E12;
@@ -295,8 +295,8 @@ html, body {
 }
 
 .hw-btn-transport.is-playing .btn-led {
-  background: var(--oled-mint);
-  box-shadow: 0 0 7px var(--oled-mint);
+  background: var(--oled-signal);
+  box-shadow: 0 0 7px var(--oled-signal);
 }
 
 .hw-btn-dock.is-active .btn-led {
@@ -381,10 +381,10 @@ html, body {
 .hw-select-meta {
   flex: 0 0 auto;
   font-size: 10px;
-  color: var(--oled-mint);
+  color: var(--oled-signal);
   padding: 1px 4px;
   border-radius: 2px;
-  background: rgba(62, 229, 162, 0.12);
+  background: rgba(179, 159, 255, 0.12);
 }
 
 .hw-select-caret {
@@ -401,7 +401,7 @@ html, body {
 
 .hw-select.is-open .hw-select-caret {
   transform: translateY(-50%) rotate(180deg);
-  color: var(--oled-mint);
+  color: var(--oled-signal);
 }
 
 .hw-select-menu {
@@ -487,8 +487,8 @@ html, body {
 .oled-val {
   font-size: 12px;
   font-weight: 700;
-  color: var(--oled-mint);
-  text-shadow: 0 0 8px rgba(62, 229, 162, 0.28);
+  color: var(--oled-signal);
+  text-shadow: 0 0 8px rgba(179, 159, 255, 0.28);
 }
 
 .oled-val-peak {
@@ -514,7 +514,7 @@ html, body {
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
-  color: var(--oled-mint);
+  color: var(--oled-signal);
   font-size: 12px;
   font-weight: 700;
   text-align: right;
@@ -668,9 +668,9 @@ html, body {
 }
 
 .seg-mode-btn[data-play-mode="song"].is-active {
-  background: linear-gradient(180deg, #1E5A44 0%, #143F30 100%);
-  color: #5CF2B8;
-  box-shadow: 0 0 8px rgba(62, 229, 162, 0.25) inset;
+  background: linear-gradient(180deg, #43356D 0%, #2A2250 100%);
+  color: #C6B4FF;
+  box-shadow: 0 0 8px rgba(179, 159, 255, 0.25) inset;
 }
 
 .seg-mode-btn[data-play-mode="loop"].is-active {
@@ -972,9 +972,9 @@ html, body {
 }
 
 .knob-item.is-auto-moving .knob-readout {
-  border-color: #2E8A6A;
-  color: #62F2B6;
-  box-shadow: 0 0 8px rgba(62, 229, 162, 0.28), 0 1px 2px rgba(0, 0, 0, 0.45) inset;
+  border-color: #7763C9;
+  color: #CEBFFF;
+  box-shadow: 0 0 8px rgba(179, 159, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.45) inset;
 }
 
 .knob-item.is-accent.is-auto-moving .knob-readout {
@@ -1364,12 +1364,12 @@ html, body {
 /* TB-303 · 멜로디/코드 실기 13건반 스텝 입력기 */
 .seq-step-num.is-selected {
   background: #1C2430;
-  color: #3EE5A2;
-  box-shadow: 0 0 0 1px #3EE5A2 inset;
+  color: #B39FFF;
+  box-shadow: 0 0 0 1px #B39FFF inset;
 }
 
 .seq-cell-btn.is-selected {
-  border-color: #0F766E;
+  border-color: #6A50AB;
   box-shadow: 0 0 0 1.5px #22D3EE inset, 0 0 6px rgba(34, 211, 238, 0.35);
 }
 
@@ -1404,7 +1404,7 @@ html, body {
 .hw-kbd-note-readout {
   font-size: 12px;
   font-weight: 800;
-  color: #3EE5A2;
+  color: #B39FFF;
   max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1478,7 +1478,7 @@ html, body {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #22C55E;
+  background: #AD96FA;
   opacity: 0.85;
 }
 
@@ -1527,10 +1527,10 @@ html, body {
   color: #FFFFFF;
 }
 
-.kbd-mini-btn.is-on-mint {
-  border-color: #2E8A6A;
-  background: linear-gradient(180deg, #1E6A50 0%, #134836 100%);
-  color: #62F2B6;
+.kbd-mini-btn.is-on-violet {
+  border-color: #7763C9;
+  background: linear-gradient(180deg, #3A306B 0%, #271C4B 100%);
+  color: #CEBFFF;
 }
 
 .kbd-mini-btn.is-on-cyan {
@@ -1545,7 +1545,7 @@ html, body {
   border-radius: 3px;
   background: #0D1117;
   border: 1px solid #2A3444;
-  color: #3EE5A2;
+  color: #B39FFF;
   font-size: 10.5px;
   font-weight: 800;
   display: inline-flex;
@@ -1673,8 +1673,8 @@ html, body {
 }
 
 .led-seg.is-lit {
-  background: #3EE5A2;
-  box-shadow: 0 0 4px rgba(62, 229, 162, 0.5);
+  background: #B39FFF;
+  box-shadow: 0 0 4px rgba(179, 159, 255, 0.5);
 }
 
 .led-seg.is-lit.is-warm {
@@ -1777,7 +1777,7 @@ html, body {
 }
 
 .drum-pad.is-current {
-  box-shadow: 0 0 0 2px #12151B, 0 0 0 3.5px var(--oled-mint);
+  box-shadow: 0 0 0 2px #12151B, 0 0 0 3.5px var(--oled-signal);
   z-index: 2;
 }
 
@@ -1816,7 +1816,7 @@ html, body {
 
 .legend-blue { background: var(--curve-blue); }
 .legend-accent { background: var(--accent-bright); }
-.legend-cyan { background: var(--oled-mint); }
+.legend-cyan { background: var(--oled-signal); }
 
 .bar-ruler {
   display: flex;
@@ -1827,7 +1827,7 @@ html, body {
 }
 
 .bar-ruler .is-current {
-  color: var(--oled-mint);
+  color: var(--oled-signal);
   font-weight: 800;
 }
 
@@ -1865,8 +1865,8 @@ html, body {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--oled-mint);
-  box-shadow: 0 0 8px var(--oled-mint);
+  background: var(--oled-signal);
+  box-shadow: 0 0 8px var(--oled-signal);
   pointer-events: none;
 }
 
@@ -1978,8 +1978,8 @@ html, body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #16A34A;
-  box-shadow: 0 0 6px rgba(22, 163, 74, 0.7);
+  background: #335ACE;
+  box-shadow: 0 0 6px rgba(51, 90, 206, 0.7);
 }
 
 .sync-status.is-offline .status-dot {
@@ -2064,7 +2064,7 @@ html, body {
 .diag-status-line {
   font-size: 10.5px;
   font-weight: 600;
-  color: var(--oled-mint);
+  color: var(--oled-signal);
 }
 
 .diag-block {
@@ -2219,9 +2219,9 @@ html, body {
 }
 
 .validation-box.is-ok {
-  background: #102A20;
-  border-color: #16794F;
-  color: #B7F7DB;
+  background: #211C37;
+  border-color: #6549B0;
+  color: #DBD1FF;
 }
 
 .validation-fix-btn {
@@ -2399,15 +2399,15 @@ html, body {
 
 .hw-btn-play-apply {
   height: 32px;
-  border-color: #116E49;
-  background: linear-gradient(180deg, #1E9465 0%, #136B47 100%);
+  border-color: #55338F;
+  background: linear-gradient(180deg, #7052B7 0%, #54338F 100%);
   color: #FFFFFF;
   font-weight: 800;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .hw-btn-play-apply:hover:not(:disabled) {
-  background: linear-gradient(180deg, #24AA74 0%, #167D53 100%);
+  background: linear-gradient(180deg, #815FCE 0%, #6544AF 100%);
 }
 
 .llm-action-row .hw-btn-primary {
@@ -2438,7 +2438,7 @@ html, body {
 }
 
 .scope-tag {
-  color: var(--oled-mint);
+  color: var(--oled-signal);
 }
 
 .scope-canvas {
