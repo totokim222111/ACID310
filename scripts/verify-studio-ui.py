@@ -20,11 +20,14 @@ def check(page, url, folder):
     problems = []
     page.on("pageerror", lambda err: problems.append(str(err)))
     page.on("response", lambda res: problems.append(res.url) if res.status >= 400 else None)
-    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
-    page.goto(url)
+    # Keep test text inside this isolated page. No OS clipboard permissions.
+    page.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{
+        writeText:async text=>{window.testCopy=text},readText:async()=>window.testCopy
+    }})""")
+    page.goto(url+'?song=sample-d')
     expect(page.locator("#promptDesc")).to_be_visible()
     expect(page.locator("#arranger")).to_be_hidden()
-    expect(page.locator("[data-demo]")).to_have_count(7)
+    expect(page.locator("[data-demo]")).to_have_count(12)
     page.evaluate("document.fonts.ready")
     for width, height in [(320, 800), (390, 844), (564, 900), (600, 800), (768, 960),
                           (861, 840), (900, 900), (1024, 768), (1280, 720),
@@ -32,7 +35,7 @@ def check(page, url, folder):
         page.set_viewport_size({"width": width, "height": height})
         assert page.evaluate("document.documentElement.scrollWidth") == width, width
         if width >= 861:
-            assert page.evaluate("""() => ['#btnRenderJson','#examples'].every(id =>
+            assert page.evaluate("""() => ['#btnPaste','#examples'].every(id =>
                 document.querySelector(id).getBoundingClientRect().bottom <=
                 document.querySelector('.dock').getBoundingClientRect().top)"""), (width, height)
     page.click("#howTo")
@@ -71,10 +74,10 @@ def check(page, url, folder):
     expect(page.locator("#lyrics")).to_have_value("여름의 긴 그림자")
     expect(page.locator("#parts button")).to_have_count(5)
     page.click("#parts button:nth-child(4)")
-    expect(page.locator("#heroPlay")).to_have_text("일시 정지")
+    expect(page.locator("#homePlay")).to_have_attribute("aria-label","일시 정지")
     expect(page.locator("#parts [aria-current]")).to_have_text("파란 신호")
     assert 49 < float(page.input_value("#progressSeek")) < 70
-    page.click("#heroPlay")
+    page.click("#homePlay")
     page.press("#progressSeek", "Home")
     expect(page.locator("#elapsed")).to_have_text("0:00")
     page.press("#listenVolume", "ArrowLeft")
@@ -143,7 +146,7 @@ def check(page, url, folder):
     page.click("#save")
     expect(page.locator("#renderStatus")).to_contain_text("저장")
     page.click("#history")
-    expect(page.locator("[data-restore]")).to_have_count(1)
+    expect(page.locator("[data-restore]")).to_have_count(2)
     page.click("#close")
     page.click("#export")
 
@@ -200,14 +203,12 @@ def check(page, url, folder):
     expect(page.locator("#timeCur")).not_to_have_text("00:00.0", timeout=30000)
     page.click("#btnStop")
     page.click("#ai")
-    expect(page.locator("#nowTitle")).to_have_text("첫눈의 역")
     page.click("#jumpListen")
-    expect(page.locator("#jumpListen")).to_have_attribute("aria-current", "location")
-    expect(page.locator("#galleryNext")).to_be_visible()
-    page.click("#galleryNext")
-    page.wait_for_function("document.querySelector('#examples').scrollLeft > 15")
-    page.click("#galleryBack")
-    page.wait_for_function("document.querySelector('#examples').scrollLeft < 1")
+    expect(page.locator("#nowTitle")).to_have_text("첫눈의 역")
+    expect(page.locator("#jumpListen")).to_have_attribute("aria-current", "page")
+    page.click("#demoTab")
+    page.fill("#findSong", "파란")
+    expect(page.locator("#examples .work")).to_have_count(1)
     page.click('[data-demo="d"]')
     expect(page.locator("#nowTitle")).to_have_text("파란 신호")
     expect(page.locator("#voiceName")).to_contain_text("CHiAKi", timeout=30000)
@@ -222,7 +223,7 @@ if __name__ == "__main__":
             assert origin.startswith("http://127.0.0.1:"), origin
             with sync_playwright() as playwright, TemporaryDirectory() as folder:
                 exe = os.getenv("ACID310_CHROMIUM_EXE") or shutil.which("chromium") or shutil.which("google-chrome")
-                browser = playwright.chromium.launch(executable_path=exe)
+                browser = playwright.chromium.launch(executable_path=exe, headless=True, args=["--mute-audio"])
                 try:
                     check(browser.new_page(), origin, Path(folder))
                 finally:

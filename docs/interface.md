@@ -1,64 +1,42 @@
-# ACID310 1.2 화면 설계
+# ACID310 작곡 화면
 
-악기를 하나씩 고르기 전에 먼저 **어떤 곡을 만들고 싶은지** 씁니다. 첫 화면에서 요청문을 만들고, LLM의 답변을 열고, 바꿀 부분을 들으면서 다음 요청까지 적을 수 있습니다.
+![새 곡 요청문과 프로젝트 목록](create.png)
 
-![새 곡 만들기와 파란 신호의 재생 화면](create.png)
+## 요청문을 보내고 답변 듣기
 
-## 참고한 화면
+1. **새 곡**에 원하는 곡을 쓰세요. **장르 선택**에는 30가지 예시가 있습니다. 고른 예시는 **되돌리기**로 취소할 수 있습니다. 길이는 초나 마디로 정합니다. 연필 버튼으로 직접 입력하세요.
+2. **요청문 보기**에서 LLM이 받을 지시와 JSON 예제를 확인하거나 곧바로 **LLM 요청문 복사**를 누르세요. 직접 쓴 가사와 수정 대상 악보가 포함될 수 있습니다. ACID310이 대화창에 자동으로 전송하지 않습니다.
+3. LLM에 붙여넣고 답변 전체를 복사합니다. **붙여넣고 재생**을 누르면 그때만 클립보드를 읽습니다. 읽기를 허용하지 않았다면 응답 칸에 직접 붙여넣고 **불러와 재생**을 누르세요. **악보만 열기**로 연주를 나중에 할 수도 있습니다.
+4. 읽지 못한 답변은 현재 곡을 바꾸지 않습니다. **수정 피드백 복사**로 오류 위치를 알려 다시 요청하세요. **편곡 점검**은 반복·음역·마지막 쉼 등을 알려줍니다. 의도한 반복이나 갑작스러운 끝은 그대로 둬도 됩니다.
 
-| 참고 자료 | ACID310에 적용한 부분 |
-| --- | --- |
-| [Suno 작곡 화면](https://www.hkmu.edu.hk/oetools/sunoai/) · [Suno 도움말](https://help.suno.com/en/articles/2462273) | 작곡에 필요한 입력을 왼쪽 한 곳에 모았습니다. 오른쪽에서는 듣던 곡을 유지합니다. ACID310의 두 탭은 새 곡을 쓸지, 현재 악보를 고칠지에 따라 나뉩니다. |
-| [Udio 작곡 화면](https://blackplayermusic.com/udio-ai-music-generator-review/) · [Udio의 가사와 구간 안내](https://help.udio.com/en/articles/11166249-level-up-your-creations-with-guidance-tags) | 곡 설명 바로 아래에 장르별 예시를 두고 직접 쓸 가사는 접었다 펼 수 있게 했습니다. 구간을 어떻게 바꿀지는 평소 쓰는 말로 적습니다. |
-| [SoundCloud 재생 화면](https://factchecktool.com/en/tools/podcasting/soundcloud) | 파형에서 원하는 순간을 찾고 화면 아래에서 재생을 제어합니다. ACID310에서는 악보의 구간 이름으로도 바로 이동할 수 있습니다. |
+곡 설명·가사·수정 입력란에서 Ctrl 또는 ⌘와 Enter를 함께 누르면 요청문을 복사합니다. 응답 칸에서 같은 단축키를 누르면 입력한 악보를 재생합니다. 입력란 밖에서 Space로 재생과 정지를 전환합니다.
 
-차콜 배경에 흰색으로 곡명과 본문을 표시합니다. 주황색은 요청문 복사, 선택된 곡, 재생 위치에 사용합니다. 작곡 화면과 세부 편집, 303·909 라이브 화면의 강조색을 맞췄습니다.
+## 작업을 이어서 수정하기
 
-## 한 구간만 고쳐 듣기
+**최근 작업**에 최대 50개 버전을 이 브라우저에 보관합니다. 새 답변을 정상적으로 열면 해당 악보를 저장합니다. 편집기에서 직접 바꾼 내용은 저장 버튼 또는 Ctrl+S로 별도 버전을 만드세요. 제목, 장르, BPM이나 전에 쓴 요청으로 검색할 수 있습니다. 곡 이름을 누르면 바로 듣고, 그 줄의 연필은 **현재 곡 수정**을 엽니다.
 
-1. **예제 듣기**에서 〈파란 신호〉를 고릅니다. **곡 구성**에서 ‘카운트다운’을 누르면 그 지점부터 재생합니다.
-2. **가사 보기**에서 한 줄을 누르거나 **보컬만**으로 자음과 음의 연결을 확인합니다.
-3. **현재 곡 수정**에 “카운트다운의 마지막 두 마디는 피아노만 남겨 줘. 후렴 첫 박에 베이스를 다시 넣어 줘.”라고 씁니다. **수정 요청문 복사**를 누르면 현재 악보도 함께 복사됩니다.
-4. 사용하는 LLM에 붙여 넣고 답변을 **AI 응답**에 넣습니다. **불러와 재생**을 누릅니다. 브라우저가 모델에 요청을 자동 전송하지 않습니다.
+![빅비트에서 한 구간만 수정](revision.png)
 
-두 탭을 오가도 작성하던 곡 설명과 가사가 남습니다. 하단 플레이어의 음량과 음소거, **보컬만**은 미리 듣기에만 적용됩니다. 내보낼 파일의 악기별 음량은 [세부 편집](studio.png)에서 바꿉니다.
+- **곡 전체**는 원래 악보, 모든 음표, 가사와 믹스를 보냅니다. **악보 복사**를 누르면 설명을 뺀 JSON만 복사합니다.
+- **한 구간**을 고르면 바로 옆 재생 버튼으로 그 구간만 듣습니다. 예를 들어 〈과부하〉의 네 번째 구간을 고르고 “마지막 두 박은 킥과 스네어가 번갈아 나오게 해 줘”라고 쓰세요. 해당 부분의 수정 응답을 열면 바뀐 위치부터 연주합니다. 다른 구간과 공유하던 패턴은 자동으로 분리됩니다.
+- **믹스만**은 음표와 가사를 전송하지 않습니다. “기타의 퍼즈를 키우고 볼륨을 1 dB 낮춰 줘”처럼 요청하세요. 한 구간과 믹스 수정은 요청 이후 악보가 바뀌었다면 적용 전에 멈춥니다. 요청할 때의 버전을 열거나 현재 악보로 다시 요청하세요.
 
-![현재 악보를 고치면서 가사 구간을 듣는 화면](revision.png)
+파형이 준비되기 전에는 악보의 음표 밀도가 먼저 보입니다. 구간 이름을 눌러 해당 위치부터 듣거나 파형과 하단 막대에서 직접 이동하세요. **가사**에서 원하는 줄을 누르면 그 지점으로 이동합니다. 보컬만 듣기와 재생 음량은 다운로드하는 믹스에 영향을 주지 않습니다. 음표, 이펙트, 악기별 음량은 [트랙 편집](studio.png)에서 조정하세요.
 
 ## 작은 화면
 
-상단 **현재 곡**이나 하단 표지를 누르면 재생 중인 곡으로, **AI 작곡**을 누르면 입력란으로 돌아갑니다. 아래는 390 × 844 크기에서 캡처한 실제 화면입니다.
+상단의 **작곡**과 **보관함**(작업을 저장한 뒤에는 **최근 작업**)으로 전환합니다. 하단 곡명을 누르면 듣던 곡으로 돌아갑니다. 아래는 격리된 데스크톱 Chrome에서 360 × 820 크기로 캡처한 화면입니다.
 
-| 새 곡 만들기 | 현재 곡 |
+| 작곡 | 듣기와 수정 |
 | --- | --- |
-| ![모바일 곡 설명과 AI 응답](mobile-create.png) | ![모바일 구간 재생과 예제](mobile-player.png) |
+| ![곡 설명과 응답](mobile-create.png) | ![파형과 재생 목록](mobile-player.png) |
 
-## 표지 파일
+## 장르 커버
 
-〈파란 신호〉의 [가로 표지](../public/v4/art/signal.webp)와 [나머지 여섯 곡의 표지 모음](../public/v4/art/sleeves.webp)은 이번 버전용으로 이미지를 생성한 뒤 WebP로 저장했습니다. 외부 이미지 서버에 접속하지 않습니다. 불러온 악보가 예제와 일치하지 않으면 제목을 기준으로 여섯 표지 중 하나를 골라 표시합니다.
+[30장의 공용 커버](covers.png)를 [다섯 WebP 파일](../public/v4/art)에 담았습니다. 곡마다 이미지를 추가할 필요가 없습니다. 악보의 `genre`가 우선이며, 장르를 모르면 제목, 악기와 BPM을 참고합니다. 현재 곡의 이미지를 눌러 [장르 키](../src/v4/genres.js) 하나를 `cover`로 고정하거나 자동 선택으로 돌아갈 수 있습니다. [이미지 제작 요청문](cover-prompts.md)
 
-<details>
-<summary>표지를 만들 때 사용한 프롬프트</summary>
+## 저장과 백업
 
-**signal.webp**
-
-```text
-Create a single original panoramic cinematic album cover illustration. Very wide, horizontal 2.5 to 1 widescreen aspect ratio. Edge to edge only the artwork. No text, no titles, no lettering, no logo, no typography, no UI, no borders, no frames.
-The track is a Korean vocal pop single called Blue Signal about noticing a loved one across a zebra crossing as summer evening rain stops in Seoul. A striking authentic Korean/Japanese indie animated feature film still, cel-painted figure on a lush hand-painted background, gorgeous graphic shapes, beautifully restrained detail, art-directed like an iconic record sleeve, deep indigo ink silhouettes against luminous electric cobalt blue and peach orange glow. Fine subtle 35 mm grain. A windswept young adult woman aged 25 in an oversized vermilion-orange windbreaker in sharp LEFT-facing profile with short dark flowing bob hair lifting in the wind. She is alone on the RIGHT side near x=75% of the image. Medium close, head and shoulders, visible from mid torso. Dark face in shadow with exquisitely thin gold edges on her eyelashes, nose and jaw as she tilts her chin slightly up. Wisps flying toward the right. Her silhouette reads clearly at thumbnail size. Emotional, quiet anticipation. A vivid diagonal white earbud cord. Realistic proportions. Orange rim light.
-Behind her open sky with towering glowing electric blue late twilight clouds, distant apartment buildings and road, scattered burnt orange window lights, one traffic light with a BLUE lamp suspended on a dark mast near center, power cables, long reflections of interrupted warm street lighting on the wet crossing. Bluish dark navy night on the LEFT 35% with a few streaks of rain against soft unfocused shadow shapes, inviting negative space for a designer. Ultramarine and saturated blue brightest behind her head, luminous apricot horizon. The most important subject within the right center, leave air above hair. Sophisticated, painterly, richly saturated, no green, no teal. Avoid glossy 3D or photographic skin, avoid huge anime eyes, avoid futuristic sci-fi.
-```
-
-**sleeves.webp**
-
-```text
-A meticulously aligned full-bleed record sleeve contact print of SIX different premium indie music album covers in a perfect 3 column by 2 row mosaic. 3:2 landscape image, with exactly six edge-to-edge equally sized square artworks. A single texture atlas, cut cleanly at x=33.33%, x=66.66%, y=50%. Absolutely NO gaps, margins, mats, frames, border lines or padding. Each square is a separate striking editorial cover photograph or art piece designed to stand without any typography and read at a glance at tiny sizes. No text, titles, numbers, UI or logos anywhere. Distinct powerful gradients of light, museum quality design, some analog film textures. Exactly as described in reading order:
-TOP LEFT square: cinematic seascape, one tiny white sailboat with tall bright pure white sails in a deep moody blue ocean under dramatic towering sea spray, steep jagged cliffs off to one side. Rich deep cobalt, bright shafts of light. Emotive large-format landscape photography, sailboat CENTER of the square.
-TOP CENTER square: iconic 1960s Blue Note style jazz album, graphic orange and black duotone screenprint of a saxophonist in a porkpie hat playing saxophone in silhouette, side profile and brass instrument with dramatic patterned shadows on a bright orange paper backdrop, tight crop, worn screenprint textures. VERY striking and instantly readable.
-TOP RIGHT square: dreamy lofi hip hop track art, nostalgic high-contrast painted anime style illustration, black cat on a bookshelf with a few vinyls, apartment window framing the sky and a city bathed in the coral pink glow of a golden afternoon, painterly lilac shadows and apricot sunlight.
-BOTTOM LEFT square: sleek abstract electronic trance cover, a huge sculptural sinuous chrome Möbius torus, fluid silver chrome loop floating in a rich neon ultraviolet and electric blue environment, glossy intense studio rim lighting, strong silhouetted 3D liquid metal, highly art directed.
-BOTTOM CENTER square: real editorial photograph of a disco party, single large silver mirror ball in the center with sparkling reflected hard white highlights under vibrant crimson-red and hot pink lighting on rich dark burgundy background, blurred streaks of glamorous light, analog LP.
-BOTTOM RIGHT square: minimal poetic wide snowy landscape in winter, with a single small red local passenger train moving through snow at middle distance, lines of snowy trees in the distance, barely visible snow-covered mountains behind, foggy ivory white winter sky. Muted grays, soft silvery photo grain.
-All 6 distinct. Exactly a perfectly regular 3 x 2 grid with square cells. No green, no letters.
-```
-
-</details>
+- 악보와 입력 내용은 브라우저에 남습니다. 외부 녹음이 있는 곡은 해당 파일 데이터도 별도로 저장합니다. 저장 공간이 부족하거나 녹음을 찾지 못하면 안내합니다. 외부 SF2는 보관하지 않으므로 따로 연결하세요.
+- 재생 속도를 위해 일부 곡의 16비트 미리듣기를 최대 128 MiB까지 별도 보관합니다. 공간이 차면 이전 미리듣기부터 지웁니다. 새 믹스와 스템은 악보에서 다시 연주합니다.
+- 웹과 로컬 서버는 서로 다른 저장 공간입니다. 브라우저 데이터를 지우기 전이나 기기를 바꿀 때 **내보내기 → 프로젝트 ZIP**을 이용하세요. 연결된 오디오의 트리밍 전 전체 길이와 음소거된 녹음도 담깁니다. 악보만 보관하려면 JSON을 내려받으세요.

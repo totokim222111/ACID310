@@ -1,9 +1,14 @@
+import { discardMedia, lastSession, rememberSession, mediaFor, keepMedia } from './local-media.js';
+import { genreOf, artFor } from './covers.js';
+import { reviewScore } from '/v4-core/score-review.js';
 import { createHome, toast } from './create.js';
 import { SCALES, isDrumTrack } from '/v4-core/v4-catalog.js';
 import { STUDIO_PRESETS } from '/v4-core/v4-presets.js';
 import { compileToTimeline, isTrackAudible } from '/v4-core/v4-compiler.js';
 import { importMidi } from '/v4-core/midi-import.js';
-import { applyScoreEdit } from '/v4-core/score-edit.js';
+import { ideas, changes } from './ideas.js';
+import { genres } from '/v4-core/genres.js';
+import { applyScoreEdit, compactScore } from '/v4-core/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
 import { clearAllWorks, deleteWorkRecord, listSavedWorks, loadDraft, saveDraft, saveWorkRecord } from './v4-storage.js';
@@ -13,9 +18,25 @@ import { createAudio, download } from './studio-audio.js';
 
 const state = {
   song:null, singer:"auto", installed:false, timeline:null, render:null, track:0, section:0, loopSection:null,
-  loop:false, offset:0, audioClips:new Map(), bankName:'GeneralUser-GS.sf2',
+  workId:null, demoId:null, loop:false, offset:0, audioClips:new Map(), bankName:'GeneralUser-GS.sf2',
 };
-const undo = [], redo = [];
+const undo = [], redo = [], origins=new WeakMap();
+function pinSession(){
+  if(!state.song)return;
+  const {workId,demoId,song}=state;
+  origins.set(song,{workId,demoId});
+  // A deep link opens an example once. Later edits must survive a reload.
+  if(location.search && !(demoId && !workId && firstScore)){
+    const url=new URL(location.href);
+    if(url.searchParams.has('trial')||url.searchParams.has('song')){
+      url.searchParams.delete('trial');
+      url.searchParams.delete('song');
+      window.history.replaceState(null,'',url.href);
+    }
+  }
+  if(demoId && !workId)return;
+  rememberSession({song,workId,stamp:Date.now()}).catch(()=>{});
+}
 let editor, home, validation, feedback, linkTrack;
 const panel = $('panel');
 const content = $('content');
@@ -32,6 +53,7 @@ function status(message, amount=0) {
 function warn(error) {
   const text = error?.message || String(error);
   if (panel.open) $('message').textContent = text;
+  else if(document.body.dataset.page==='create'&&!$('homeStatus').getClientRects().length)toast(text);
   status(text);
   $('renderStatus').classList.add('error');
   $('homeStatus').classList.add('error');
@@ -81,12 +103,17 @@ function songHeader() {
   $('key').textContent = song.key+' '+song.scale;
   $('timeDur').textContent = '/ '+time(timeline.durationSec);
   $('undo').disabled = !undo.length;
-  $('redo').disabled = !redo.length;
+  $('redo').disabled = $('homeRedo').disabled = !redo.length;
+  $('homeUndo').disabled=$('undo').disabled;
+  scopeChanged();
 }
-function setSong(v, { track=state.track,section=state.section,reset=false }={}) {
+function setSong(v, { track=state.track,section=state.section,reset=false,workId=null,demoId=null,temporary=false }={}) {
   audio.invalidate();
   validation = v;
   state.song = v.song;
+  state.workId=workId;
+  state.demoId=demoId;
+  if(!temporary)pinSession();
   state.timeline = compileToTimeline(v.song);
   state.track = Math.min(v.song.tracks.length-1,track);
   state.section = Math.min(v.song.arrangement.length-1,section);
@@ -129,13 +156,29 @@ function edit(change, options={}) {
     return false;
   }
 }
+function metadata(fn){
+  const song=structuredClone(state.song);
+  fn(song);
+  const v=validateAndNormalizeV4Song(song);
+  if(!v.valid)return warn(v.errors[0]);
+  remember();
+  validation=v;
+  state.song=v.song;
+  state.workId=state.demoId=null;
+  pinSession();
+  songHeader();
+  if(state.render)home.ready(state.render);
+}
 function travel(from,to) {
   if (!from.length) return;
   editor.reset();
   to.push(state.song);
-  setSong(validateAndNormalizeV4Song(from.pop()));
+  const prior=from.pop();
+  setSong(validateAndNormalizeV4Song(prior),origins.get(prior));
+  toast(from===undo?'실행을 취소했습니다.':'다시 적용했습니다.');
 }
-function openSong(input, { play=false, render=false, save=false, clips }={}) {
+let firstScore=true;
+function openSong(input, { play=false, render=false, save=false, clips, demoId=null,workId=null,temporary=false }={}) {
   try {
     const data=typeof input==='string'?extractJsonFromText(input):input;
     const v = validateAndNormalizeV4Song(['acid310.edit','acid310.mix'].includes(data?.version) ? applyScoreEdit(state.song,data) : data);
@@ -151,13 +194,23 @@ function openSong(input, { play=false, render=false, save=false, clips }={}) {
     }
     const firstPattern = v.song.patterns[v.song.arrangement[0].pattern];
     const focus = v.song.tracks.findIndex(t=>!isDrumTrack(t) && firstPattern.tracks[t.id]?.some(e=>e.notes.length>1));
-    setSong(v,{track:Math.max(0,focus),section:0,reset:true});
+    const revised=data?.version==='acid310.edit'?data.section-1:0;
+    setSong(v,{track:Math.max(0,focus),section:revised,reset:true,demoId,workId,temporary});
+    if(firstScore && !temporary && prefs.scopeTitle===v.song.title && prefs.scope &&
+        [...$('scope').options].some(o=>o.value===prefs.scope))$('scope').value=prefs.scope;
+    firstScore=false;
+    if(data?.version==='acid310.edit'){
+      $('scope').value=String(revised+1);
+      $('playScope').disabled=false;
+      audio.seek(state.timeline.sections[revised].start.sec);
+    }else if(data?.version==='acid310.mix')$('scope').value='mix';
+    scopeChanged();
     close();
     if (play) {
       audio.play();
       if (document.body.dataset.page==='create') {
         $('listen').scrollTop=0;
-        if (matchMedia('(max-width:860px)').matches) $('listen').scrollIntoView();
+        home.showPane('listen');
       }
     }
     else if (render) audio.render(true);
@@ -183,7 +236,7 @@ function projects() {
       <button id="blank" class="accent">${icon('plus')}새 곡</button>
       <button id="openFile">${icon('folder')}ZIP · JSON · MIDI 열기</button>
       <button id="openEditor">JSON 편집</button>
-      <button id="rename">곡 설정</button>
+      <button id="projectSettings">곡 설정</button>
     </div>
     <h3>예제 곡</h3>
     <div class="examples">${STUDIO_PRESETS.map((p,i)=>`<button data-song="${i}" style="--tint:${color(i)}">
@@ -203,7 +256,7 @@ function projects() {
   };
   $('openFile').onclick = ()=>$('jsonFile').click();
   $('openEditor').onclick = () => { composer('json'); $('currentJson').click(); };
-  $('rename').onclick = settings;
+  $('projectSettings').onclick = settings;
   $('blank').onclick = () => openSong({
     version:'acid310.v1',title:'새 곡',bpm:120,key:'C',scale:'major',
     tracks:[{id:'piano',engine:'sf2',preset:'grand_piano'}],
@@ -237,7 +290,7 @@ function settings() {
 }
 function masterSettings() {
   const m = state.song.master;
-  const meters = state.render?.metrics;
+  const meters = state.render?.quick?null:state.render?.metrics;
   dialog('마스터 설정',`${meters?`<p>음량 보정 ${meters.matchDb.toFixed(1)} dB · 리미터 최대 감쇄 ${meters.gainReductionDb.toFixed(1)} dB</p>`:''}<label><input type="checkbox" id="balance" ${m.balance?'checked':''}> 악기별 기준 음량 보정</label>
     <label><input type="checkbox" id="recordings" ${m.recordings?'checked':''}> 녹음 악기 우선 사용</label>
     <label><input type="checkbox" id="legacyTone" ${m.legacyTone?'checked':''}> ACID309 신스 음색과 SF2 페이더</label>
@@ -247,18 +300,26 @@ function masterSettings() {
       ${field('마스터 게인 (dB)','gain',m.gain,-24,12,.1)}
     </div>
     <p>목표 LUFS를 비우면 수동 게인을 유지합니다. 피크에 따라 목표 음량에 도달하지 못할 수 있습니다.</p>
+    <h3>공간</h3><div class="row wrap">
+      <label>리버브<select id="roomType">${option('room','룸',state.song.reverb.space)}${option('hall','홀',state.song.reverb.space)}</select></label>
+      ${field('잔향','decay',state.song.reverb.decay,0,1,.01)}
+      ${field('고역 감쇠','damping',state.song.reverb.damping,0,1,.01)}
+      ${field('리버브 게인 (dB)','returnGain',state.song.reverb.gain,-24,0,.1)}
+    </div>
     <h3>버스 게인 (dB)</h3><div class="row wrap">
       ${['opendaw','sf2','studio','vocal','audio'].map(k=>field(k,k+'Gain',m[k+'Gain'],-24,12,.1)).join('')}
     </div>
     <button id="apply" class="accent">적용 후 렌더</button>`);
   $('apply').onclick = () => {
     if (edit(song=>{
+      song.reverb.space=$('roomType').value;
       song.master.balance=$('balance').checked;
       song.master.recordings=$('recordings').checked;
       song.master.legacyTone=$('legacyTone').checked;
       for (const el of content.querySelectorAll('[data-field]')) {
         const k = el.dataset.field;
-        if (k==='targetLufs'&&!el.value) delete song.master[k];
+        if(['decay','damping','returnGain'].includes(k))song.reverb[k==='returnGain'?'gain':k]=el.valueAsNumber;
+        else if (k==='targetLufs'&&!el.value) delete song.master[k];
         else song.master[k]=el.valueAsNumber;
       }
     })) { close(); audio.render(); }
@@ -314,50 +375,84 @@ async function importAudio(file) {
   }
 }
 async function saveProject(announce=true) {
-  const {song,timeline,render} = state;
-  const record = await saveWorkRecord({
+  const {song,timeline,render,audioClips} = state;
+  if(!song)return;
+  const hasAudio=song.tracks.some(t=>t.engine==='audio');
+  const clips=new Map(audioClips);
+  const record=await saveWorkRecord({
     title:song.title,bpm:song.bpm,key:song.key,scale:song.scale,bars:timeline.totalBars,
     durationSec:timeline.durationSec,trackCount:song.tracks.length,lufs:render?.metrics.lufs,
-    lyrics:$('lyrics').value,kind:prefs.kind,
-    promptDesc:$('promptDesc').value.trim(),jsonText:JSON.stringify(song),source:'acid310',
+    lyrics:$('lyrics').value,kind:prefs.kind,genre:song.genre||genreOf(song,home.library.demo()).name,
+    cover:artFor(song,home.library.demo()),lengthMode:prefs.lengthMode,seconds:prefs.seconds,requestedBars:prefs.bars,
+    revisionInput:$('revisionInput').value,hasAudio,promptDesc:$('promptDesc').value.trim(),
+    jsonText:JSON.stringify(song),source:'acid310',
   });
-  if (!(await listSavedWorks()).some(w=>w.id===record.id)) throw Error('저장 공간이 부족합니다. JSON으로 내보내세요.');
-  if (announce) {
-    const note='이 브라우저에 악보를 저장했습니다. 오디오도 보관하려면 프로젝트 ZIP을 내보내세요.';
-    if (document.body.dataset.page==='create') toast(note);
+  const kept=!hasAudio||await keepMedia(record,song,clips);
+  if (song===state.song) {
+    state.workId=record.id;
+    pinSession();
+    audio.rememberPreview();
+  }
+  const list=await home.library.refresh(song===state.song?'saved':'');
+  if(list && !list.some(w=>w.id===record.id)) throw Error('저장 공간이 부족합니다. JSON으로 내보내세요.');
+  if(announce||!kept) {
+    const note=!kept?'악보만 저장됐습니다. 연결한 녹음은 프로젝트 ZIP으로 내보내세요.':
+      hasAudio?'악보와 연결한 녹음을 이 브라우저에 저장했습니다.':'최근 작업에 저장했습니다.';
+    if(document.body.dataset.page==='create')toast(note);
     else status(note,1);
   }
+  return record;
 }
+
+async function restoreWork(w,{play=false,valid=()=>true,restoreText=true}={}){
+  const clips=w.hasAudio?await mediaFor(w):undefined;
+  if(!valid())return false;
+  const ok=openSong(w.jsonText,{workId:w.id,play:play&&(!w.hasAudio||!!clips),render:!play&&(!w.hasAudio||!!clips),clips});
+  if(!ok)return false;
+  if(restoreText){
+    $('promptDesc').value=w.promptDesc??'';
+    $('promptDesc').dispatchEvent(new Event('input'));
+    $('lyrics').value=w.lyrics??'';
+    $('revisionInput').value=w.revisionInput??'';
+    $('lyricBox').open=Boolean($('lyrics').value.trim());
+    prefs.lengthMode=$('lengthMode').value=w.lengthMode==='bars'?'bars':'seconds';
+    if(w.seconds)prefs.seconds=w.seconds;
+    if(w.requestedBars)prefs.bars=w.requestedBars;
+    lengths();
+    document.querySelector('[data-kind="'+(['music','song'].includes(w.kind)?w.kind:'auto')+'"]').click();
+  }
+  if(w.hasAudio&&!clips)toast('이 작업의 녹음이 없습니다. 프로젝트 ZIP을 열거나 파일을 다시 연결하세요.');
+  return true;
+}
+
 async function history() {
   const list = await listSavedWorks();
-  dialog('작업 내역',`<p>이 브라우저에 최근 악보 50개를 보관합니다. 오디오와 사용자 SF2는 다시 연결하세요.</p>
+  dialog('작업 내역',`<p>이 브라우저에 악보를 최대 50개까지 보관합니다. 다른 컴퓨터로 옮길 때는 프로젝트 ZIP을 사용하세요. 외부 SF2는 다시 연결해야 합니다.</p>
     ${list.map((w,i)=>`<div class="row history-entry">
       <button data-restore="${i}"><strong>${esc(w.title)}</strong>
       <span>${esc(new Date(w.savedAt).toLocaleString('ko-KR'))} · ${esc(w.bpm)} BPM · ${esc(w.bars)}마디</span></button>
       <button data-remove="${i}" aria-label="악보 삭제">${icon('trash')}</button></div>`).join('')}
     ${list.length?'<button id="clearHistory">전체 삭제</button>':'<p>저장한 악보가 없습니다.</p>'}`);
   content.querySelectorAll('[data-restore]').forEach(b=>{
-    b.onclick = () => {
-      const w = list[b.dataset.restore];
-      if (openSong(w.jsonText,{render:true})) {
-        $('promptDesc').value=w.promptDesc ?? '';
-        $('promptDesc').dispatchEvent(new Event('input'));
-        $('lyrics').value=w.lyrics ?? '';
-        $('lyricBox').open=Boolean($('lyrics').value.trim());
-        document.querySelector('[data-kind="'+(['music','song'].includes(w.kind)?w.kind:'auto')+'"]').click();
-      }
-    };
+    b.onclick=()=>restoreWork(list[b.dataset.restore]).catch(warn);
   });
   content.querySelectorAll('[data-remove]').forEach(b=>{
     b.onclick = async () => {
       if (!confirm('저장된 악보를 삭제할까요?')) return;
-      await deleteWorkRecord(list[b.dataset.remove].id);
+      const id=list[b.dataset.remove].id;
+      await deleteWorkRecord(id);
+      await discardMedia(id);
+      if(state.workId===id)state.workId=null;
+      await home.library.refresh();
       await history();
     };
   });
   if ($('clearHistory')) $('clearHistory').onclick = async () => {
     if (!confirm('저장된 악보를 모두 삭제할까요?')) return;
     await clearAllWorks();
+    await discardMedia();
+    state.workId=null;
+    await home.library.refresh();
     await history();
   };
 }
@@ -392,80 +487,128 @@ function exportsPanel() {
   });
 }
 
-const IDEA_PROMPTS = {
-  vocal:`비가 그친 밤, 횡단보도 건너편에 서 있는 너.
-잔잔한 피아노로 시작해서 후렴에 현악과 화음이 번지는 한국어 보컬 팝을 만들어 줘. 102 BPM, C장조.`,
-  jazzhop:'늦은 오후의 재즈 힙합. 92 BPM, D단조. 플루트가 두 마디씩 노래하면 피아노가 뒤에서 받도록 해 줘. 콘트라베이스와 약간 늦는 스네어로 그루브를 만들어 줘.',
-  trance:'138 BPM, A단조의 업리프팅 트랜스. 피아노와 현악기로 시작해서 909 킥과 엇박 베이스 위로 슈퍼쏘 리드가 터지게 해 줘. 첫 드롭 직전 한 박을 비워 줘.',
-  funkedm:'124 BPM의 디스코 팝. 짧은 기타 커팅과 피아노 코드 사이로 테너 색소폰이 들어오고 후렴에서 트럼펫이 대답하게 해 줘.',
-  cinematic:'느린 84 BPM의 영화 음악. 첼로가 길게 깔리고 오보에와 바이올린이 같은 선율을 주고받다가 마지막 한 마디는 하프만 남겨 줘.',
-  bigbeat:'136 BPM의 거친 브레이크비트. 잘게 쪼개진 드럼과 303 베이스로 시작하고 드롭에서는 디스토션 기타와 킥을 번갈아 들려줘.',
-};
-
-const QUICK_LENGTHS = {
-  bars: [8, 16, 32, 64],
-  seconds: [30, 60, 90, 120],
-};
-
-const REVISION_PRESETS = {
-  faster: '템포를 조금 올리고 드럼과 리듬을 더 경쾌하고 신나게 바꿔줘.',
-  calm: '템포를 살짝 낮추고 패드·피아노 여운을 살려 더 잔잔하고 감성적인 분위기로 바꿔줘.',
-  drop: '후반부 드롭 구간에서 킥 펀치와 슈퍼쏘우·베이스 에너지를 훨씬 강렬하게 터뜨려줘.',
-  melody: '메인 리드와 코드 멜로디에 변주와 장식음을 더해 더 기억에 남고 화려하게 만들어줘.',
-  double: '현재 곡의 분위기와 핵심 훅을 유지하면서 브리지·2차 드롭·아웃트로를 추가해 전체 길이를 약 2배로 늘려줘.',
-  rhythm: '드럼 그루브와 베이스 라인을 더 묵직하고 존재감 있게 키우고 리듬 변주를 넣어줘.',
-};
-
-
+const QUICK_LENGTHS = {bars:[8,16,32,64],seconds:[30,60,90,120]};
 const prefs = { lengthMode:'seconds',seconds:60,bars:16,...loadDraft() };
 function draft() {
+  const raw=$('jsonInput').value;
+  $('btnRenderJson').hidden=!raw.trim();
+  $('applyJson').disabled=!raw.trim();
+  $('clearJson').disabled=!raw;
   saveDraft({kind:prefs.kind,lyrics:$('lyrics').value,lengthMode:prefs.lengthMode,seconds:prefs.seconds,bars:prefs.bars,
-    promptDesc:$('promptDesc').value,revisionInput:$('revisionInput').value,jsonInput:$('jsonInput').value});
+    promptDesc:$('promptDesc').value,revisionInput:$('revisionInput').value,jsonInput:raw,
+    scope:$('scope').value,scopeTitle:state.song?.title??prefs.scopeTitle});
 }
 function lengths() {
-  const mode = prefs.lengthMode;
+  const mode=prefs.lengthMode, unit=mode==='bars'?'마디':'초';
+  const custom=!QUICK_LENGTHS[mode].includes(prefs[mode]);
   $('lengths').innerHTML = QUICK_LENGTHS[mode].map(n=>
-    `<button data-length="${n}" aria-pressed="${prefs[mode]===n}">${n}${mode==='bars'?'마디':'초'}</button>`).join('');
+    '<button data-length="'+n+'" aria-pressed="'+(prefs[mode]===n)+'">'+n+unit+'</button>').join('');
   $('lengths').querySelectorAll('button').forEach(b=>{
     b.onclick=()=>{ prefs[mode]=Number(b.dataset.length); lengths(); draft(); };
   });
+  $('customLength').setAttribute('aria-pressed',custom);
+  $('customLength').setAttribute('aria-label','길이 직접 입력 · '+prefs[mode]+unit);
+  $('customLength').innerHTML=custom?esc(prefs[mode])+unit:icon('edit');
 }
 function composer(mode) {
   close();
   home.page(true);
   if (mode!=='json') home.switchMode('compose');
+  home.showPane('write');
   $(mode==='json'?'jsonInput':'promptDesc').focus();
 }
-async function copy(text) {
-  try {
-    if (!navigator.clipboard) throw Error();
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const temp = document.createElement('textarea');
-    temp.value=text;
-    temp.style.position='fixed';
-    temp.style.opacity=0;
-    document.body.append(temp);
-    temp.select();
-    const ok = document.execCommand('copy');
-    temp.remove();
-    if (!ok) { toast('클립보드 접근을 허용하세요.'); return; }
+function buildRequest(revise=!$('revise').hidden) {
+  if(revise){
+    const scope=$('scope').value;
+    const fallback=scope==='mix'?'주선율이 잘 들리도록 음량과 공간감을 정리해 줘.':'곡에 자연스러운 변주를 추가해 줘.';
+    return buildRevisionPrompt(state.song,$('revisionInput').value.trim()||fallback,
+      {compact:true,mixOnly:scope==='mix',section:Number(scope)||null});
   }
-  toast('복사했습니다. 사용 중인 AI 대화창에 붙여 넣으세요.');
+  const lyrics=$('lyrics').value.trim();
+  const voice=prefs.kind==='music'?'보컬 없이 연주곡으로 만들어 줘.':
+    lyrics?'아래 가사를 순서대로 쓰고, 한 음절씩 보컬 트랙에 넣어 줘.\n'+lyrics:
+    prefs.kind==='song'?'한국어 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
+  const description=$('promptDesc').value.trim()||'여유로운 템포로 피아노 선율을 중심에 두고 작곡해 줘.';
+  return buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
+    compact:true,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true});
+}
+function showText(text,manual=false) {
+  dialog(manual?'직접 복사':'LLM에 보낼 요청문',
+    (manual?'<p>전체를 선택했습니다. Ctrl+C 또는 ⌘+C로 복사하세요.</p>':'')+
+    '<textarea class="promptPreview" id="promptPreview" aria-label="복사할 내용" spellcheck="false" readonly></textarea>'+
+    '<div class="row wrap"><button id="selectAll">전체 선택</button>'+
+    (manual?'':'<button class="accent" id="copyPreview">'+icon('copy')+'요청문 복사</button>')+
+    '<span class="spacer"></span><span class="mono">'+text.length.toLocaleString('ko-KR')+'자</span></div>');
+  $('promptPreview').value=text;
+  $('selectAll').onclick=()=>$('promptPreview').select();
+  if(manual)$('promptPreview').select();
+  else $('copyPreview').onclick=()=>copy(text);
+}
+async function copy(text,message='복사했습니다. 사용 중인 AI 대화창에 붙여넣으세요.') {
+  if(!text)return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if(panel.open)close();
+    toast(message);
+  } catch {
+    showText(text,true);
+  }
+}
+function scopeChanged(){
+  const scope=$('scope').value;
+  if($('playScope').dataset.listening)audio.stop(false);
+  $('playScope').disabled=!Number(scope);
+  for(const [index,button] of [...$('parts').children].entries()){
+    button.classList.toggle('editing',index+1===Number(scope));
+  }
+  const examples=scope==='mix'?changes.mix:scope?changes.part:changes.all;
+  $('revisionInput').placeholder=Object.values(examples)[0];
+  $('revisions').replaceChildren(...Object.entries(examples).map(([label,text])=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.title=text;
+    b.onclick=()=>{
+      const input=$('revisionInput');
+      input.value=[...new Set([input.value.trim(),text].filter(Boolean))].join('\n');
+      draft();
+      input.focus();
+    };
+    return b;
+  }));
+}
+function review() {
+  const result=reviewScore(state.song,state.timeline);
+  const lines=['가장 긴 한 마디 반복 '+result.longest_same_bar+'회'];
+  if(result.end_space_sec!==null)lines.push('마지막 음 뒤 '+result.end_space_sec.toFixed(2)+'초');
+  dialog('편곡 점검','<p>'+lines.join(' · ')+'</p>'+
+    (result.hints.length?result.hints.map((h,i)=>'<div class="reviewItem"><p>'+esc(h.message)+'</p>'+
+      '<button data-hint="'+i+'">'+icon('edit')+'수정 요청</button></div>').join(''):
+      '<p>악보에서 긴 반복이나 음역 이탈 등 두드러진 문제를 찾지 못했습니다. 실제 소리로 전환과 음량을 확인해 보세요.</p>'));
+  content.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{
+    const h=result.hints[b.dataset.hint];
+    close();
+    $('scope').value=h.sections?.length===1?String(h.sections[0]):'';
+    scopeChanged();
+    const old=$('revisionInput').value.trim();
+    $('revisionInput').value=[old,'다음 편곡 점검 내용을 반영해 줘. '+h.message].filter(Boolean).join('\n');
+    draft();
+    home.switchMode('revise',true);
+  });
 }
 function wireComposer() {
+  const input=$('jsonInput'), lyricBox=$('lyricBox'), lyrics=$('lyrics');
   function kind(value) {
     prefs.kind=['song','music'].includes(value)?value:'auto';
     document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',prefs.kind===b.dataset.kind));
-    $('lyricBox').hidden=prefs.kind==='music';
+    lyricBox.hidden=prefs.kind==='music';
+    lyrics.hidden=lyricBox.hidden||!lyricBox.open;
   }
+  lyricBox.ontoggle=()=>{lyrics.hidden=lyricBox.hidden||!lyricBox.open;};
   document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind(b.dataset.kind);draft();});
+  lyrics.value=prefs.lyrics??'';
+  lyrics.oninput=()=>{ if(lyrics.value.trim())kind('song');draft(); };
+  lyricBox.open=Boolean(lyrics.value.trim());
   kind(prefs.kind);
-  $('lyrics').value=prefs.lyrics??'';
-  $('lyrics').oninput=()=>{ if($('lyrics').value.trim())kind('song');draft(); };
-  $('lyricBox').open=Boolean($('lyrics').value.trim());
-  // Keep the user's last draft across multiple genre previews, including
-  // the chosen vocal mode. Editing the preview starts a new draft.
   let priorDescription;
   function keepDescription() {
     if (priorDescription || !$('promptDesc').value) return;
@@ -484,25 +627,40 @@ function wireComposer() {
     draft();
   };
   $('promptDesc').addEventListener('input',endPreview);
-  const chips = (root,dict,labels,target,append=false) => {
-    $(root).innerHTML = Object.keys(dict).map((key,i)=>`<button data-key="${key}">${labels[i]}</button>`).join('');
-    $(root).querySelectorAll('button').forEach(b=>{
-      b.onclick=()=>{
-        if (root==='ideas') keepDescription();
-        $(target).value = [append && $(target).value.trim(),dict[b.dataset.key]].filter(Boolean).join('\n');
-        if(root==='ideas')kind(($('lyrics').value.trim()||b.dataset.key==='vocal')?'song':'music');
-        draft();
-      };
-    });
+  const browse=open=>{
+    $('ideas').hidden=!open;
+    $('browseIdeas').setAttribute('aria-expanded',open);
   };
-  chips('ideas',IDEA_PROMPTS,['보컬 팝','재즈 힙합','트랜스','디스코','시네마틱','빅비트'],'promptDesc');
-  chips('revisions',REVISION_PRESETS,['빠르게','잔잔하게','드롭 강화','멜로디 변주','길이 2배','리듬 강조'],'revisionInput',true);
+  $('browseIdeas').onclick=()=>browse($('ideas').hidden);
+  $('ideas').innerHTML=genres.map(g=>'<button data-key="'+g.id+'">'+esc(g.name)+'</button>').join('');
+  $('ideas').querySelectorAll('button').forEach(b=>{
+    b.title=ideas[b.dataset.key];
+    b.onclick=()=>{
+      keepDescription();
+      $('promptDesc').value=ideas[b.dataset.key];
+      kind(lyrics.value.trim()||['pop','vocal-synth','ballad'].includes(b.dataset.key)?'song':'music');
+      browse(false);
+      draft();
+    };
+  });
   $('lengthMode').value = prefs.lengthMode = prefs.lengthMode==='bars'?'bars':'seconds';
   $('lengthMode').onchange = e=>{ prefs.lengthMode=e.target.value; lengths(); draft(); };
+  $('customLength').onclick=()=>{
+    const mode=prefs.lengthMode, bars=mode==='bars', min=bars?1:2, max=bars?256:720;
+    dialog('길이 직접 입력','<form class="row" id="lengthForm"><input type="number" required id="lengthValue" aria-label="길이" min="'+min+'" max="'+max+'" value="'+esc(prefs[mode])+'">'+
+      '<label for="lengthValue">'+(bars?'마디':'초')+' ('+min+'–'+max+')</label><span class="spacer"></span><button class="accent">적용</button></form>');
+    $('lengthValue').select();
+    $('lengthForm').onsubmit=e=>{
+      e.preventDefault();
+      prefs[mode]=$('lengthValue').valueAsNumber;
+      lengths();draft();
+      close();
+    };
+  };
   lengths();
-  for (const id of ['promptDesc','revisionInput','jsonInput']) {
-    $(id).value = prefs[id] ?? (id==='promptDesc'?IDEA_PROMPTS.vocal:'');
-    $(id).oninput = draft;
+  for(const id of ['promptDesc','revisionInput','jsonInput']){
+    $(id).value=prefs[id]??(id==='promptDesc'?ideas.pop:'');
+    $(id).oninput=draft;
   }
   $('clearDesc').onclick=()=>{
     keepDescription();
@@ -511,30 +669,73 @@ function wireComposer() {
     $('promptDesc').focus();
   };
   $('inspire').onclick=()=>{
-    const choices=[...$('ideas').querySelectorAll('button')].filter(b=>IDEA_PROMPTS[b.dataset.key]!==$('promptDesc').value);
+    const choices=[...$('ideas').querySelectorAll('button')].filter(b=>ideas[b.dataset.key]!==$('promptDesc').value);
     choices[Math.floor(Math.random()*choices.length)].click();
   };
-  $('btnCopyPrompt').onclick = () => {
-    const lyrics=$('lyrics').value.trim();
-    const voice=prefs.kind==='music'?'보컬 없이 연주곡으로 만들어 줘.':
-      lyrics?'아래 가사를 순서대로 쓰고, 한 음절씩 보컬 트랙에 넣어 줘.\n'+lyrics:
-      prefs.kind==='song'?'한국어 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
-    const description=$('promptDesc').value.trim()||'여유로운 템포로 피아노 선율을 중심에 두고 작곡해 줘.';
-    copy(buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
-      compact:true,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true}));
+  $('btnCopyPrompt').onclick=()=>copy(buildRequest(false));
+  $('btnCopyRevision').onclick=()=>copy(buildRequest(true));
+  $('previewPrompt').onclick=()=>showText(buildRequest());
+  $('scoreCopy').onclick=()=>copy(JSON.stringify(compactScore(state.song)),'현재 곡의 전체 JSON을 복사했습니다.');
+  $('scope').onchange=()=>{scopeChanged();draft();};
+  $('playScope').onclick=()=>{
+    const part=state.timeline.sections[Number($('scope').value)-1];
+    if(!part)return;
+    if($('playScope').dataset.listening==='yes')return audio.stop(false);
+    audio.stop(false);audio.seek(part.start.sec);
+    audio.play(part);
+    $('playScope').dataset.listening='yes';
+    $('playScope').innerHTML=icon('pause');
   };
-  $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.',{compact:true,mixOnly:$('scope').value==='mix',section:Number($('scope').value)||null}));
-  for (const [id,action] of [['promptDesc','btnCopyPrompt'],['jsonInput','btnRenderJson'],['revisionInput','btnCopyRevision']]) {
+  $('review').onclick=review;
+  for (const [id,action] of [['promptDesc','btnCopyPrompt'],['lyrics','btnCopyPrompt'],['jsonInput','btnRenderJson'],['revisionInput','btnCopyRevision']]) {
     $(id).onkeydown=e=>{
       if(!e.isComposing && e.key==='Enter' && (e.ctrlKey||e.metaKey)){e.preventDefault();$(action).click();}
     };
   }
-  $('currentJson').onclick = () => { $('jsonInput').value=JSON.stringify(state.song); draft(); };
-  $('readJson').onclick = () => $('jsonFile').click();
-  $('clearJson').onclick = () => { $('jsonInput').value=''; draft(); $('jsonInput').focus(); };
-  $('btnRenderJson').onclick = () => openSong($('jsonInput').value,{play:true,save:true});
-  $('applyJson').onclick = () => openSong($('jsonInput').value);
-  $('btnCopyFeedback').onclick = () => copy(feedback);
+  function setReply(text){
+    input.value=text;
+    $('diagStrip').hidden=true;
+    draft();
+  }
+  function accept(play){
+    if(!input.value.trim()){input.focus();return;}
+    if(!openSong(input.value,{play,save:true})){
+      home.showPane('write');
+      $('diagStrip').scrollIntoView({block:'nearest'});
+    }else if(!play)toast('악보를 열었습니다.');
+  }
+  $('currentJson').onclick=()=>setReply(JSON.stringify(state.song));
+  $('readJson').onclick=()=>$('jsonFile').click();
+  $('clearJson').onclick=()=>{setReply('');input.focus();};
+  $('btnRenderJson').onclick=()=>accept(true);
+  $('applyJson').onclick=()=>accept(false);
+  $('btnPaste').onclick=async()=>{
+    const song=state.song, before=input.value;
+    let text='';
+    try {text=await navigator.clipboard.readText();} catch { /* Manual paste below. */ }
+    if(song!==state.song||before!==input.value||panel.open)return;
+    if(!text?.trim()){
+      input.focus();input.select();
+      toast('응답 칸에 직접 붙여넣고 Ctrl 또는 ⌘ + Enter를 누르세요.');
+      return;
+    }
+    setReply(text);
+    accept(true);
+  };
+  window.addEventListener('paste',e=>{
+    if(panel.open||document.body.dataset.page!=='create'||e.target.closest('input,textarea,select,[contenteditable]'))return;
+    const text=e.clipboardData?.getData('text/plain');
+    if(!text?.includes('{'))return;
+    e.preventDefault();
+    home.showPane('write');
+    setReply(text);
+    input.focus();
+    input.setSelectionRange(0,0);
+  });
+  $('btnCopyFeedback').onclick=()=>copy(feedback);
+  $('btnRenderJson').hidden=!input.value.trim();
+  $('applyJson').disabled=!input.value.trim();
+  $('clearJson').disabled=!input.value;
 }
 
 function readFile(id, action) {
@@ -560,7 +761,7 @@ async function init() {
   $('bpm').onchange = e=>edit(song=>{ song.bpm=e.target.valueAsNumber; });
   $('swing').onchange = e=>edit(song=>{ song.swing=e.target.valueAsNumber/100; });
   $('master').onclick = masterSettings;
-  home=createHome(state,{audio,openSong,editor,dialog,warn});
+  home=createHome(state,{audio,openSong,editor,dialog,warn,restoreWork,metadata});
   wireComposer();
   readFile('audioFile',importAudio);
   readFile('jsonFile',async file=>{
@@ -568,17 +769,17 @@ async function init() {
       const { unpackProject, MAX_PROJECT_BYTES } = await import('/v4-core/project-archive.js');
       if (file.size > MAX_PROJECT_BYTES) throw Error('프로젝트 ZIP은 최대 320 MiB입니다.');
       const { song, audioClips } = unpackProject(await file.arrayBuffer());
-      if (openSong(song,{clips:audioClips})) status('프로젝트 복원 · 오디오 '+audioClips.size+'개');
+      if (openSong(song,{clips:audioClips,save:true})) status('프로젝트 복원 · 오디오 '+audioClips.size+'개');
       return;
     }
     if (/\.midi?$/i.test(file.name)) {
       const {song,warnings} = importMidi(await file.arrayBuffer(),{title:file.name.replace(/\.midi?$/i,'')});
-      if (openSong(song) && warnings.length) dialog('MIDI 가져오기',`<ul>${warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`);
+      if (openSong(song,{save:true}) && warnings.length) dialog('MIDI 가져오기',`<ul>${warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`);
     } else {
       $('jsonInput').value=await file.text();
       composer('json');
       draft();
-      openSong($('jsonInput').value);
+      openSong($('jsonInput').value,{save:true});
     }
   });
   const bank = async file=>{ await audio.setBank(file); editor.redraw(); status('사운드폰트 변경 · '+state.bankName); };
@@ -596,21 +797,34 @@ async function init() {
     } else if (e.key==='Delete' && document.body.dataset.page==='edit') editor.deleteNote();
     else if (e.key==='Escape') $('shade').click();
   });
-  fetch('/v4-static-config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
+  const config=fetch('/v4-static-config.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
     state.installed=Boolean(cfg?.singer);
     if (cfg?.staticMode) document.querySelectorAll('[data-node-only]').forEach(el=>{el.hidden=true;});
   }).catch(()=>{});
+  const [rows,last]=await Promise.all([home.library.refresh('start'),lastSession(),config]);
+  if(state.song)return;
   const params=new URLSearchParams(location.search);
   const trial=params.get('trial');
   if(['park','harbor','breaks','moon','floor','park-before','harbor-before','drop','band'].includes(trial)){
     try {
       const file=await fetch('/v4/trials/'+trial+'.json');
-      if(file.ok && openSong(await file.text(),{render:true}))return;
+      if(file.ok && openSong(await file.text(),{render:true,temporary:true})){
+        if(matchMedia('(max-width:860px)').matches)home.showPane('listen');
+        return;
+      }
     } catch { /* Use the default project when offline. */ }
     toast('실험 악보를 불러오지 못했습니다.');
   }
   const name = params.get('song');
-  const first = STUDIO_PRESETS.find(p=>p.id===name) ?? STUDIO_PRESETS.find(p=>p.id==='letters');
-  openSong(first.song,{render:true});
+  if(!name){
+    const previous=rows?.find(w=>w.id===last?.workId)??rows?.[0];
+    if(last?.song&&!last.workId&&!last.song.tracks?.some(t=>t.engine==='audio')&&
+       (!previous||last.stamp>=previous.savedAt) && openSong(last.song))return;
+    if(previous && await restoreWork(previous,{restoreText:false}))return;
+  }
+  const first=STUDIO_PRESETS.find(p=>p.id===name)??STUDIO_PRESETS.find(p=>p.id==='letters');
+  if(name) home.library.tab('demo');
+  openSong(first.song,{render:true,demoId:first.id.replace('sample-','')});
+  if(name&&matchMedia('(max-width:860px)').matches)home.showPane('listen');
 }
 init().catch(warn);

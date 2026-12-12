@@ -52,14 +52,22 @@ const golden = {
   ],
 };
 
+// The UI may append lyrics verbatim. Never use words inside the lyrics
+// to infer genre or to overrule a separate "instrumental" selection.
+const brief=description=>description.split('곡 유형은 다음 지시를 우선해 줘.')[0];
+function wantsVocal(description) {
+  const choice=description.split('곡 유형은 다음 지시를 우선해 줘.');
+  const decision=choice.length>1?choice.at(-1).trim().split('\n')[0]:description;
+  if(/보컬\s*없|가사\s*없|연주곡|instrumental|no vocals?/iu.test(decision))return false;
+  return /보컬|가사|노래|가창|목소리|보카로|가수|\bsing(?:er|ing)?\b|vocals?\b|lyrics?\b/iu.test(decision) ||
+    identifyGenre(brief(description))?.id==='vocal-synth';
+}
 function exampleFor(description) {
-  const decision=description.split('곡 유형은 다음 지시를 우선해 줘.').at(-1);
-  const vocal=!/보컬\s*없|가사\s*없|연주곡|instrumental|no vocals?/iu.test(decision) &&
-    /보컬|가사|노래|가창|\bsing(?:er|ing)?\b|vocals?\b|lyrics?\b/iu.test(decision);
+  const vocal=wantsVocal(description);
   // Keep the acid example for explicit electronic briefs. For a general
   // request demonstrate a smaller, acoustic arrangement and a clear handoff.
   const song=structuredClone(golden);
-  if (!/트랜스|테크노|브레이크비트|하우스|303|909|acid|trance|techno|edm|breakbeat|house/iu.test(description)) {
+  if (!/트랜스|테크노|브레이크비트|하우스|303|909|acid(?![\s-]?3(?:09|10))|trance|techno|edm|breakbeat|house/iu.test(brief(description))) {
     song.tracks = [
       {id:'beat',engine:'sf2',preset:'sf2_drums_standard',volume:-12},
       {id:'saw',label:'피아노',engine:'sf2',preset:'grand_piano',volume:-10,pan:-.14,reverbSend:.24},
@@ -142,7 +150,7 @@ const patternRules = [
 ];
 
 function direction(description) {
-  const g=identifyGenre(description);
+  const g=identifyGenre(brief(description));
   return g ? 'genre="' + g.id + '" 권장. ' + g.tip : 'genre에 장르 이름을 쓰고 도입의 동기를 끝에서 변주하세요.';
 }
 const driveRule='트랙 최상위 driveMode는 "classic"|"tape"|"overdrive"|"distortion"|"fuzz", drive와 punch는 0~1. 예를 들어 “기타 fuzz 0.72”는 기타 트랙에 "driveMode":"fuzz","drive":0.72. punch는 어택 강조. 장르 지침은 사용자 설명과 충돌하지 않을 때만 사용하세요.';
@@ -151,9 +159,8 @@ const phraseRule='리듬을 그대로 복사해 전곡을 채우지 마세요. 1
 const loopRule='반복하는 반주는 음표 배열 대신 {"loop":1,"events":[[0,36,1,0.96],[4,38,1,0.84],[10,36,1,0.79],[12,38,1,0.9]],"last":[[0,36,1,0.93],[4,38,1,0.8],[8,38,1,0.6],[10,38,1,0.74]]} 가능. loop는 반복 단위 마디 수(패턴 길이의 약수)입니다. events는 단위 안의 음표 배열입니다. 선택 속성 last가 있으면 마지막 한 번만 이를 대신 연주합니다. loop:1이면 events와 last 모두 step 0~15, step+len≤16. 다른 트랙에도 쓸 수 있습니다.';
 function compactPrompt(description, length, includeExample) {
   // Choose a single relevant guide, including an explicit instrumental override.
-  const vocal = exampleFor(description).tracks.some(t=>t.engine === 'vocal') ||
-    (identifyGenre(description)?.id==='vocal-synth' && !/보컬\s*없이|연주곡|instrumental/i.test(description));
-  const genre=identifyGenre(description)?.id;
+  const vocal=wantsVocal(description);
+  const genre=identifyGenre(brief(description))?.id;
   const example=guideScore(genre,vocal);
   return [
     'ACID310에서 바로 고칠 수 있는 독창적인 악보 한 곡을 쓰세요. ' + length,

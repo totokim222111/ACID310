@@ -4,7 +4,7 @@ import { $, bindFields, bindMix, changeInstrument, clamp, color, drumName, esc, 
   instrumentOptions, msButtons, option, pitchName, slider } from './studio-ui.js';
 
 const rowHeight = 17;
-const names = { volume:'음량 (dB)', pan:'팬', reverbSend:'리버브', delaySend:'딜레이', chorusSend:'코러스',
+const names = { tightness:'드럼 길이 줄이기', volume:'음량 (dB)', pan:'팬', reverbSend:'리버브', delaySend:'딜레이', chorusSend:'코러스',
   drive:'드라이브', punch:'어택 강조', sidechain:'사이드체인', filterCutoff:'필터 컷오프', filterResonance:'공진',
   vibrato:'비브라토', breath:'숨소리', tone:'톤', cutoff:'컷오프', resonance:'공진' };
 

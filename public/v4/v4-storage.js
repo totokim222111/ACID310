@@ -1,3 +1,5 @@
+import { discardMedia } from './local-media.js';
+
 // Retain storage keys for in-place upgrades from v4.
 // 1. IndexedDB work history (past LLM JSON songs + prompts, with localStorage fallback)
 // 2. localStorage prompt/editor draft auto-save
@@ -56,7 +58,8 @@ function loadFallbackWorks() {
 }
 
 function saveFallbackWorks(list) {
-  try { localStorage.setItem(FALLBACK_WORKS_KEY, JSON.stringify(list.slice(0, MAX_WORKS))); } catch {}
+  try { localStorage.setItem(FALLBACK_WORKS_KEY, JSON.stringify(list.slice(0, MAX_WORKS))); }
+  catch { throw Error('브라우저에 저장할 공간이 없습니다. 악보나 ZIP을 내려받으세요.'); }
 }
 
 export async function listSavedWorks() {
@@ -85,7 +88,7 @@ export async function saveWorkRecord(record) {
   const fingerprint = record.fingerprint || hashString(`${record.title || ''}|${canonical}`);
   const now = Date.now();
   const existing = await listSavedWorks();
-  const match = existing.find((w) => w.fingerprint === fingerprint);
+  const match = existing.find((w) => w.fingerprint === fingerprint && w.jsonText===canonical);
   const entry = {
     id: match?.id || `w_${now}_${Math.random().toString(36).slice(2, 7)}`,
     fingerprint,
@@ -100,6 +103,10 @@ export async function saveWorkRecord(record) {
     promptDesc: (record.promptDesc || '').slice(0, 12000),
     lyrics: (record.lyrics || '').slice(0, 20000),
     kind: record.kind ?? 'auto',
+    revisionInput: (record.revisionInput||'').slice(0,12000),
+    genre: record.genre ?? '',cover:record.cover??'',
+    lengthMode: record.lengthMode,seconds:record.seconds,requestedBars:record.requestedBars,
+    hasAudio:Boolean(record.hasAudio),
     jsonText: canonical,
     source: record.source || 'llm',
     savedAt: now,
@@ -109,10 +116,11 @@ export async function saveWorkRecord(record) {
   if (!db) {
     const next = [entry, ...existing.filter((w) => w.id !== entry.id)].slice(0, MAX_WORKS);
     saveFallbackWorks(next);
+    for(const old of existing)if(!next.some(w=>w.id===old.id))discardMedia(old.id);
     return entry;
   }
 
-  return new Promise((resolve) => {
+  return new Promise((resolve,reject) => {
     try {
       const tx = db.transaction(STORE_WORKS, 'readwrite');
       const store = tx.objectStore(STORE_WORKS);
@@ -124,11 +132,12 @@ export async function saveWorkRecord(record) {
           store.delete(old.id);
         }
       }
-      tx.oncomplete = () => resolve(entry);
-      tx.onerror = () => resolve(entry);
-    } catch {
-      resolve(entry);
-    }
+      tx.oncomplete = () => {
+        for(const old of allAfter.slice(MAX_WORKS))discardMedia(old.id);
+        resolve(entry);
+      };
+      tx.onerror=tx.onabort=()=>reject(Error('악보를 저장하지 못했습니다. JSON이나 ZIP을 내려받으세요.'));
+    } catch(error) {reject(error);}
   });
 }
 
@@ -152,7 +161,7 @@ export async function deleteWorkRecord(id) {
 
 export async function clearAllWorks() {
   const db = await openDb();
-  saveFallbackWorks([]);
+  try { saveFallbackWorks([]); } catch { /* IndexedDB can still work */ }
   if (!db) return;
   return new Promise((resolve) => {
     try {

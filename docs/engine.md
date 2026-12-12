@@ -48,6 +48,8 @@
 ```sh
 ACID310_RENDER_TEST=1 npm test
 python3 scripts/verify-studio-ui.py
+# 실행 중인 개발 서버 또는 Pages에 연결
+python3 scripts/verify-workflow.py http://127.0.0.1:3100/
 npm run build:pages
 python3 scripts/render-v4-headless.py --json public/v4/first-snow.json --static-dir dist-pages --out-dir renders --name snow --format wav --analyze
 ffmpeg -hide_banner -i renders/snow.wav -af ebur128=peak=true -f null -

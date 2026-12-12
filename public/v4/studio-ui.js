@@ -15,6 +15,16 @@ export const time = sec => {
   return `${String(Math.floor(tenths / 600)).padStart(2, '0')}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
 };
 const paths = {
+  file:'M5 2.8h9l5 5v13.4H5ZM14 3v5h5M8.5 12h7M8.5 16h5',
+  paste:'M8 5H4v16h16V5h-4M9 3h6l1 4H8zM8 11h8m-8 4h8',
+  photo:'M3 4h18v16H3zM3 16l6-6 7 7m-3-3 3.5-3.5 4.5 4.6M14.5 8a.75.75 0 1 1-1.5 0 .75.75 0 1 1 1.5 0',
+  inspect:'M3 5h10M3 10h6m-6 5h3m13-1.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0Zm-1.2 3.2L22 21',
+  search:'M17.7 10.5a7.2 7.2 0 1 1-14.4 0 7.2 7.2 0 1 1 14.4 0ZM16 16l5 5',
+  shuffle:'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.2 0 3.6-1.8 5-3.7M14 9.7C15.6 7.8 17 6 19 6h2m-3-3 3 3-3 3',
+  check:'M4 12.5 9.2 18 20 6',
+  expand:'M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7',
+  controls:'M2 8h3l1.4-4.4L10 20l3-15 2.4 10L18 8h4',
+  more:'M5 12h.1m6.9 0h.1m6.9 0h.1',
   diagonal:'M6 18 18 6M6 6h12v12',
   help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 0 1 6 0c0 2.5-3 2.5-3 5m0 3v.1',
   xCircle:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0m-13-3 6 6m-6 0 6-6',
@@ -28,8 +38,8 @@ const paths = {
   left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',
   volume:'M3 9h4l5-4v14l-5-4H3Zm13-.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13',
   mute:'M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m-5 0 5-5',
-  copy: 'M11 9h8q2 0 2 2v8q0 2-2 2h-8q-2 0-2-2v-8q0-2 2-2ZM5 15q-2 0-2-2V5q0-2 2-2h8q2 0 2 2',
-  folder: 'M2 17V6q0-2 2-2h5l3 3h8q2 0 2 2v8q0 2-2 2H4q-2 0-2-2Z',
+  copy:'M8 8h12v13H8zM4 16V3h11',
+  folder:'M2.5 19V5H10l2.5 3h9v11zM3 10.5h18',
   down: 'm6 9 6 6 6-6',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   redo: 'm15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',

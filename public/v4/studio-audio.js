@@ -1,3 +1,4 @@
+import { cachedRender, keepRender } from './local-media.js';
 import { loadPrint } from './prints.js';
 import { splitPerformance } from '/v4-core/recordings.js';
 import { isDrumTrack, SF2_PRESETS } from '/v4-core/v4-catalog.js';
@@ -74,7 +75,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
   let pending, bankLoading, bankReady = false, customBank = false;
   let preview, previewCache;
   let generation = 0, controller;
-  let playTicket = 0;
+  let playTicket = 0, starting = false;
   let overview;
   const canvas = $('scopeCanvas');
   const pen = canvas.getContext('2d');
@@ -85,12 +86,13 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
 
   function controls() {
     $('btnPlay').disabled = !s.song;
-    $('btnPlay').innerHTML = icon(source ? 'pause' : 'play');
-    $('btnPlay').setAttribute('aria-label', source ? '일시 정지' : '재생');
+    const active=Boolean(source)||starting;
+    $('btnPlay').innerHTML = icon(active ? 'pause' : 'play');
+    $('btnPlay').setAttribute('aria-label', active ? '일시 정지' : '재생');
     $('btnLoop').setAttribute('aria-pressed',s.loop);
     $('sectionLoop').setAttribute('aria-pressed',s.loopSection !== null);
     $('render').disabled = Boolean(pending);
-    onControls?.(Boolean(source));
+    onControls?.(active);
   }
   function paint(sec) {
     if (!s.timeline) return;
@@ -152,6 +154,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
   function stop(reset=true) {
     stopAudition();
     playTicket++;
+    starting=false;
     if (source) {
       cancelAnimationFrame(raf);
       source.onended = null;
@@ -255,7 +258,12 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     const request = controller = new AbortController();
     let res;
     if (quick && !customBank && s.singer==='auto') {
-      try { res=await loadPrint(s.song,request.signal); }
+      if(s.workId) {
+        try { res=await cachedRender(s.song,s.installed,request.signal); }
+        catch { /* Preview storage is optional. */ }
+      }
+      if(generation!==version)return;
+      try { res??=await loadPrint(s.song,request.signal); }
       catch { /* Cache / codec failure falls back to the editable engine. */ }
       if(generation!==version)return;
     }
@@ -285,7 +293,15 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       sf2:s.bankName,tracks:s.song.tracks.length,status:$('renderStatus').textContent,
     };
     onReady(res);
+    rememberPreview();
     return res;
+  }
+  const persisted=new WeakSet();
+  function rememberPreview() {
+    const res=s.render;
+    if(!res||res.quick||!s.workId||persisted.has(res)||customBank||s.singer!=='auto')return;
+    persisted.add(res);
+    keepRender(s.song,res,s.installed,s.workId).catch(()=>persisted.delete(res));
   }
   function render(quick=false) {
     if (s.render && (quick||!s.render.quick)) return Promise.resolve(s.render);
@@ -304,14 +320,18 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     }
     return pending;
   }
-  async function play() {
+  async function play(excerpt=null) {
     if (!s.song) return;
     stop(false);
     const ticket = playTicket;
+    starting=true;
+    controls();
     try {
       ctx ??= new AudioContext({sampleRate:48000});
       const [res] = await Promise.all([render(true),ctx.resume()]);
-      if (!res || ticket!==playTicket) return;
+      if (ticket!==playTicket) return;
+      starting=false;
+      if (!res) { controls(); return; }
       if (!buffer) {
         const solo=s.monitorVocal && res.vocalStem;
         buffer=audioBuffer(solo||res.master,res.sampleRate);
@@ -330,16 +350,20 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       // Meter the mastered samples before the optional listening attenuation.
       source = ctx.createBufferSource();
       source.buffer = buffer;
-      source.loop = s.loop || s.loopSection!==null;
+      source.loop = !excerpt && (s.loop || s.loopSection!==null);
       source.loopStart = start;
       source.loopEnd = end;
       analyser = ctx.createAnalyser();
       analyser.fftSize = samples.length;
       source.connect(analyser).connect(speakers());
-      source.onended = () => stop();
+      source.onended = () => {
+        stop(!excerpt);
+        if(excerpt)seek(excerpt.start.sec);
+      };
       const when = ctx.currentTime+.015;
       startTime = when-s.offset;
-      source.start(when,s.offset);
+      if(excerpt) source.start(when,excerpt.start.sec,excerpt.end.sec-excerpt.start.sec);
+      else source.start(when,s.offset);
       controls();
       frame();
     } catch (err) { stop(false); onError(err); }
@@ -413,7 +437,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     const bytes = encodeStereoWav(...channels,result.sampleRate,depth);
     download(song, bytes, 'audio/wav', (stem?'-'+stem:'')+'.wav');
   }
-  $('btnPlay').onclick = () => source ? stop(false) : play();
+  $('btnPlay').onclick = () => source||starting ? stop(false) : play();
   $('btnStop').onclick = () => stop();
   $('rewind').onclick = () => seek(range()[0]);
   $('btnLoop').onclick = () => {
@@ -425,5 +449,5 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
   $('seek').oninput = e => seek(e.target.valueAsNumber/100*s.timeline.durationSec);
   $('render').onclick = () => { invalidate(); render(); };
   globalThis.__acid309Export = exportFile;
-  return { stop,play,seek,monitor,setVolume,loopSection,audition,stopAudition,invalidate,paint,render,setBank,exportFile };
+  return { stop,play,seek,monitor,rememberPreview,setVolume,loopSection,audition,stopAudition,invalidate,paint,render,setBank,exportFile };
 }
