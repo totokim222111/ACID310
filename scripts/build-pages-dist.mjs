@@ -29,6 +29,7 @@ function copyTree(src, dst, filterFn = () => true) {
 
 // 1. Copy static web assets (skip raw >25MiB .sf2 and test-harness.html)
 fs.copyFileSync(path.join(ROOT, 'public/index.html'), path.join(DIST, 'index.html'));
+copyTree(path.join(ROOT, 'public/blind'), path.join(DIST, 'blind'));
 copyTree(path.join(ROOT, 'public/fonts'), path.join(DIST, 'fonts'));
 copyTree(path.join(ROOT, 'public/css'), path.join(DIST, 'css'));
 copyTree(path.join(ROOT, 'public/v4'), path.join(DIST, 'v4'), (full, entry) => {

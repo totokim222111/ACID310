@@ -2,6 +2,12 @@
 
 작곡 요청문, 악기 검색, 악보 검증, MIDI 가져오기와 JSON·MIDI·USTX만 내보내는 작업은 Node.js 22 이상으로 실행할 수 있다. 오디오와 openDAW 프로젝트를 만들 때만 Python 3.10 이상과 Playwright, Chromium이 필요하다. 웹과 같은 소스 트리의 렌더러를 사용한다. 정적 사이트 배포나 온라인 계정은 필요 없다.
 
+## 터미널에서 같은 도구 사용
+
+[공용 작곡 스킬](../skills/acid310-music/SKILL.md)을 참고한다. MCP 클라이언트를 쓰지 않을 때는 같은 인자 객체를 UTF-8 파일에 넣고 `node bin/acid310-cli.mjs validate request.json`으로 한 번 호출한다. 예컨대 `request.json`이 `{"preset_id":"letters"}`이면 샘플 악보를 검사한다. 마지막 인자 `-`는 표준 입력이다. `spec`, `catalog`, `validate`, `render`, `stems`가 모두 같은 검증과 경로 제한을 적용한다.
+
+기본 연결을 309에서 바꿀 때는 MCP 서버 이름과 진입점을 함께 `acid310`, `bin/acid310-mcp.mjs`로 바꾸고 새 세션을 연다. 세 도구 이름에 의존하는 환경은 이 저장소의 `bin/acid309-v4-mcp.mjs` 호환 진입점도 쓸 수 있다. 악보의 버전 문자열은 유지한다.
+
 ## 세션 열기
 
 `acid310_spec`에 `{"mode":"preset","preset_id":"pressure"}`를 보내면 〈과부하〉의 악보를 받는다. 다른 세션 ID는 `letters`, `shallows`, `paper-moon`, `carousel`이다. `acid310_render`에도 같은 `preset_id`를 지정할 수 있다. 가창은 [로컬 가수](vocals.md)를 설정해 새로 합성할 수 있다.

@@ -1,8 +1,8 @@
-# ACID310 1.6
+# ACID310 1.6.1
 
 **말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
-[웹에서 열기](https://acid310.pages.dev/) · [시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [검증](docs/engine.md)
+[웹에서 열기](https://acid310.pages.dev/) · [블라인드 청취](https://acid310.pages.dev/blind/) · [시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [검증](docs/engine.md)
 
 ![왼쪽에는 곡 설명과 LLM 응답, 오른쪽에는 강 건너 편지의 파형과 곡 목록](docs/create.png)
 

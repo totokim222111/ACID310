@@ -1,0 +1,25 @@
+---
+name: acid310-music
+description: Compose and edit original scores, songs, BGM, loops and Korean singing in ACID310. Render local WAV, MP3, MIDI, stems and OpenUtau projects, including earlier ACID-309 v4 JSON. Use for music, not spoken dialogue.
+---
+
+# ACID310 음악 작업
+
+작곡의 원본은 음표·템포·가사·편곡을 고칠 수 있는 JSON 악보다. 작업한 프로젝트에 원본과 결과를 함께 남긴다. 새 곡은 `acid310.v1`로 작성하고, 사용자의 기존 `acid309.v4`는 버전을 임의로 바꾸지 않고 연다.
+
+## 작곡
+
+- 현재 엔진의 `acid310_spec`에 `description`과 `bars` 또는 `target_seconds`를 전한다. 출력된 규격과 장르별 예를 읽고 사용자의 요구에 맞는 곡을 직접 쓴다. `compact:false`는 전체 규격이다. 악기 이름과 범위는 `acid310_catalog`에서 확인한다.
+- 한 마디는 16스텝이다. 리듬·악센트·화성·쉼표로 기억나는 동기를 만들고 구간에 따라 밀도와 음역, 응답 악기를 바꾼다. 고정 반주에는 `loop`와 `last`, 화성을 공유하는 성부에는 `harmony`를 고려한다. 왜곡이 중요한 곡은 트랙에 `driveMode`와 `drive`를 함께 쓴다.
+- 한국어 노래는 한 음에 한 음절을 배치하고, 이어 부를 음과 숨을 들이킬 지점을 구분한다. `singer:"chiaki"`로 로컬 합성을 요청하고 실제 결과의 `singers`를 확인한다. CHiAKi 가창 공개 시 **Vocal: CHiAKi (DiffSinger)** 를 표기한다. 캐릭터 대사에는 쓰지 않는다.
+- `acid310_validate`에 `json_path` 또는 `json_text`를 보내 `valid`, 경고, `review.hints`를 확인한다. 반복, 어색한 음역, 마지막 음, 호흡을 의도와 대조한다.
+- `acid310_render`에 같은 악보와 `out_dir`, `formats:["json","midi","wav24","mp3"]`, `bitrate:320`, `analyze:true`를 용도에 맞게 지정한다. 가창은 `ustx`, 분리 믹싱은 `acid310_stems`의 `mode:"track"`이 유용하다. `.od`에는 openDAW 트랙만 담긴다. 공유할 때 절대 경로 링크를 제공한다.
+- 청취 가능한 환경에서는 주제, 밀집 구간, 전환과 엔딩을 들어본다. 킥·저역 충돌, 보컬 명료도, 플랫한 전개와 반복을 다듬고 수정한 구간을 다시 듣는다. 측정값과 청취 결과는 구분한다.
+
+## 다시 고치기
+
+`acid310_spec`에 `mode:"revise"`, `json_path`, `revision_request`를 보낸다. 특정 구간은 1부터 세는 `section`을, 음표를 유지한 믹스 수정은 `mix_only:true`를 쓴다. 응답에 맞춰 `base`를 보존한 수정 JSON을 쓰고, 원본과 함께 `edit_text`로 검증하고 새 이름으로 저장한다. 이전 곡을 덮어쓰지 않는다.
+
+## MCP가 연결되지 않은 경우
+
+로컬 저장소의 `node bin/acid310-cli.mjs spec request.json`으로 같은 도구를 한 번 호출한다. 두 번째 인자는 악보가 아니라 MCP 인자 객체를 담은 UTF-8 파일이다. 예를 들어 `{"json_path":"song.json"}`을 넣고 `validate`를 호출할 수 있다. 렌더는 로컬 Python과 Playwright를 쓴다. Windows에서는 사용자 환경의 격리 실행 지침을 지킨다. [웹 스튜디오](https://acid310.pages.dev/)와 [MCP 문서](https://github.com/totokim222111/ACID310/blob/main/docs/mcp.md)에서 같은 악보를 사용할 수 있다.

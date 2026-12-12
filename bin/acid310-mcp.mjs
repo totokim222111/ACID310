@@ -346,6 +346,14 @@ async function callTool(which, args, signal, defaultCompact) {
   return reply({ ...result, warnings: [...new Set([...diagnostics.warnings, ...(result.warnings ?? [])])] });
 }
 
+// A single call for command line clients. Use exactly the MCP input checks and paths.
+export function runOnce(name, args, signal = new AbortController().signal) {
+  const def = definitions(false).find(tool => tool.name === 'acid310_' + name);
+  if (!def) throw Error('Expected spec, catalog, validate, render or stems.');
+  checkType(args, def.inputSchema, 'arguments');
+  return callTool(name, args, signal, true);
+}
+
 export function startMcp({ legacy = false } = {}) {
   const tools = definitions(legacy);
   const serverInfo = { name: legacy ? 'acid309' : 'acid310', version };

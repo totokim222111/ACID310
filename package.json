@@ -1,6 +1,6 @@
 {
   "name": "acid310",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "ACID310 • prompt-based composition, sampled instruments, Korean singing and local MCP rendering",
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -15,6 +15,7 @@
   "bin": {
     "acid309": "./bin/acid309.js",
     "acid309-v4-mcp": "./bin/acid309-v4-mcp.mjs",
+    "acid310": "./bin/acid310-cli.mjs",
     "acid310-mcp": "./bin/acid310-mcp.mjs"
   },
   "scripts": {

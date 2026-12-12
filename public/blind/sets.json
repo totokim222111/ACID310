@@ -1,0 +1,274 @@
+[
+  {
+    "edition": "f28839e357f1b8",
+    "id": "songs",
+    "note": "같은 장르의 두 곡 중 다시 듣고 싶은 쪽을 고르세요.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "d1d39af2a47aaa",
+        "items": [
+          "07385f0088a9b5186aa4",
+          "6db590c60a9653549b0b"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 30,
+        "id": "b01589423f06a9",
+        "items": [
+          "020a4a413c57ea7b703a",
+          "abcb6d25015a358786e5"
+        ],
+        "title": "발레아릭 트랜스"
+      },
+      {
+        "duration": 30,
+        "id": "1bae20ed2ba7c6",
+        "items": [
+          "255292cfe6855d4568b6",
+          "df400b706c7c618a40db"
+        ],
+        "title": "빅비트"
+      },
+      {
+        "duration": 30,
+        "id": "c47fe9f07e7cf5",
+        "items": [
+          "3fe53274ed8930eb1b91",
+          "b3e82fea93664dfa2581"
+        ],
+        "title": "한국어 보컬"
+      },
+      {
+        "duration": 30,
+        "id": "1607c89c516fb3",
+        "items": [
+          "de93d9e7826b5f28b751",
+          "ff25182e3159a4982311"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "장르별 작곡"
+  },
+  {
+    "edition": "414bc625ffdb36",
+    "id": "writing3",
+    "note": "같은 주제로 두 곡을 만들었습니다. 주제의 변화와 전개를 비교해 보세요.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "f66d2853cbd8a3",
+        "items": [
+          "6db590c60a9653549b0b",
+          "e17d067e531c219b1a70"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 30,
+        "id": "3f9f16e5d606f3",
+        "items": [
+          "abcb6d25015a358786e5",
+          "f6a094612cca26ecf965"
+        ],
+        "title": "발레아릭 트랜스"
+      },
+      {
+        "duration": 30,
+        "id": "f0e096515cdef8",
+        "items": [
+          "255292cfe6855d4568b6",
+          "9a02351af000ce21a20d"
+        ],
+        "title": "빅비트"
+      },
+      {
+        "duration": 30,
+        "id": "6295b50213b0ed",
+        "items": [
+          "3fe53274ed8930eb1b91",
+          "a0edeba6dd138fd1fa66"
+        ],
+        "title": "한국어 보컬"
+      },
+      {
+        "duration": 30,
+        "id": "430ad6bcdf1a94",
+        "items": [
+          "806ca54d1196d63e92b7",
+          "ff25182e3159a4982311"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "작곡 요청문 3·4차"
+  },
+  {
+    "edition": "d6566b136e7cbf",
+    "id": "writing1",
+    "note": "같은 주제로 두 곡을 만들었습니다. 주제의 변화와 전개를 비교해 보세요.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "f63ee9547c32a0",
+        "items": [
+          "2d27bf2a4bc6085b84e0",
+          "6d76d2d40818c6bc9501"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 30,
+        "id": "177eeee83d4ddf",
+        "items": [
+          "51cdfb024f1711e60767",
+          "d028bcd1ecf42668f5fb"
+        ],
+        "title": "발레아릭 트랜스"
+      },
+      {
+        "duration": 30,
+        "id": "bd2bc5f5d349b4",
+        "items": [
+          "43d8fedfcac71e04180a",
+          "5290e80bc5190aecf699"
+        ],
+        "title": "빅비트"
+      },
+      {
+        "duration": 30,
+        "id": "3193d170c18aa4",
+        "items": [
+          "22ad6763dc744fdf77db",
+          "edf0a57b7a0a81924684"
+        ],
+        "title": "한국어 보컬"
+      },
+      {
+        "duration": 30,
+        "id": "601b4133eff26d",
+        "items": [
+          "65ee3a4c58bbc21b9df3",
+          "ee41681fb11160711a3b"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "작곡 요청문 1·2차"
+  },
+  {
+    "edition": "15bfa4d0808dcc",
+    "id": "edits",
+    "note": "악보 일부 또는 믹서만 달라집니다. 같은 위치에서 전환할 수 있습니다.",
+    "pairs": [
+      {
+        "duration": 10,
+        "id": "38bc67eca2bb7a",
+        "items": [
+          "21b9a9b040caf238906c",
+          "b129b82817e04e296e0d"
+        ],
+        "title": "마지막 후렴"
+      },
+      {
+        "duration": 30,
+        "id": "5a424252b859ee",
+        "items": [
+          "76c40adada2ca55e0742",
+          "ebae5c20561830b92eef"
+        ],
+        "title": "건반과 플루트"
+      }
+    ],
+    "title": "구간 수정과 믹스"
+  },
+  {
+    "edition": "c0e3e90614c454",
+    "id": "original",
+    "note": "같은 ACID309 악보의 재생 차이입니다. 차이가 작으면 ‘비슷함’을 골라도 됩니다.",
+    "pairs": [
+      {
+        "duration": 24,
+        "id": "62561bc0926512",
+        "items": [
+          "27e3d796b059175f9d43",
+          "ae0ab001c9efe7747efc"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 24,
+        "id": "01391e5a2a24f4",
+        "items": [
+          "6777ccb1b6af7e94c9fc",
+          "d7ff728386b72398f646"
+        ],
+        "title": "트랜스"
+      },
+      {
+        "duration": 24,
+        "id": "0478d8a71fd709",
+        "items": [
+          "1397ce6d7001b7ebf964",
+          "c9fc3373da35e831fb0d"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "이전 악보 ①"
+  },
+  {
+    "edition": "645b6cddc534b5",
+    "id": "recall",
+    "note": "같은 ACID309 악보의 재생 차이입니다. 차이가 작으면 ‘비슷함’을 골라도 됩니다.",
+    "pairs": [
+      {
+        "duration": 24,
+        "id": "1c77d5bfed988d",
+        "items": [
+          "ae0ab001c9efe7747efc",
+          "be3710478d3f410f5a13"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 24,
+        "id": "830120453a1960",
+        "items": [
+          "5c13424f3365bebf19ba",
+          "d7ff728386b72398f646"
+        ],
+        "title": "트랜스"
+      },
+      {
+        "duration": 24,
+        "id": "df9319141bfca0",
+        "items": [
+          "1397ce6d7001b7ebf964",
+          "cd39ed7793c0322c672d"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "이전 악보 ②"
+  },
+  {
+    "edition": "536d53af44c0e5",
+    "id": "vocal",
+    "note": "같은 선율에 가창 처리를 다르게 적용했습니다. 발음과 호흡을 비교해 보세요.",
+    "pairs": [
+      {
+        "duration": 10,
+        "id": "71d61a474e9899",
+        "items": [
+          "b1086a47f39312ef6602",
+          "cec3755a5ab3f56d62f3"
+        ],
+        "title": "한국어 독창"
+      }
+    ],
+    "title": "가창"
+  }
+]

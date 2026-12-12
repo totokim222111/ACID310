@@ -1,0 +1,376 @@
+{
+  "020a4a413c57ea7b703a": {
+    "by": "스튜디오 편곡 · 1.6",
+    "full": "/v4/listen/shallows.mp3",
+    "gain": -5.46,
+    "lufs": -17.0,
+    "offset": 71,
+    "score": "/?song=shallows",
+    "title": "물빛이 걷힐 때",
+    "truePeak": -6.88
+  },
+  "07385f0088a9b5186aa4": {
+    "by": "스튜디오 편곡 · 1.6",
+    "full": "/v4/listen/letters.mp3",
+    "gain": -2.55,
+    "lufs": -17.0,
+    "offset": 16,
+    "score": "/?song=letters",
+    "title": "강 건너 편지",
+    "truePeak": -4.09
+  },
+  "1397ce6d7001b7ebf964": {
+    "by": "ACID309 v4",
+    "gain": -8.05,
+    "lufs": -16.99,
+    "offset": 3,
+    "score": "/blind/scores/2.json",
+    "title": "샘플 C",
+    "truePeak": -8.67
+  },
+  "21b9a9b040caf238906c": {
+    "by": "Sol · 마지막 후렴 수정",
+    "full": "/v4/trials/drop.mp3",
+    "gain": -3.3,
+    "lufs": -17.0,
+    "offset": 48,
+    "score": "/?trial=drop",
+    "title": "Harbor Before Dawn",
+    "truePeak": -4.47
+  },
+  "22ad6763dc744fdf77db": {
+    "by": "Sol · 요청문 2차",
+    "gain": -2.71,
+    "lufs": -17.0,
+    "offset": 10,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/2/moon.json",
+    "title": "달아 여기",
+    "truePeak": -3.93
+  },
+  "255292cfe6855d4568b6": {
+    "by": "Sol · 요청문 4차",
+    "full": "/v4/trials/breaks.mp3",
+    "gain": -1.91,
+    "lufs": -17.0,
+    "offset": 16,
+    "score": "/?trial=breaks",
+    "title": "과부하 차단기",
+    "truePeak": -3.06
+  },
+  "27e3d796b059175f9d43": {
+    "by": "310 초기판 1.2",
+    "gain": -7.55,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/0.json",
+    "title": "샘플 A",
+    "truePeak": -8.61
+  },
+  "2d27bf2a4bc6085b84e0": {
+    "by": "Luna · 요청문 2차",
+    "gain": -3.04,
+    "lufs": -16.99,
+    "offset": 17,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/2/park.json",
+    "title": "다리 위의 마지막 빛",
+    "truePeak": -4.23
+  },
+  "3fe53274ed8930eb1b91": {
+    "by": "Sol · 요청문 4차",
+    "full": "/v4/trials/moon.mp3",
+    "gain": -2.55,
+    "lufs": -17.0,
+    "offset": 10,
+    "score": "/?trial=moon",
+    "title": "달을 쫓아",
+    "truePeak": -3.72
+  },
+  "43d8fedfcac71e04180a": {
+    "by": "Sol · 요청문 1차",
+    "gain": -1.98,
+    "lufs": -17.01,
+    "offset": 16,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/breaks.json",
+    "title": "콘크리트 경보",
+    "truePeak": -3.69
+  },
+  "51cdfb024f1711e60767": {
+    "by": "Luna · 요청문 2차",
+    "gain": -2.3,
+    "lufs": -17.0,
+    "offset": 21,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/2/harbor.json",
+    "title": "새벽의 만조",
+    "truePeak": -4.16
+  },
+  "5290e80bc5190aecf699": {
+    "by": "Sol · 요청문 2차",
+    "gain": -1.02,
+    "lufs": -17.0,
+    "offset": 16,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/2/breaks.json",
+    "title": "절단 주파수",
+    "truePeak": -4.14
+  },
+  "5c13424f3365bebf19ba": {
+    "by": "310 호환 재생 1.6",
+    "gain": -6.91,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/1.json",
+    "title": "샘플 B",
+    "truePeak": -7.58
+  },
+  "65ee3a4c58bbc21b9df3": {
+    "by": "Sol · 요청문 2차",
+    "gain": -1.74,
+    "lufs": -17.0,
+    "offset": 19,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/2/floor.json",
+    "title": "은빛 플로어",
+    "truePeak": -2.88
+  },
+  "6777ccb1b6af7e94c9fc": {
+    "by": "310 초기판 1.2",
+    "gain": -8.84,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/1.json",
+    "title": "샘플 B",
+    "truePeak": -9.72
+  },
+  "6d76d2d40818c6bc9501": {
+    "by": "Luna · 요청문 1차 · 재요청",
+    "gain": -1.4,
+    "lufs": -17.0,
+    "offset": 17,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/park-loop.json",
+    "title": "해질녘 다리 위",
+    "truePeak": -2.57
+  },
+  "6db590c60a9653549b0b": {
+    "by": "Luna · 요청문 4차",
+    "full": "/v4/trials/park.mp3",
+    "gain": -2.59,
+    "lufs": -17.0,
+    "offset": 17,
+    "score": "/?trial=park",
+    "title": "강바람 스포크",
+    "truePeak": -3.78
+  },
+  "76c40adada2ca55e0742": {
+    "by": "Luna · 건반과 플루트 조정",
+    "full": "/v4/trials/band.mp3",
+    "gain": -2.21,
+    "lufs": -17.0,
+    "offset": 10,
+    "score": "/?trial=band",
+    "title": "강바람 스포크",
+    "truePeak": -3.4
+  },
+  "806ca54d1196d63e92b7": {
+    "by": "Sol · 요청문 3차",
+    "gain": -1.96,
+    "lufs": -17.0,
+    "offset": 19,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/3/floor.json",
+    "title": "자정의 회전판",
+    "truePeak": -3.13
+  },
+  "9a02351af000ce21a20d": {
+    "by": "Sol · 요청문 3차",
+    "gain": -1.84,
+    "lufs": -17.0,
+    "offset": 16,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/3/breaks.json",
+    "title": "폐쇄 회로",
+    "truePeak": -3.0
+  },
+  "a0edeba6dd138fd1fa66": {
+    "by": "Sol · 요청문 3차",
+    "gain": -2.74,
+    "lufs": -17.01,
+    "offset": 10,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/3/moon.json",
+    "title": "달보다 한 굽이",
+    "truePeak": -3.88
+  },
+  "abcb6d25015a358786e5": {
+    "by": "Luna · 요청문 4차",
+    "full": "/v4/trials/harbor.mp3",
+    "gain": -2.33,
+    "lufs": -17.0,
+    "offset": 21,
+    "score": "/?trial=harbor",
+    "title": "First Light Harbor",
+    "truePeak": -3.44
+  },
+  "ae0ab001c9efe7747efc": {
+    "by": "ACID309 v4",
+    "gain": -4.66,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/0.json",
+    "title": "샘플 A",
+    "truePeak": -5.44
+  },
+  "b1086a47f39312ef6602": {
+    "by": "연음과 받침 개선",
+    "gain": 1.14,
+    "lufs": -17.0,
+    "offset": 0,
+    "title": "가창 실험",
+    "truePeak": -6.82
+  },
+  "b129b82817e04e296e0d": {
+    "by": "Luna · 요청문 3차",
+    "full": "/v4/trials/harbor-before.mp3",
+    "gain": -3.35,
+    "lufs": -17.0,
+    "offset": 48,
+    "score": "/?trial=harbor-before",
+    "title": "Harbor Before Dawn",
+    "truePeak": -4.53
+  },
+  "b3e82fea93664dfa2581": {
+    "by": "스튜디오 편곡 · 1.6",
+    "full": "/v4/listen/paper-moon.mp3",
+    "gain": -3.24,
+    "lufs": -17.0,
+    "offset": 22,
+    "score": "/?song=paper-moon",
+    "title": "달을 접어",
+    "truePeak": -4.69
+  },
+  "be3710478d3f410f5a13": {
+    "by": "310 호환 재생 1.6",
+    "gain": -4.66,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/0.json",
+    "title": "샘플 A",
+    "truePeak": -5.45
+  },
+  "c9fc3373da35e831fb0d": {
+    "by": "310 초기판 1.2",
+    "gain": -7.77,
+    "lufs": -17.01,
+    "offset": 3,
+    "score": "/blind/scores/2.json",
+    "title": "샘플 C",
+    "truePeak": -8.72
+  },
+  "cd39ed7793c0322c672d": {
+    "by": "310 호환 재생 1.6",
+    "gain": -8.05,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/2.json",
+    "title": "샘플 C",
+    "truePeak": -8.72
+  },
+  "cec3755a5ab3f56d62f3": {
+    "by": "기존 발음",
+    "gain": 1.26,
+    "lufs": -17.0,
+    "offset": 0,
+    "title": "가창 실험",
+    "truePeak": -7.14
+  },
+  "d028bcd1ecf42668f5fb": {
+    "by": "Luna · 요청문 1차",
+    "gain": -4.61,
+    "lufs": -17.04,
+    "offset": 21,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/harbor.json",
+    "title": "Dawn Over the Harbor",
+    "truePeak": -5.77
+  },
+  "d7ff728386b72398f646": {
+    "by": "ACID309 v4",
+    "gain": -6.91,
+    "lufs": -16.99,
+    "offset": 3,
+    "score": "/blind/scores/1.json",
+    "title": "샘플 B",
+    "truePeak": -7.61
+  },
+  "de93d9e7826b5f28b751": {
+    "by": "스튜디오 편곡 · 1.6",
+    "full": "/v4/listen/carousel.mp3",
+    "gain": -2.83,
+    "lufs": -16.99,
+    "offset": 24,
+    "score": "/?song=carousel",
+    "title": "금요일 회전목마",
+    "truePeak": -4.24
+  },
+  "df400b706c7c618a40db": {
+    "by": "스튜디오 편곡 · 1.6",
+    "full": "/v4/listen/pressure.mp3",
+    "gain": -4.67,
+    "lufs": -17.0,
+    "offset": 11,
+    "score": "/?song=pressure",
+    "title": "과부하",
+    "truePeak": -6.05
+  },
+  "e17d067e531c219b1a70": {
+    "by": "Luna · 요청문 3차",
+    "full": "/v4/trials/park-before.mp3",
+    "gain": -2.81,
+    "lufs": -17.0,
+    "offset": 17,
+    "score": "/?trial=park-before",
+    "title": "노을 다리 위",
+    "truePeak": -4.11
+  },
+  "ebae5c20561830b92eef": {
+    "by": "Luna · 요청문 4차",
+    "full": "/v4/trials/park.mp3",
+    "gain": -2.34,
+    "lufs": -17.01,
+    "offset": 10,
+    "score": "/?trial=park",
+    "title": "강바람 스포크",
+    "truePeak": -3.53
+  },
+  "edf0a57b7a0a81924684": {
+    "by": "Sol · 요청문 1차",
+    "gain": -2.29,
+    "lufs": -17.0,
+    "offset": 10,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/moon.json",
+    "title": "달이 굽이를 넘으면",
+    "truePeak": -3.43
+  },
+  "ee41681fb11160711a3b": {
+    "by": "Sol · 요청문 1차",
+    "gain": -1.35,
+    "lufs": -16.99,
+    "offset": 19,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/floor.json",
+    "title": "자정의 미러볼",
+    "truePeak": -2.44
+  },
+  "f6a094612cca26ecf965": {
+    "by": "Luna · 요청문 3차",
+    "full": "/v4/trials/harbor-before.mp3",
+    "gain": -2.0,
+    "lufs": -17.0,
+    "offset": 21,
+    "score": "/?trial=harbor-before",
+    "title": "Harbor Before Dawn",
+    "truePeak": -3.24
+  },
+  "ff25182e3159a4982311": {
+    "by": "Sol · 요청문 4차",
+    "full": "/v4/trials/floor.mp3",
+    "gain": -1.73,
+    "lufs": -17.01,
+    "offset": 19,
+    "score": "/?trial=floor",
+    "title": "자정의 회전문",
+    "truePeak": -2.91
+  }
+}
