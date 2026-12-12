@@ -1,0 +1,6 @@
+ACID310 악보에서 아래 문제만 고쳐 주세요. 반주와 다른 구간은 원본이 자동으로 유지합니다. 답은 아래 구조의 JSON 객체 하나입니다. version, base, 모든 ID는 보존하세요.
+{"version":"acid310.repair","base":"0ff08436","addTracks":[{"id":"hat"}]}
+addTracks에는 누락된 악기 정의만 채웁니다. id는 그대로 두고 engine, preset 또는 instrument, volume을 지정하세요. 드럼은 engine "sf2", preset "sf2_drums_standard" 등입니다. volume은 dB입니다. 하이햇은 -14, 주 드럼은 -10 정도입니다. 음표를 다시 쓰지 마세요.
+원곡과 고칠 부분
+{"title":"Neon on the Turn","bpm":118,"key":"F#","scale":"minor","tracks":[["kick","sf2_drums_room"],["kit","sf2_drums_standard"],["bass","finger_bass"],["gtr","funk_guitar"],["clav","wah_clav"],["rhodes","rhodes"],["strings","strings"],["brass","brass_section"],["sax","baritone_sax"]]}
+{"missing":"hat","firstUse":"s1","notes":{"loop":1,"events":[[2,42,1,0.48],[6,42,1,0.53],[10,42,1,0.5],[14,42,1,0.56]],"last":[[2,42,1,0.48],[6,42,1,0.52],[10,42,1,0.5]]}}

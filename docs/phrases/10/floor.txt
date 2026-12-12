@@ -1,0 +1,41 @@
+ACID310에서 편집할 한 곡을 직접 작곡하세요. 설명 없이 완성된 JSON 객체 하나만 출력하세요.
+사용자 요청
+118 BPM, 70년대 말 유로 디스코. 옥타브 베이스와 기타 커팅, 스트링이 솟구치고 브라스가 답하는 댄스 플로어.
+곡 유형은 다음 지시를 우선해 줘.
+보컬 없이 연주곡으로 만들어 줘.
+정확히 32마디, 4/4박자입니다. sections에 4마디짜리 8행을 연주 순서대로 쓰세요.
+사용자 설명 우선. 제목의 강세에서 출발해 2~4마디 훅을 지으세요. 훅의 첫 리듬이 다시 들려야 하고, 돌아올 때 끝음과 반주를 바꾸세요. 예시의 조성·악기·리듬을 그대로 베끼지 마세요.
+genre="disco" 권장. 112~124 BPM. 4박 모두 킥, 2·4박 스네어, 엇박 열린 햇. sf2_drums_room -10 dB에 tape 0.2와 punch 0.16. 따로 sf2_drums_standard -12에 킥 36과 손뼉 39, 탬버린 54·콩가 62~64로 4마디째 필. finger_bass -9.5는 킥과 같이 0번에 시작. 근음 29~41, 옥타브와 5도, 마지막 16분 경과음으로 2마디 그루브. funk_guitar -13에 pan -0.55, 3화음 55~70을 길이 0.55~0.85로 커팅. wah_clav -13은 빈 박에 pan 0.5. strings -4.5에 chorusSend 0.5, 주선율 67~82의 큰 도약과 긴 음. brass_section -10과 baritone_sax -12가 끝 한두 박에 강한 짧은 리듬으로 대답. 4마디마다 harmony 네 줄, 마지막은 다음 훅으로 이끄는 7화음. 안쪽 화음은 길게 rhodes -15.
+한 악기가 노래하듯 2~4마디에 걸쳐 주제를 맡고 금관은 그 쉼에만 대답. strings는 1·2스텝짜리 앞꾸밈 뒤 6~10스텝을 잇고, 같은 음에서 짧게만 끊지 마세요. 리듬만 남기는 구간과 다시 현악이 펼쳐지는 구간을 대비하세요.
+최상위는 version="acid310.v1", title, genre, bpm 40~220, key(예 D), scale(major 또는 minor), swing 0.50~0.72, master, tracks, phrases, sections입니다.
+tracks에 영어 id가 다른 악기 7~10개. volume은 dB(-48~6), pan -1~1, reverbSend·delaySend·punch 0~1. driveMode="tape"|"overdrive"|"distortion"|"fuzz", drive 0~1. 기타 fuzz 0.7이면 트랙에 "driveMode":"fuzz","drive":0.7. 저역 정리 highpassHz 0~550, compression 0~1.
+sf2와 studio는 preset을, opendaw는 instrument를 씁니다. sf2는 예시 외에 muted_trumpet, brass_section, baritone_sax, pizzicato, slow_strings, rhodes, sf2_drums_jazz도 가능. wah_clav는 studio. 기타 커팅은 -14 부근. 킥과 스네어를 같은 드럼 구절 안에 함께 쓰세요.
+음표=[시작step,MIDI음,길이,세기0.01~1]. 동시음은 같은 step 또는 MIDI음 자리에 배열. 1마디=16step, 4마디=64. step+길이는 구간 이내. 드럼 36 킥, 38 스네어, 39 손뼉, 42·46 햇, 49 크래시, 51 라이드.
+phrases에 여러 번 쓸 반주를 이름별로 한 번 씁니다. {"loop":1,"events":[...],"last":[...]}는 1마디를 반복하고 마지막 한 마디만 선택 항목 last로 대체. 두 배열 모두 step 0~15, step+길이≤16. last:[]는 마지막 마디 쉼. 반주가 바뀌는 곳은 새 이름을 만드세요.
+sections는 연주 순서대로 한 행에 한 구간 ["구간명",마디수,harmony 배열,{트랙id:"$이름" 또는 음표 배열}]. 매 행 step 0부터. "b":"$walk"는 phrases.walk를 그 행의 화음으로 연주합니다. 생략한 트랙은 쉽니다. 악기마다 독립적으로 쓴 주선율은 반복 대신 4마디 전체를 펼치세요.
+harmony는 한 마디에 [베이스MIDI,화음첫음,둘째음,셋째음,…] 한 줄. [38,53,57,60,65]라면 "@bass"=38, "@bass+12"=50, "@1"=53, "@2"=57, "@top"=65, "@chord"는 베이스를 뺀 화음 전체, "@next"는 다음 마디 베이스. MIDI음 대신 사용하세요.
+한 구간의 문법 예시입니다. 요청한 길이까지 새 구간과 선율을 작곡하세요.
+```json
+{"version":"acid310.v1","title":"표기 예","genre":"disco","bpm":118,"key":"D","scale":"minor","master":{"targetLufs":-15},
+"tracks":[
+{"id":"k","engine":"sf2","preset":"sf2_drums_room","volume":-10,"driveMode":"tape","drive":0.19,"punch":0.16},
+{"id":"h","engine":"sf2","preset":"sf2_drums_standard","volume":-12},
+{"id":"b","engine":"sf2","preset":"finger_bass","volume":-9.5,"compression":0.48,"filterCutoff":0.84,"highpassHz":36},
+{"id":"g","engine":"sf2","preset":"funk_guitar","volume":-13,"pan":-0.55,"humanize":{"timingMs":6,"velocity":0.04,"seed":82}},
+{"id":"c","engine":"studio","preset":"wah_clav","volume":-13,"pan":0.5},
+{"id":"s","engine":"sf2","preset":"strings","volume":-4.5,"chorusSend":0.5,"reverbSend":0.32},
+{"id":"r","engine":"sf2","preset":"brass_section","volume":-10,"reverbSend":0.21}
+],
+"phrases":{
+"beat":{"loop":1,"events":[[0,36,1,0.94],[2,46,1,0.59],[4,36,1,0.91],[4,38,1,0.81],[6,46,1,0.66],[8,36,1,0.94],[10,46,1,0.56],[12,36,1,0.89],[12,38,1,0.86],[14,46,1,0.64]]},
+"clap":{"loop":1,"events":[[0,36,1,0.82],[4,39,1,0.83],[8,36,1,0.76],[12,39,1,0.82]],"last":[[0,36,1,0.81],[4,39,1,0.83],[8,36,1,0.78],[10,62,1,0.6],[11,63,1,0.7],[12,39,1,0.84],[14,64,1,0.66]]},
+"walk":{"loop":1,"events":[[0,"@bass",2.4,0.91],[3,"@bass+12",0.86,0.54],[4,"@bass",1.8,0.78],[6,"@bass+12",1.4,0.81],[8,"@bass",2.5,0.85],[11,"@bass+7",0.8,0.61],[12,"@bass+12",1.9,0.85],[15,"@next-1",0.92,0.64]]},
+"cut":{"loop":1,"events":[[2,"@chord",0.7,0.83],[5,"@chord",0.56,0.51],[6,"@chord",0.7,0.81],[10,"@chord",0.8,0.78],[13,"@chord",0.61,0.57]]},
+"clav":{"loop":1,"events":[[3,"@2",0.84,0.62],[7,"@top",1.3,0.74],[12,"@1",0.75,0.55],[14,"@2",1.4,0.73]]}
+},
+"sections":[
+["이어지는 네 마디",4,[[38,57,60,65],[36,55,60,64],[34,57,62,65],[33,55,61,64]],{"k":"$beat","h":"$clap","b":"$walk","g":"$cut","c":"$clav","s":[[13,65,1,0.68],[14,69,1,0.7],[15,72,6,0.87]],"r":[[22,"@chord",1,0.77],[25,"@chord",1.2,0.67]]}]
+]}
+```
+최종 점검. 드럼은 실제 연주하는 구간에 연결해야 들립니다. 정의한 phrases가 모두 $이름으로 호출됐는지 보세요. 루프 요청이 없으면 마지막 한 마디를 별도로 종지하고 끝 한 박을 모든 트랙에서 비우세요.
+소수는 0.8처럼, 모든 키는 큰따옴표, 쉼표는 항목 사이에만. 각 구간을 한 줄씩 쓰고 행 사이를 쉼표로 연결합니다. JSON만 출력하세요.

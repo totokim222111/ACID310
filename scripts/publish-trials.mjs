@@ -18,6 +18,13 @@ const returns={
   'moon-sol-7':'trial7/audio/moon','moon-luna-7':'trial7/audio/luna-moon-bracket',
   'moon-sol-8':'trial8/audio/moon','moon-luna-8':'trial8/audio/luna-moon-final',
 };
+for(const r of [9,10]){
+  for(const base of r===9?['floor','moon']:['park','harbor','breaks','floor','moon']){
+    const corrected=r===10&&['floor','moon','breaks'].includes(base);
+    returns[base+'-sol-'+r]='trial'+r+'/audio/'+base+(r===10&&base==='moon'?'-bracket':'');
+    returns[base+'-luna-'+r]='trial'+r+'/audio/luna-'+base+(corrected?'-fixed':'');
+  }
+}
 for(const [id,stem] of Object.entries(returns)){
   const path=join(root,'renders',stem);
   const meta=JSON.parse(readFileSync(path+'.report.json')).render;

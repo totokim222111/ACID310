@@ -513,5 +513,137 @@
       }
     ],
     "title": "한국어 가창과 화음"
+  },
+  {
+    "edition": "23986c6a4cd78c",
+    "id": "songs10",
+    "note": "다섯 장르에서 두 곡씩 들어보세요. 음원과 악보는 선택을 마친 뒤 열 수 있습니다.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "bc7f04d75f34ad",
+        "items": [
+          "7f162ace9831d2eca7f5",
+          "fc90aa48c6a56002f791"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 30,
+        "id": "520c10fd22828f",
+        "items": [
+          "8762cb1aa3884c81b634",
+          "a965a9946ee66d1a8cd2"
+        ],
+        "title": "발레아릭 트랜스"
+      },
+      {
+        "duration": 30,
+        "id": "c3f8755f35380c",
+        "items": [
+          "6a1d4b50cf94a4ecca8d",
+          "8fb2b61b90dab8581794"
+        ],
+        "title": "빅비트"
+      },
+      {
+        "duration": 30,
+        "id": "88de57a40c9bb6",
+        "items": [
+          "cb771b81977a11bb5e48",
+          "d8a48bd590138c1311b0"
+        ],
+        "title": "한국어 보컬"
+      },
+      {
+        "duration": 30,
+        "id": "7b2f5cd1f2266e",
+        "items": [
+          "161983d0851c6cc33b30",
+          "98a13d5a52a98ba9ca64"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "장르별 작곡 · 재청취"
+  },
+  {
+    "edition": "bd1e8ff8103554",
+    "id": "players10",
+    "note": "장르별로 같은 요청문을 보냈습니다. 보완한 부분은 선택을 마친 뒤 확인할 수 있습니다.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "fb0337a0e4c075",
+        "items": [
+          "f6afe34fbc263e81972f",
+          "fc90aa48c6a56002f791"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 30,
+        "id": "c03582693743da",
+        "items": [
+          "57c62a5c292ee276227b",
+          "8762cb1aa3884c81b634"
+        ],
+        "title": "발레아릭 트랜스"
+      },
+      {
+        "duration": 30,
+        "id": "7a962e68971986",
+        "items": [
+          "09982594ba78b451c229",
+          "8fb2b61b90dab8581794"
+        ],
+        "title": "빅비트"
+      },
+      {
+        "duration": 30,
+        "id": "7e63b31e9b06e1",
+        "items": [
+          "c3abc3bdb97f5ed67a34",
+          "cb771b81977a11bb5e48"
+        ],
+        "title": "한국어 보컬"
+      },
+      {
+        "duration": 30,
+        "id": "cdc0ac322ca052",
+        "items": [
+          "161983d0851c6cc33b30",
+          "710a081db9fe738e7ca5"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "두 작곡가 · 10차"
+  },
+  {
+    "edition": "218db1ffe503e5",
+    "id": "players9",
+    "note": "같은 반주에 이름을 붙여 다시 쓸 수 있게 한 첫 요청문입니다. 후렴과 리듬을 들어보세요.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "5d234fc435eef7",
+        "items": [
+          "b7fc418ab7fbcb264c36",
+          "be433f7970e78bca347f"
+        ],
+        "title": "디스코"
+      },
+      {
+        "duration": 30,
+        "id": "228929b94b635e",
+        "items": [
+          "4239853e424cf606c71c",
+          "5b962a3eea5da5532ad7"
+        ],
+        "title": "한국어 보컬"
+      }
+    ],
+    "title": "두 작곡가 · 9차"
   }
 ]

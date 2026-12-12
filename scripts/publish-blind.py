@@ -154,6 +154,13 @@ def response(i,r,model="Sol"):
     stem=base if model=="Sol" else {
         (5,"floor"):"luna-floor-fixed",(5,"moon"):"luna-moon-final",(6,"moon"):"luna-moon-fixed",
         (7,"moon"):"luna-moon-bracket",(8,"moon"):"luna-moon-final"}.get((r,base),"luna-"+base)
+    if r==10:
+        if model=="Sol" and base=="moon":
+            stem+="-bracket"
+            stage=" · 대괄호 1개 교정"
+        if model=="Luna" and base in ("moon","floor","breaks"):
+            stem+="-fixed"
+            stage={"moon":" · 가창 수정","floor":" · 하이햇 트랙 추가","breaks":" · 필터 값 수정"}[base]
     return entry(f"renders/trial{r}/audio/{stem}.wav",detail["title"],model+" · 요청문 "+str(r)+"차"+stage,
                  "/?trial="+slug,"/v4/trials/"+slug+".mp3")
 
@@ -180,6 +187,19 @@ group("syllables","한국어 가창과 화음","같은 한국어 노래 의뢰�
 for r in (7,8):
     pair("한국어 보컬 · "+str(r)+"차",response(3,r),response(3,r,"Luna"),30,(13,13))
 
+# Keep the user's first five pairs stable and address the new deck by name.
+# Align each kind of blind comparison to a repeatable point in that song.
+group("songs10","장르별 작곡 · 재청취","다섯 장르에서 두 곡씩 들어보세요. 음원과 악보는 선택을 마친 뒤 열 수 있습니다.")
+studio10=[18,68,17,22,24]
+for i in range(5):
+    pair(genres[i],album(i,"album18","1.8",True),response(i,10),30,(studio10[i],llm[i]))
+group("players10","두 작곡가 · 10차","장르별로 같은 요청문을 보냈습니다. 보완한 부분은 선택을 마친 뒤 확인할 수 있습니다.")
+for i in range(5):
+    pair(genres[i],response(i,10),response(i,10,"Luna"),30,(llm[i],llm[i]))
+group("players9","두 작곡가 · 9차","같은 반주에 이름을 붙여 다시 쓸 수 있게 한 첫 요청문입니다. 후렴과 리듬을 들어보세요.")
+for i in (4,3):
+    pair(genres[i],response(i,9),response(i,9,"Luna"),30,(llm[i],llm[i]))
+
 answers={}
 for s in sets:
     for p in s["pairs"]:
@@ -187,7 +207,9 @@ for s in sets:
         for f,info in p["items"]:
             key,stats=f.result()
             ids.append(key)
-            answers[key]=dict(**info,**stats)
+            answer=dict(**info,**stats)
+            assert answers.get(key,answer)==answer, (key,answers.get(key),answer)
+            answers[key]=answer
         assert ids[0]!=ids[1]
         p["items"]=sorted(ids)
         p["id"]=digest("/".join(sorted(ids)).encode())[:14]

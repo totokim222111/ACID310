@@ -1,0 +1,6 @@
+ACID310 악보에서 아래 문제만 고쳐 주세요. 반주와 다른 구간은 원본이 자동으로 유지합니다. 답은 아래 구조의 JSON 객체 하나입니다. version, base, 모든 ID는 보존하세요.
+{"version":"acid310.repair","base":"32ef86ec","controls":{"siren":{"highpassHz":null}}}
+controls의 각 null을 지정 범위 안의 값으로 바꾸고 다른 항목은 추가하지 마세요.
+원곡과 고칠 부분
+{"title":"Luna Breaks","bpm":136,"key":"E","scale":"minor","tracks":[["kit","drumkit"],["room","sf2_drums_room"],["sub","reese_bass"],["gtr","overdrive_guitar"],["siren","supersaw"],["acid","acid303"],["brass","brass_section"]]}
+{"track":"siren","control":"highpassHz","current":650,"error":"tracks.siren.highpassHz 범위는 0–550입니다."}

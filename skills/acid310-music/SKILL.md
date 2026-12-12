@@ -10,6 +10,7 @@ description: Compose and edit original scores, songs, BGM, loops and Korean sing
 ## 작곡
 
 - 현재 엔진의 `acid310_spec`에 `description`과 `bars` 또는 `target_seconds`를 전한다. 출력된 규격과 장르별 예를 읽고 사용자의 요구에 맞는 곡을 직접 쓴다. `compact:false`는 전체 규격이다. 악기 이름과 범위는 `acid310_catalog`에서 확인한다.
+- 반주를 `phrases`에 정의하고 구간별로 `"b":"$walk"`처럼 참조할 수 있다. `acid310_validate`에서 `return_compact:true`로 `compact_song`을 받는다. 오류 진단에 `acid310.repair`가 있으면 원본을 유지하고 지정된 부분만 답한다. 원본과 수정한 `edit_text`를 함께 검증한다.
 - 한 마디는 16스텝이다. 리듬·악센트·화성·쉼표로 기억나는 동기를 만들고 구간에 따라 밀도와 음역, 응답 악기를 바꾼다. 고정 반주에는 `loop`와 `last`, 화성을 공유하는 성부에는 `harmony`를 고려한다. 왜곡이 중요한 곡은 트랙에 `driveMode`와 `drive`를 함께 쓴다.
 - 한국어 노래는 한 음에 한 음절을 배치하고, 이어 부를 음과 숨을 들이킬 지점을 구분한다. `singer:"chiaki"`로 로컬 합성을 요청하고 실제 결과의 `singers`를 확인한다. CHiAKi 가창 공개 시 **Vocal: CHiAKi (DiffSinger)** 를 표기한다. 캐릭터 대사에는 쓰지 않는다.
 - 정해진 가사는 `acid310_spec`과 `acid310_validate`의 `lyrics`에 원문 그대로 보낸다. `review.lyrics.match`로 반복을 포함한 전곡을 대조한다. 3~6초의 뜻 단위로 노래한 뒤 0.3~0.5초를 비워 둔다. `review.breaths`에서 단어 중간의 숨을 점검한다. `+`로 이은 음 앞에는 숨을 넣지 않는다. 기본 `breathMode:"auto"`를 우선하고 필요할 때만 해당 음에 `inhale:"none"` 또는 `"quick"`, `"normal"`, `"deep"`을 쓴다.

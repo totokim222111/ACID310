@@ -2,6 +2,12 @@
 
 작곡 요청문, 악기 검색, 악보 검증, MIDI 가져오기와 JSON·MIDI·USTX만 내보내는 작업은 Node.js 22 이상으로 실행할 수 있다. 오디오와 openDAW 프로젝트를 만들 때만 Python 3.10 이상과 Playwright, Chromium이 필요하다. 웹과 같은 소스 트리의 렌더러를 사용한다. 정적 사이트 배포나 온라인 계정은 필요 없다.
 
+## 1.9에서 악보 주고받기
+
+`acid310_validate`에 `return_compact:true`를 주면 `compact_song`을 받습니다. 반복 구절을 묶은 악보로 다시 검증하면 음표와 믹서가 복원됩니다. 리듬을 `phrases.walk`에 정의하고 트랙에 `"b":"$walk"`를 쓰면 그 구간의 화음과 마디 수로 펼칩니다.
+
+`feedback_prompt`에 `acid310.repair`가 있으면 요청한 악기 정의, 음표 또는 믹서 값만 작성합니다. 원본 `json_text` 또는 `json_path`와 답변 `edit_text`를 함께 검증하세요. 다른 원본을 넣거나 지정 범위 밖을 바꾸면 거절합니다. `syntax_fix`는 괄호 위치에 대한 제안입니다. 원문을 보존하고 수정한 사본을 다시 검증하세요.
+
 ## 터미널에서 같은 도구 사용
 
 [공용 작곡 스킬](../skills/acid310-music/SKILL.md)을 참고한다. MCP 클라이언트를 쓰지 않을 때는 같은 인자 객체를 UTF-8 파일에 넣고 `node bin/acid310-cli.mjs validate request.json`으로 한 번 호출한다. 예컨대 `request.json`이 `{"preset_id":"letters"}`이면 샘플 악보를 검사한다. 마지막 인자 `-`는 표준 입력이다. `spec`, `catalog`, `validate`, `render`, `stems`가 모두 같은 검증과 경로 제한을 적용한다.

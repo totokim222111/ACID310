@@ -10,6 +10,7 @@ import { compileToTimeline, isTrackAudible } from '/v4-core/v4-compiler.js';
 import { importMidi } from '/v4-core/midi-import.js';
 import { ideas, changes } from './ideas.js';
 import { genres } from '/v4-core/genres.js';
+import {repairPlan,applyRepair} from '/v4-core/score-repair.js';
 import { applyScoreEdit, compactScore } from '/v4-core/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, suggestBracketRepair, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
@@ -41,6 +42,18 @@ function pinSession(){
   rememberSession({song,workId,stamp:Date.now()}).catch(()=>{});
 }
 let editor, home, validation, feedback, linkTrack;
+// A bad reply has no entry in the project library. Keep one original per
+// tab when requesting a scoped repair, even if a manual paste replaces it.
+const repairKey='acid310.repair-source';
+let repairSource,repairCandidate;
+try{repairSource=sessionStorage.getItem(repairKey);}catch{}
+function rememberRepair(text){
+  repairSource=text;
+  try{
+    sessionStorage.removeItem(repairKey);
+    if(text)sessionStorage.setItem(repairKey,text);
+  }catch{/* A storage-restricted tab can still complete a repair in memory. */}
+}
 const panel = $('panel');
 const content = $('content');
 const close = () => panel.close();
@@ -84,10 +97,11 @@ function diagnostics(v, source, metrics) {
   offer.hidden=!repair;
   offer.onclick=null;
   if(repair){
-    $('diagText').textContent=repair.fixes.map(f=>f.before).join(' · ')+' 앞에 닫는 중괄호가 '+(repair.fixes.length===1?'하나':'하나씩')+' 더 있습니다.';
+    const insert=repair.fixes[0]?.insert;
+    $('diagText').textContent=insert?'마지막 구간 뒤에 ]가 빠졌습니다.':repair.fixes.map(f=>f.before).join(' · ')+' 앞에 닫는 중괄호가 '+(repair.fixes.length===1?'하나':'하나씩')+' 더 있습니다.';
     $('diagList').replaceChildren();
-    offer.textContent='괄호 '+repair.fixes.length+'개 빼고 열기';
-    offer.title=repair.fixes.map(f=>f.before).join(' · ')+' 앞의 }만 뺍니다. 입력한 원문은 그대로 남습니다.';
+    offer.textContent=insert?'] 넣고 열기':'괄호 '+repair.fixes.length+'개 빼고 열기';
+    offer.title=insert?'입력한 원문은 남겨두고 sections를 닫습니다.':repair.fixes.map(f=>f.before).join(' · ')+' 앞의 }만 뺍니다. 입력한 원문은 그대로 남습니다.';
     offer.onclick=()=>{
       const expectedLyrics=$('revise').hidden&&prefs.kind!=='music'?$('lyrics').value.trim():null;
       if($('jsonInput').value!==source){offer.hidden=true;return;}
@@ -95,7 +109,10 @@ function diagnostics(v, source, metrics) {
         toast('괄호만 고쳐 열었습니다. 입력 칸에는 원문이 남아 있습니다.');
     };
   }
-  feedback = buildFeedbackPrompt(source,v,metrics);
+  const plan=!repair&&typeof source==='string'&&source===$('jsonInput').value?repairPlan(source,v):null;
+  repairCandidate=plan?source:null;
+  $('feedbackAction').textContent=plan?'오류 부분만 수정 요청':'수정 피드백 복사';
+  feedback = plan?.prompt??buildFeedbackPrompt(source,v,metrics);
   if(v.lyricSpacing)feedback+='\n가사와 반주는 유지하고, 각 줄 끝에 숨 쉴 틈을 남겨 주세요.\n'+v.lyricSpacing;
   if(v.expectedLyrics)feedback+='\n주선율에서 아래 가사를 입력 순서와 횟수 그대로 부르도록 보컬 패턴만 고치세요. 반주와 곡 길이는 유지하세요.\n'+v.expectedLyrics;
   $('btnCopyFeedback').hidden = !feedback || !(errors.length || warnings.length);
@@ -202,7 +219,8 @@ let firstScore=true;
 function openSong(input, { play=false, render=false, save=false, clips, demoId=null,workId=null,temporary=false,expectedLyrics=null }={}) {
   try {
     const data=typeof input==='string'?extractJsonFromText(input):input;
-    const v = validateAndNormalizeV4Song(['acid310.edit','acid310.mix'].includes(data?.version) ? applyScoreEdit(state.song,data) : data);
+    const repaired=data?.version==='acid310.repair'?applyRepair(repairSource,data):null;
+    const v = validateAndNormalizeV4Song(repaired??(['acid310.edit','acid310.mix'].includes(data?.version) ? applyScoreEdit(state.song,data) : data));
     if(v.valid&&expectedLyrics){
       const lyrics=compareLyrics(compileToTimeline(v.song),expectedLyrics);
       if(lyrics?.spacing&&v.song.tracks.find(t=>t.id===lyrics.track)?.params.breathMode!=='off'){
@@ -214,7 +232,7 @@ function openSong(input, { play=false, render=false, save=false, clips, demoId=n
         v.expectedLyrics=expectedLyrics;
       }
     }
-    diagnostics(v,input);
+    diagnostics(v,repaired??input);
     if (!v.valid) {
       if(panel.open||document.body.dataset.page!=='create')warn(v.errors[0]);
       return false;
@@ -240,6 +258,11 @@ function openSong(input, { play=false, render=false, save=false, clips, demoId=n
       audio.seek(state.timeline.sections[revised].start.sec);
     }else if(data?.version==='acid310.mix')$('scope').value='mix';
     scopeChanged();
+    if(repaired){
+      $('jsonInput').value=JSON.stringify(repaired);
+      draft();
+      rememberRepair(null);
+    }else if(input===$('jsonInput').value)rememberRepair(null);
     close();
     if (play) {
       audio.play();
@@ -746,7 +769,7 @@ function wireComposer() {
   }
   $('currentJson').onclick=()=>setReply(JSON.stringify(state.song));
   $('readJson').onclick=()=>$('jsonFile').click();
-  $('clearJson').onclick=()=>{setReply('');input.focus();};
+  $('clearJson').onclick=()=>{rememberRepair(null);setReply('');input.focus();};
   $('btnRenderJson').onclick=()=>accept(true);
   $('applyJson').onclick=()=>accept(false);
   $('btnPaste').onclick=async()=>{
@@ -773,7 +796,14 @@ function wireComposer() {
     input.setSelectionRange(0,0);
   });
   input.addEventListener('input',()=>{if($('diagStrip').classList.contains('error'))$('diagStrip').hidden=true;});
-  $('btnCopyFeedback').onclick=()=>copy(feedback);
+  $('btnCopyFeedback').onclick=()=>{
+    if(repairCandidate){
+      if(input.value!==repairCandidate)return;
+      rememberRepair(repairCandidate);
+      return copy(feedback,'오류가 있는 부분만 요청합니다. 답변을 이 칸에 그대로 붙여넣으세요.');
+    }
+    return copy(feedback);
+  };
   $('btnRenderJson').hidden=!input.value.trim();
   $('applyJson').disabled=!input.value.trim();
   $('clearJson').disabled=!input.value;
@@ -846,7 +876,7 @@ async function init() {
   if(state.song)return;
   const params=new URLSearchParams(location.search);
   const trial=params.get('trial');
-  if(['park','harbor','breaks','moon','floor','park-before','harbor-before','drop','band','carousel-band'].includes(trial)||/^(floor-(sol|luna)-[56]|moon-(sol|luna)-[5-8])$/.test(trial)){
+  if(['park','harbor','breaks','moon','floor','park-before','harbor-before','drop','band','carousel-band'].includes(trial)||/^(?:floor-(?:sol|luna)-[569]|moon-(?:sol|luna)-[5-9]|(?:park|harbor|breaks|moon|floor)-(?:sol|luna)-10)$/.test(trial)){
     try {
       const file=await fetch('/v4/trials/'+trial+'.json');
       if(file.ok && openSong(await file.text(),{render:true,temporary:true})){

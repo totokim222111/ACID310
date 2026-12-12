@@ -283,7 +283,26 @@ function bind(){
 try{
   $('review').disabled=true;
   sets=await fetch('/blind/sets.json',{cache:'no-cache'}).then(r=>r.json());
-  $('sets').replaceChildren(...sets.map(s=>new Option(s.title,s.id)));
+  // Keep the original five-pair link and its stored order. The main
+  // studio links directly to the latest five-pair comparison.
+  const unused=new Map(sets.map(s=>[s.id,s]));
+  const groups=[];
+  for(const [label,ids] of [
+    ['장르별 청취',['songs','songs10','rematch']],
+    ['작곡가 비교',['players10','players9','syllables','players6','players5']],
+    ['편곡과 소리',['ensemble','choir','breaths','lyrics','vocal','recall','original']],
+    ['요청문과 수정',['rewrite','edits','writing3','writing1']]
+  ]){
+    const group=el('optgroup');
+    group.label=label;
+    for(const id of ids){
+      const s=unused.get(id);
+      if(s)group.append(new Option(id==='songs'?'장르별 작곡 · 첫 청취':s.title,s.id));
+      unused.delete(id);
+    }
+    if(group.children.length)groups.push(group);
+  }
+  $('sets').replaceChildren(...groups,...Array.from(unused.values(),s=>new Option(s.title,s.id)));
   bind();
   setUp(new URLSearchParams(location.search).get('set'));
   $('review').disabled=false;

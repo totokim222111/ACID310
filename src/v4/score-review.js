@@ -10,7 +10,7 @@ import { STUDIO_INSTRUMENTS } from './studio-instruments.js';
 export function reviewScore(song, timeline=compileToTimeline(song), lyrics) {
   const genre=classifySong(song).id;
   const lanes=timeline.tracks;
-  const stats=Array.from({length:timeline.totalBars},()=>({events:[], chords:[],kicks:new Set(),drums:0}));
+  const stats=Array.from({length:timeline.totalBars},()=>({events:[], chords:[],kicks:new Set(),backbeat:new Set(),drums:0}));
   const notes=[];
   const hints=[],breaths=[];
   let lastEnd=0, short=0, syllables=0, external=false;
@@ -29,6 +29,11 @@ export function reviewScore(song, timeline=compileToTimeline(song), lyrics) {
         const b=unplaced[0];
         hints.push({kind:'breath-space',track:t.id,message:t.label+' '+(1+Math.floor(b.step/16))+'마디 ‘'+b.lyric+'’ 앞을 포함해 들숨 '+unplaced.length+'곳의 여백이 부족합니다. 전 음을 줄여 0.3~0.5초의 쉼을 남겨 보세요.'});
       }
+      const high=lanes[i].notes.filter(n=>n.pitch>81);
+      if(high.length>=2){
+        const first=Math.floor(high[0].step/16)+1;
+        hints.push({kind:'vocal-peak',track:t.id,message:t.label+' '+first+'마디부터 A5보다 높은 음이 '+high.length+'개 있습니다. 가사가 흐리면 선율을 낮추고 아래 화음과 반주로 후렴을 키워 보세요.'});
+      }
       if(long.length){
         const worst=long.reduce((a,b)=>a.seconds>b.seconds?a:b);
         hints.push({kind:'phrase-length',track:t.id,message:t.label+' '+(1+Math.floor(worst.step/16))+'마디부터 '+worst.seconds+'초간 들숨 없이 이어집니다. 어절 끝에서 숨 쉴 한 박을 비워 보세요.'});
@@ -42,6 +47,10 @@ export function reviewScore(song, timeline=compileToTimeline(song), lyrics) {
       lastEnd=Math.max(lastEnd,n.end.sec);
       if (drum) {
         bar.drums++;
+        if([37,38,39,40].includes(n.pitch)) {
+          const step=n.step%16;
+          for (const beat of [4,12]) if (Math.abs(step-beat)<.5)bar.backbeat.add(beat);
+        }
         if(n.pitch===35 || n.pitch===36) {
           const beat=Math.round((n.step%16)/4);
           if (beat<4 && Math.abs(n.step%16-4*beat)<.3)bar.kicks.add(beat);
@@ -81,8 +90,9 @@ export function reviewScore(song, timeline=compileToTimeline(song), lyrics) {
     const patterned=group.filter(g=>g.chords.length>0).length;
     const hasBeat=group.filter(g=>g.drums>=4&&g.kicks.size>0).length;
     const four=group.filter(g=>g.kicks.size===4).length;
+    const backbeat=group.filter(g=>g.backbeat.size===2).length;
     return {section:s.index+1,name:s.name,bars:s.bars,pattern_bars:song.patterns[s.pattern].bars,
-      chord_sets:chords.size,chord_bars:patterned,drum_bars:hasBeat,four_on_floor:four};
+      chord_sets:chords.size,chord_bars:patterned,drum_bars:hasBeat,four_on_floor:four,backbeat_bars:backbeat};
   });
   const hit=(kind,indexes,message)=>hints.push({kind,sections:indexes,message:indexes.join('·')+'구간에서 '+message});
   if(longest>=4) {
@@ -95,6 +105,10 @@ export function reviewScore(song, timeline=compileToTimeline(song), lyrics) {
   }
   if(['trance','disco','house'].includes(genre)){
     const active=sections.filter(s=>s.drum_bars>=3);
+    if(genre==='disco' && !external){
+      const weak=active.filter(s=>s.four_on_floor>=3 && !s.backbeat_bars);
+      if(weak.length>=2)hit('backbeat',weak.map(s=>s.section),'킥은 네 박을 치지만 2·4박의 스네어나 손뼉이 빠집니다. 의도한 쉼이 아니면 드럼 트랙에 4·12스텝의 38·39번 음이 실제로 배치됐는지 확인하세요.');
+    }
     if(active.length>=2&&!active.some(s=>s.four_on_floor>=Math.ceil(s.drum_bars/2)))
       hit('pulse',active.map(s=>s.section),'정박 킥이 비어 있습니다. 드롭에서는 스네어와 겹치는 박을 포함해 0·4·8·12를 확인하세요.');
   }

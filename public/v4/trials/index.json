@@ -192,5 +192,125 @@
     "singers": [
       "chiaki-take"
     ]
+  },
+  "edc402cd8cb9fbbd0911633b1b123dd2d9b069a5c8a5b81f62630da3b2d5728e": {
+    "id": "floor-sol-9",
+    "hash": "036d9bcd30f0cca7056aeb3225035b17391e09294f14acdde1507e8f59f7c65c",
+    "frames": 3124068,
+    "peak": -1.2000007589742303,
+    "lufs": -14.791020601227268,
+    "singers": []
+  },
+  "96c9918e037a1a97fac2750bc790ebe6e9322c4f4240f31cbe18cd72f27b663f": {
+    "id": "floor-luna-9",
+    "hash": "7c9e29921b291097eaf4c5615bcee1693b35e63ba5b5f1109f32704d9617b5b4",
+    "frames": 3124068,
+    "peak": -1.2000013533956682,
+    "lufs": -15.294076379877232,
+    "singers": []
+  },
+  "04e2899acaaa6b3b600370d778a284c0d60fed80ec66648be5bf1427859e9674": {
+    "id": "moon-sol-9",
+    "hash": "ba13bb3d0bd843d882a4ecae2a486043a130865bbbcdceca0d9f71ce3941c16f",
+    "frames": 2247805,
+    "peak": -1.2000019478171466,
+    "lufs": -14.191287395808391,
+    "singers": [
+      "chiaki-take"
+    ]
+  },
+  "46a83ebff8fd739e00ce2b2384b0f0099c3a0c2d490cca09c307ab6104fb853a": {
+    "id": "moon-luna-9",
+    "hash": "4843da36cc92e770508ca46139dc08c79f71334870210bae66898456ba68da87",
+    "frames": 2247805,
+    "peak": -1.2002260476131028,
+    "lufs": -15.027613691530268,
+    "singers": [
+      "chiaki-take"
+    ]
+  },
+  "7c06f6e0e1e49487a2e3c301529335e7069639247e220e31d83427a7d8ae7bb0": {
+    "id": "park-sol-10",
+    "hash": "f3b6e85f60697a2bac0f56e8952c2be27465767a88513a3a965099081a943a81",
+    "frames": 4189091,
+    "peak": -1.2020255943162295,
+    "lufs": -15.031754362053492,
+    "singers": []
+  },
+  "35e721b2bb9f639d305fbffbc0cd9356b66d27ca239eb429c1dcc643cdc2ec35": {
+    "id": "park-luna-10",
+    "hash": "f569e344d2620c493571985feac1e1c40e7c7bd17c2ab876913196a055ffdd50",
+    "frames": 4189091,
+    "peak": -1.2000013533956682,
+    "lufs": -15.49271132528047,
+    "singers": []
+  },
+  "2c9b006827eaf15e4bfe3a5bfd4131dfdeb7e28418428dbc815df03fd3b719c1": {
+    "id": "harbor-sol-10",
+    "hash": "1c30dc1090ae572f6150518283122fb49202152457d39d04e21f0d881e4653f7",
+    "frames": 2792728,
+    "peak": -1.2000007589742303,
+    "lufs": -14.071851517433384,
+    "singers": []
+  },
+  "af335b165ea6f8267820f06cfd2aee291c0bb20fcd1a95d8e427ed91756e3ca9": {
+    "id": "harbor-luna-10",
+    "hash": "690e1a20108fba32a9df6230bdff08d656245b04e04ef54e9a89644733f8f8d8",
+    "frames": 2792728,
+    "peak": -1.2000013533956682,
+    "lufs": -15.41943718108348,
+    "singers": []
+  },
+  "b50ae05ec33bcb787af56805a088986c5c8d2adbea7220db1d29dac927dcbcbd": {
+    "id": "breaks-sol-10",
+    "hash": "e1fca01881c4114b8b1abdc65dda70b4c136995974c7e0d945dd53a231d36c10",
+    "frames": 2710589,
+    "peak": -1.2000013533956682,
+    "lufs": -13.28221587047625,
+    "singers": []
+  },
+  "864a29ba38515edb6236f1971f9d8f46cfc70a160381165e1a9db17709bad2f8": {
+    "id": "breaks-luna-10",
+    "hash": "dc4076c91d95b3c4c1866a24cca485f164d28695a71efd11ba014014fbdaf6fe",
+    "frames": 2710589,
+    "peak": -1.2000013533956682,
+    "lufs": -15.093549873502129,
+    "singers": []
+  },
+  "fdbab51a7b7a5734ba5296ee328839b3e523b55b7818e47027098e437fca2137": {
+    "id": "floor-sol-10",
+    "hash": "83a6496591c943f307b7f246c250fb37daaf4ebcf9a89739170f564792c9effe",
+    "frames": 3124068,
+    "peak": -1.2000007589742303,
+    "lufs": -15.084357140922144,
+    "singers": []
+  },
+  "b95d8720c7622fd2f1453db5dab8947c7a7eb63e021fea92f231094de4c7391f": {
+    "id": "floor-luna-10",
+    "hash": "f15870323086e5ef4509f1c120e20d95ad408547291bed3d489f331c9bc7856a",
+    "frames": 3124068,
+    "peak": -1.2000013533956682,
+    "lufs": -15.263463531660124,
+    "singers": []
+  },
+  "1b9741f261fc142a0a334c24579eff9e0ff6d1f4b8a9b984798ebc575eb0cec3": {
+    "id": "moon-sol-10",
+    "hash": "80b17d17f80bec0c29bf97ca7e064b131e52471cab56abe896be92f5fb210b99",
+    "frames": 2247805,
+    "peak": -1.2056614950645979,
+    "lufs": -15.039574096392188,
+    "singers": [
+      "chiaki-take"
+    ]
+  },
+  "907f9e38990d29bd9e6da4d96b87baf0559cfb5c7aedc3a30b213c8bbca34453": {
+    "id": "moon-luna-10",
+    "hash": "0dab816026a805c5555db6031b933525616e4648ab5ec03387e14977403ca846",
+    "frames": 2247805,
+    "peak": -1.202512552609284,
+    "lufs": -15.04166853475817,
+    "singers": [
+      "chiaki-take"
+    ]
   }
 }

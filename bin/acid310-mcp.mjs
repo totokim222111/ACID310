@@ -14,7 +14,8 @@ import { hasSinger } from '../src/server/singer.js';
 import { mixProfile } from '../src/v4/calibration.js';
 import { STUDIO_PRESETS } from '../src/v4/v4-presets.js';
 import { reviewScore } from '../src/v4/score-review.js';
-import { applyScoreEdit } from '../src/v4/score-edit.js';
+import {repairPlan,applyRepair} from '../src/v4/score-repair.js';
+import { applyScoreEdit,compactScore } from '../src/v4/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, syntaxRepairHint, validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
 import { compileToTimeline, isTrackAudible } from '../src/v4/v4-compiler.js';
@@ -35,7 +36,7 @@ const input = {
   midi_path: string('Import a local .mid or .midi file. Check warnings for conversion details.'),
   preset_id: choices(STUDIO_PRESETS.map(p => p.id)),
 };
-const editable = { ...input, edit_text: string('Optional fenced acid310.edit or acid310.mix result. Applied against this input, without overwriting the original.') };
+const editable = { ...input, edit_text: string('Optional acid310.edit or acid310.mix result, or acid310.repair for the original invalid score. Applied against this input, without overwriting the original.') };
 const output = {
   ...editable,
   out_dir: string('Destination directory. Defaults to renders. Existing files are preserved.'),
@@ -72,6 +73,7 @@ function definitions(legacy) {
     }),
     tool('validate', 'Check one project ZIP, score, preset or MIDI. Includes score review hints for phrasing, repetition and endings. Use return_normalized for editable JSON and required clip ids.', {
       ...editable, return_normalized: flag,
+      ...(!legacy&&{return_compact:{...flag,description:'Include compact_song, a re-importable JSON score with identical events and repeated phrases folded.'}}),
       ...(!legacy&&{lyrics:string('Compare the lead part in arrangement order to these lyrics. Reports the first difference in review.lyrics.')}),
     }),
     tool('render', 'Save editable scores (formats includes json), master audio at 48 kHz, MIDI, openDAW project (openDAW tracks only), OpenUtau USTX or float stems. No external service.', legacy
@@ -190,16 +192,20 @@ async function readScore(args) {
   if (Buffer.byteLength(raw) > 16 * 1048576) throw new Error('Score too large (max 16 MiB).');
   let result;
   try {
-    result = validateAndNormalizeV4Song(extractJsonFromText(raw));
-    if (args.edit_text && result.valid) {
+    const original=extractJsonFromText(raw);
+    result=validateAndNormalizeV4Song(original);
+    if (args.edit_text) {
       if (Buffer.byteLength(args.edit_text) > 16 * 1048576) throw Error('Edit too large.');
-      result = validateAndNormalizeV4Song(applyScoreEdit(result.song, extractJsonFromText(args.edit_text)));
+      const edit=extractJsonFromText(args.edit_text);
+      if(edit?.version==='acid310.repair')result=validateAndNormalizeV4Song(applyRepair(original,edit));
+      else if(result.valid)result=validateAndNormalizeV4Song(applyScoreEdit(result.song,edit));
     }
   } catch (error) {
     result = { valid: false, errors: [error.message], warnings: [], song: null };
   }
   const { song, valid, errors, warnings, stats } = result;
   const repair=!valid&&!args.edit_text&&syntaxRepairHint(raw);
+  const plan=!args.edit_text&&!repair&&repairPlan(raw,result);
   const summary = song ? {
     title: song.title, bpm: song.bpm, key: song.key, scale: song.scale, bars: stats.totalBars,
     duration_sec: +stats.durationSec.toFixed(3), notes: stats.totalNotes, tracks: song.tracks.length,
@@ -209,7 +215,7 @@ async function readScore(args) {
   } : null;
   if (summary && imported?.files) summary.embedded_clip_ids = [...imported.files.keys()];
   return { song, projectFiles: imported?.files, diagnostics: { valid, errors, warnings: [...(imported?.warnings ?? []), ...warnings],
-    summary, ...(repair&&{syntax_fix:repair}), feedback_prompt: valid ? '' : buildFeedbackPrompt(args.edit_text ?? raw, result) } };
+    summary, ...(repair&&{syntax_fix:repair}), feedback_prompt: valid ? '' : plan?.prompt??buildFeedbackPrompt(args.edit_text ?? raw, result) } };
 }
 
 // For score-only jobs no Python installation, audio files or browser are needed.
@@ -331,7 +337,7 @@ async function callTool(which, args, signal, defaultCompact) {
   const { song, diagnostics, projectFiles } = await readScore(args);
   signal.throwIfAborted();
   if (!song) return reply({ stage: 'validation', ...diagnostics }, true);
-  if (which === 'validate') return reply({ ...diagnostics, ...(defaultCompact && {review:reviewScore(song,undefined,args.lyrics)}), ...(args.return_normalized && { song }) });
+  if (which === 'validate') return reply({ ...diagnostics, ...(defaultCompact && {review:reviewScore(song,undefined,args.lyrics)}), ...(args.return_normalized && { song }), ...(args.return_compact && {compact_song:compactScore(song)}) });
   if (args.offline === false) throw new Error('ACID310 renders offline only.');
   const formats = which === 'stems' ? [args.mode === 'track' ? 'tracks' : 'stems'] : args.formats ?? ['mp3'];
   if (args.track_ids && !formats.includes('tracks')) throw new Error('track_ids requires mode=track or formats containing tracks.');

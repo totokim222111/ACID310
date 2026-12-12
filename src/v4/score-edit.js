@@ -10,10 +10,75 @@ function pack(lanes) {
   })]));
 }
 
+const tick=e=>Array.isArray(e)?e[0]:e.step;
+const length=e=>Array.isArray(e)?e[2]:e.len;
+const at=(e,step)=>Array.isArray(e)?[step,...e.slice(1)]:{...e,step};
+
+// Only compress complete, identical performances. The editor may contain
+// unsorted notes, strums, release tails or fractional offsets, so a match
+// must cover event order, every attribute and the exact absolute step.
+function shortLane(events,bars) {
+  if(bars<2||events.length<2)return events;
+  let best=events,bytes=JSON.stringify(events).length;
+  for(let loop=1;loop<=bars/2;loop++){
+    if(bars%loop)continue;
+    const span=loop*16;
+    const split=events.findIndex(e=>tick(e)>=span);
+    if(split<1)continue;
+    const body=events.slice(0,split);
+    if(body.some(e=>tick(e)+length(e)>span+1e-7))continue;
+    const repeats=bars/loop;
+    const tailStart=(repeats-1)*split;
+    if(tailStart>events.length)continue;
+    let equal=true;
+    for(let i=split;i<tailStart;i++){
+      const original=body[i%split],copy=events[i];
+      if(tick(copy)!==tick(original)+Math.floor(i/split)*span||
+          JSON.stringify(at(original,tick(copy)))!==JSON.stringify(copy)){equal=false;break;}
+    }
+    if(!equal)continue;
+    const offset=(repeats-1)*span,tail=events.slice(tailStart);
+    if(tail.some(e=>tick(e)<offset||tick(e)-offset+offset!==tick(e)))continue;
+    const same=tail.length===body.length&&tail.every((e,i)=>
+      JSON.stringify(e)===JSON.stringify(at(body[i],tick(body[i])+offset)));
+    const result={loop,events:body,...(!same&&{last:tail.map(e=>at(e,tick(e)-offset))})};
+    const n=JSON.stringify(result).length;
+    if(n<bytes){bytes=n;best=result;}
+  }
+  return best;
+}
+
 export function compactScore(song) {
-  const patterns = Object.fromEntries(Object.entries(song.patterns).map(([id, p]) =>
-    [id, { bars:p.bars, tracks:pack(p.tracks) }]));
-  return { ...song, patterns };
+  // Pan can be selected by the instrument, and explicitly specified optional
+  // fields affect hashes. Never omit them, even at a nominal default value.
+  const tracks=song.tracks.map(t=>Object.fromEntries(Object.entries(t).filter(([k,v])=>
+    k==='pan'||k==='volume'||!Object.hasOwn(TRACK_PARAMS,k)||TRACK_PARAMS[k].optional||TRACK_PARAMS[k].default!==v)));
+  const patterns=Object.create(null),seen=new Map(),phrases=Object.create(null);
+  for(const [name,p] of Object.entries(song.patterns)){
+    const lanes=pack(p.tracks);
+    patterns[name]={bars:p.bars,tracks:lanes};
+    for(const [id,events] of Object.entries(lanes)){
+      const short=shortLane(events,p.bars);
+      lanes[id]=short;
+      const key=JSON.stringify(short);
+      if(key.length<48)continue;
+      const match=seen.get(key);
+      if(match)match.push({lanes,id});
+      else seen.set(key,[{lanes,id}]);
+    }
+  }
+  let counter=0;
+  for(const group of seen.values()){
+    if(group.length<2||counter===256)continue;
+    const {lanes,id}=group[0];
+    const name=id.slice(0,24)+'_'+(++counter);
+    const item=lanes[id],bytes=JSON.stringify(item).length;
+    if((group.length-1)*bytes<=name.length+6+group.length*(name.length+3))continue;
+    phrases[name]=item;
+    for(const use of group)use.lanes[use.id]='$'+name;
+  }
+  const {patterns:original,arrangement,...header}=song;
+  return {...header,tracks,...(Object.keys(phrases).length&&{phrases}),patterns,arrangement};
 }
 
 function baseFor(song, scope) {

@@ -60,7 +60,7 @@ test('blind edits replay against their exact source and leave other sections or 
 });
 test('public comparison clips have checked scores, media hashes, durations and credits',async()=>{
   const index=JSON.parse(media('index.json'));
-  assert.equal(Object.keys(index).length,22);
+  assert.equal(Object.keys(index).length,36);
   for(const [hash,{id,hash:checksum,frames,singers}] of Object.entries(index)){
     const song=normalized(media(id+'.json'));
     assert.equal(await takeKey(song),hash);

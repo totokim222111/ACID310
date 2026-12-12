@@ -1,3 +1,4 @@
+import {phrasePrompt,phraseRule as namedPhraseRule} from './phrase-guide.js';
 import { focusRules, guideScore, harmonyRule, breathRule, singingRule, arraySingingRule, articulationRule } from './score-guide.js';
 import { vocalLanguage, soundRule, foreignExample } from './diction.js';
 import { lyricRequest } from './lyrics.js';
@@ -224,7 +225,15 @@ export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds =
   const length = lengthMode === 'seconds'
     ? `목표 연주 시간은 ${targetSeconds}초입니다. 길이(초) = 전체 마디 수 × 240 ÷ bpm입니다. 1–256마디 안에서 정수 마디 수와 40–220 BPM을 골라 목표 시간에 맞추세요. bpm 소수도 가능합니다.`
     : `요청 길이는 정확히 ${bars}마디입니다. arrangement의 bars 합을 ${bars}로 맞추세요. 12분 안에 끝나도록 최소 ${Math.max(40, Math.ceil(bars / 3))} BPM으로 쓰세요.`;
-  if (compact) return compactPrompt(description,length,includeExample,language);
+  if (compact) {
+    const longEnough=lengthMode==='bars'?bars>=16:targetSeconds>=30;
+    if(longEnough && !lyrics.trim() && language==='ko') {
+      const details=lengthMode==='bars'?{bars}:{seconds:targetSeconds};
+      const prompt=phrasePrompt(description,details,identifyGenre(brief(description)),wantsVocal(description),includeExample);
+      if(prompt)return prompt;
+    }
+    return compactPrompt(description,length,includeExample,language);
+  }
   return [
     'ACID310에서 재생할 한 곡을 작곡하세요.', length, '', '## 사용자의 설명', description, '',
     '## 작곡과 믹스', direction(description), driveRule, mixRule, phraseRule,
@@ -245,7 +254,7 @@ export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds =
     '- engine "sf2"의 preset은 아래 키를 그대로 쓰세요.',
     ...sfCatalog,
     '- preset "custom"에는 bank(0–127, 드럼은 128도 가능), program(0–127), isDrum(true/false)을 트랙에 추가해 SF2의 다른 패치를 선택할 수 있습니다.',
-    '', '## 패턴과 편곡', tupleRule,loopRule,harmonyRule,...patternRules,
+    '', '## 패턴과 편곡', tupleRule,loopRule,harmonyRule,namedPhraseRule,...patternRules,
     '- 구간을 공유하지 않는 짧은 곡은 patterns와 arrangement 두 필드를 빼고 sections 배열 하나를 사용해도 됩니다. 각 행은 [구간 이름, 마디 수, harmony 또는 null, 트랙별 음표 객체, automation 배열(선택)]이며 매 행을 한 번씩 순서대로 재생합니다.',
     '- 마디 수 합, 트랙 ID와 패턴 참조, step 범위, 가창 음절 수를 확인하세요. 설명과 주석을 생략하고 유효한 JSON 객체 하나만 ```json 코드 블록으로 반환하세요.',
     ...(includeExample ? ['', language!=='ko'&&wantsVocal(description)?'## 4마디 예제':'## 8마디 예제', '아래 예제는 형식 참고용입니다. 실제 곡의 길이와 음악은 사용자 요청에 맞추세요.',
@@ -270,7 +279,7 @@ export function buildRevisionPrompt(currentSong, revisionRequest, { includeCatal
     '- 가사 변경 지시가 없으면 기존 가사를 유지하세요. 오디오 clipId를 보존하세요. 외부 녹음을 사용할 경우 템포를 바꾸면 startBeat의 실제 시간이 바뀌므로 녹음 위치와 길이도 확인하세요.',
     '- 동일한 패턴을 여러 구간에서 참조하는 경우 특정 구간만 고치려면 패턴을 새 이름으로 복제해 그 구간에 연결하세요.',
     '- 설명과 주석을 생략하고 곡 전체를 JSON 객체 하나로 ```json 코드 블록에 반환하세요.',
-    ...(compact ? [tupleRule, loopRule, harmonyRule, ...(currentSong.tracks.some(t=>t.engine==='vocal')?[breathRule,singingRule]:[]), '배열과 기존 이벤트 객체를 함께 쓸 수 있습니다. 변경하지 않는 음표와 믹서 설정을 그대로 유지하세요.', ...studioList.slice(0,1), Object.keys(STUDIO_INSTRUMENTS).join(', ')] : includeCatalog ? [
+    ...(compact ? [tupleRule, loopRule, harmonyRule, namedPhraseRule, '여러 패턴에서 같은 $구절을 쓰더라도 일부만 바꿀 때는 해당 패턴에 새 음표를 직접 쓰세요. 다른 사용처를 함께 바꾸지 마세요.', ...(currentSong.tracks.some(t=>t.engine==='vocal')?[breathRule,singingRule]:[]), '배열과 기존 이벤트 객체를 함께 쓸 수 있습니다. 변경하지 않는 음표와 믹서 설정을 그대로 유지하세요.', ...studioList.slice(0,1), Object.keys(STUDIO_INSTRUMENTS).join(', ')] : includeCatalog ? [
       '', '## 스키마 요약',
       `- version "acid310.v1", bpm 40–220, scale ${Object.keys(SCALES).join(', ')}, swing 0.50–0.72.`,
       ...projectRules, ...patternRules, ...studioList,

@@ -17,6 +17,7 @@ import { outputName, saveRender } from '../audio/render-files.js';
 import { DEFAULT_PRESET_ID, getPreset, listPresets } from '../schema/presets.js';
 import { validateAndNormalizeSong } from '../schema/song-schema.js';
 import { getV4Preset, V4_PRESETS, STUDIO_PRESETS } from '../v4/v4-presets.js';
+import {repairPlan,applyRepair} from '../v4/score-repair.js';
 import { reviewScore } from '../v4/score-review.js';
 import { buildRevisionPrompt, buildLlmPrompt } from '../v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, syntaxRepairHint, validateAndNormalizeV4Song } from '../v4/v4-schema.js';
@@ -307,11 +308,17 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
           try { input = extractJsonFromText(body.text); }
           catch (error) { syntaxError = error.message; }
         }
+        if(path==='/api/310/validate'&&!syntaxError&&body.edit_text!==undefined){
+          try{input=applyRepair(input,extractJsonFromText(body.edit_text));}
+          catch(error){syntaxError=error.message;}
+        }
         const result = validateAndNormalizeV4Song(input);
         if (syntaxError) Object.assign(result, { valid: false, song: null, errors: [syntaxError] });
+        if(syntaxError)result.stats={};
         if (!result.valid && path==='/api/310/validate') result.syntax_fix=syntaxRepairHint(body.text);
+        const plan=!syntaxError&&path==='/api/310/validate'&&repairPlan(input,result);
         return json(res, result.valid ? 200 : 422, {
-          ...result, ...(result.valid&&path==='/api/310/validate'&&{review:reviewScore(result.song,undefined,body.lyrics)}), feedbackPrompt: buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
+          ...result, ...(result.valid&&path==='/api/310/validate'&&{review:reviewScore(result.song,undefined,body.lyrics)}), feedbackPrompt: plan?.prompt??buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
         });
       }
       if (path === '/api/validate') {
