@@ -1,14 +1,18 @@
 import {takeKey} from '/v4-core/singing.js';
-let index;
+let index, trials;
 // A release print is only a playback shortcut. It cannot supply a stem,
 // a re-encoded master or an edited score. Verify both score and media.
 export async function loadPrint(song,signal) {
   if (!crypto.subtle || song.tracks.some(t=>t.engine==='audio')) return;
   const hash=await takeKey(song);
   index??=fetch('/v4/listen/index.json').then(r=>r.json()).catch(e=>{index=null;throw e;});
-  const entry=(await index)[hash];
+  const album=(await index)[hash];
+  if(!album && new URLSearchParams(location.search).has('trial')) {
+    trials??=fetch('/v4/trials/index.json').then(r=>r.json()).catch(e=>{trials=null;throw e;});
+  }
+  const entry=album??(await trials)?.[hash];
   if (!entry||!/^[a-z-]+$/.test(entry.id)) return;
-  const response=await fetch('/v4/listen/'+entry.id+'.mp3?v='+entry.hash.slice(0,12),{signal});
+  const response=await fetch((album?'/v4/listen/':'/v4/trials/')+entry.id+'.mp3?v='+entry.hash.slice(0,12),{signal});
   if (!response.ok) return;
   const bytes=await response.arrayBuffer();
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');

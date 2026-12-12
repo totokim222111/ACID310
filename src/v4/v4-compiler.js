@@ -15,10 +15,11 @@ const ccCutoff = (value) => midiValue(value * 64);
 const ccResonance = (value) => midiValue(64 + value * 63);
 
 // A stable stream per lane keeps an edit to one instrument from shifting another.
-function expression(track) {
+function expression(track, startBar=0) {
   const h = track.humanize;
   if (!h || !(h.timingMs || h.velocity)) return null;
-  let state = h.seed + 1;
+  // Moving or adding a note in the bridge must not reseed the next chorus.
+  let state = (h.seed+1)^Math.imul(startBar,0x9e3779b1);
   for (const char of track.id) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
   const next = () => ((state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 2147483648 - 1);
   return () => ({
@@ -28,7 +29,8 @@ function expression(track) {
 }
 
 export function compileToTimeline(song) {
-  const streams = new Map(song.tracks.map(track => [track.id, expression(track)]));
+  const streams = new Map();
+  const legacyFeel=song.version==='acid309.v4';
   const secondsPerBeat = 60 / song.bpm;
   const swingStep = (step) => {
     const pair = Math.floor(step / 2);
@@ -42,6 +44,7 @@ export function compileToTimeline(song) {
   let totalBars = 0;
   for (const [index, section] of song.arrangement.entries()) {
     const startBar = totalBars;
+    if(!legacyFeel||!index) for(const track of song.tracks) streams.set(track.id,expression(track,startBar));
     totalBars += section.bars;
     const start = time(startBar * 4);
     const end = time(totalBars * 4);

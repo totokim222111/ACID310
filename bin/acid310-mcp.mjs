@@ -13,7 +13,8 @@ import { recordedPresets, recordingTrim } from '../src/v4/recordings.js';
 import { hasSinger } from '../src/server/singer.js';
 import { mixProfile } from '../src/v4/calibration.js';
 import { STUDIO_PRESETS } from '../src/v4/v4-presets.js';
-import { applySectionEdit } from '../src/v4/score-edit.js';
+import { reviewScore } from '../src/v4/score-review.js';
+import { applyScoreEdit } from '../src/v4/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
 import { compileToTimeline, isTrackAudible } from '../src/v4/v4-compiler.js';
@@ -34,7 +35,7 @@ const input = {
   midi_path: string('Import a local .mid or .midi file. Check warnings for conversion details.'),
   preset_id: choices(STUDIO_PRESETS.map(p => p.id)),
 };
-const editable = { ...input, edit_text: string('Optional fenced acid310.edit result. Applied against this input, without overwriting the original.') };
+const editable = { ...input, edit_text: string('Optional fenced acid310.edit or acid310.mix result. Applied against this input, without overwriting the original.') };
 const output = {
   ...editable,
   out_dir: string('Destination directory. Defaults to renders. Existing files are preserved.'),
@@ -65,9 +66,10 @@ function definitions(legacy) {
       description: string('Describe instrumentation, structure, lyrics and style.'), include_example: flag,
       ...input, current_json: string('Alias of json_text for revise.'), revision_request: string('Changes for revise.'),
       compact: { ...flag, description:'Shorter prompt with tuples (default for ACID310).' },
+      mix_only: { ...flag, description:'Revise mix without sending the notes. Accept an acid310.mix reply. Mutually exclusive with section.' },
       section: { ...int(1,128), description:'One-based section to revise. Returns a prompt for an acid310.edit answer.' },
     }),
-    tool('validate', 'Check one project ZIP, score, preset or MIDI. Use return_normalized to retrieve editable JSON and required clip ids.', {
+    tool('validate', 'Check one project ZIP, score, preset or MIDI. Includes score review hints for phrasing, repetition and endings. Use return_normalized for editable JSON and required clip ids.', {
       ...editable, return_normalized: flag,
     }),
     tool('render', 'Save editable scores (formats includes json), master audio at 48 kHz, MIDI, openDAW project (openDAW tracks only), OpenUtau USTX or float stems. No external service.', legacy
@@ -189,7 +191,7 @@ async function readScore(args) {
     result = validateAndNormalizeV4Song(extractJsonFromText(raw));
     if (args.edit_text && result.valid) {
       if (Buffer.byteLength(args.edit_text) > 16 * 1048576) throw Error('Edit too large.');
-      result = validateAndNormalizeV4Song(applySectionEdit(result.song, extractJsonFromText(args.edit_text)));
+      result = validateAndNormalizeV4Song(applyScoreEdit(result.song, extractJsonFromText(args.edit_text)));
     }
   } catch (error) {
     result = { valid: false, errors: [error.message], warnings: [], song: null };
@@ -318,7 +320,7 @@ async function callTool(which, args, signal, defaultCompact) {
       if (args.current_json && args.json_text) throw Error('Supply current_json or json_text, not both.');
       const { song, diagnostics } = await readScore({ ...args, ...(args.current_json && {json_text:args.current_json}) });
       if (!song) return reply(diagnostics, true);
-      return reply(buildRevisionPrompt(song, args.revision_request ?? '전체적으로 더 생동감 있게 다듬어줘.', {compact:args.compact ?? defaultCompact, section:args.section}));
+      return reply(buildRevisionPrompt(song, args.revision_request ?? '전체적으로 더 생동감 있게 다듬어줘.', {compact:args.compact ?? defaultCompact, section:args.section, mixOnly:args.mix_only}));
     }
     return reply(buildLlmPrompt({ bars: args.bars, targetSeconds: args.target_seconds,
       lengthMode: args.target_seconds ? 'seconds' : 'bars', description: args.description, includeExample: args.include_example, compact:args.compact ?? defaultCompact }));
@@ -326,7 +328,7 @@ async function callTool(which, args, signal, defaultCompact) {
   const { song, diagnostics, projectFiles } = await readScore(args);
   signal.throwIfAborted();
   if (!song) return reply({ stage: 'validation', ...diagnostics }, true);
-  if (which === 'validate') return reply({ ...diagnostics, ...(args.return_normalized && { song }) });
+  if (which === 'validate') return reply({ ...diagnostics, ...(defaultCompact && {review:reviewScore(song)}), ...(args.return_normalized && { song }) });
   if (args.offline === false) throw new Error('ACID310 renders offline only.');
   const formats = which === 'stems' ? [args.mode === 'track' ? 'tracks' : 'stems'] : args.formats ?? ['mp3'];
   if (args.track_ids && !formats.includes('tracks')) throw new Error('track_ids requires mode=track or formats containing tracks.');

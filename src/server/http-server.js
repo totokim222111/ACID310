@@ -16,7 +16,8 @@ import { outputName, saveRender } from '../audio/render-files.js';
 import { DEFAULT_PRESET_ID, getPreset, listPresets } from '../schema/presets.js';
 import { validateAndNormalizeSong } from '../schema/song-schema.js';
 import { getV4Preset, V4_PRESETS, STUDIO_PRESETS } from '../v4/v4-presets.js';
-import { buildLlmPrompt } from '../v4/v4-prompt.js';
+import { reviewScore } from '../v4/score-review.js';
+import { buildRevisionPrompt, buildLlmPrompt } from '../v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '../v4/v4-schema.js';
 import { createAudioJobs } from './audio-jobs.js';
 import { allowedHosts, configuredRenderDir, studioHost, studioPort } from './config.js';
@@ -282,7 +283,14 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
       if (path === '/api/v4/prompt' || path === '/api/310/prompt') {
         const body = await readJson(req);
         try {
-          const prompt = buildLlmPrompt(body);
+          const isStudio=path==='/api/310/prompt';
+          const options={compact:isStudio,...body};
+          let prompt;
+          if(isStudio&&body.mode==='revise'){
+            const checked=validateAndNormalizeV4Song(body.song);
+            if(!checked.valid)throw new TypeError(checked.errors.join(' / '));
+            prompt=buildRevisionPrompt(checked.song,body.revisionRequest,options);
+          } else prompt=buildLlmPrompt(options);
           return json(res, 200, { prompt, charCount: prompt.length, estimatedTokens: Math.ceil(Buffer.byteLength(prompt) / 4) });
         } catch (error) {
           if (!(error instanceof RangeError || error instanceof TypeError)) throw error;
@@ -300,7 +308,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
         const result = validateAndNormalizeV4Song(input);
         if (syntaxError) Object.assign(result, { valid: false, song: null, errors: [syntaxError] });
         return json(res, result.valid ? 200 : 422, {
-          ...result, feedbackPrompt: buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
+          ...result, ...(result.valid&&path==='/api/310/validate'&&{review:reviewScore(result.song)}), feedbackPrompt: buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
         });
       }
       if (path === '/api/validate') {

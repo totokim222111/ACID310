@@ -96,7 +96,7 @@ export function extractJsonFromText(rawText) {
   if (blocks.length > 1) for (const block of blocks.reverse()) {
     try {
       const v = JSON.parse(removeTrailingCommas(block[1]));
-      if (v?.version === 'acid310.edit' || (v?.patterns && v?.tracks && v?.arrangement)) return v;
+      if (['acid310.edit','acid310.mix'].includes(v?.version) || (v?.patterns && v?.tracks && v?.arrangement)) return v;
     } catch { /* Fall through to line-aware diagnostics. */ }
   }
   const fence = /(?:^|\n)[ \t]*```(?:json)?[ \t]*\r?\n/i.exec(rawText);
@@ -131,7 +131,40 @@ export function extractJsonFromText(rawText) {
   }
 }
 
-function explicitEvents(input, limit, defaultPitch) {
+// A row stores the exact pitches chosen by the composer: the bass note
+// followed by a right-hand voicing. No inferred chords or generated notes
+// survive import. All downstream editors see the same explicit MIDI events.
+function harmonyRows(rows,bars) {
+  if (rows === undefined) return;
+  if (!Array.isArray(rows) || !rows.length || bars%rows.length!==0) {
+    throw new RangeError('harmony는 패턴 길이를 나누어 떨어뜨리는 마디별 화음 배열입니다.');
+  }
+  return rows.map((row,i)=>{
+    if (!Array.isArray(row) || !integerIn(row.length,3,17)) {
+      throw new TypeError('harmony[' + i + ']에 [베이스, 화음 첫 음, 둘째 음, …]을 적어 주세요.');
+    }
+    const notes=row.map(literalPitch);
+    if (new Set(notes.slice(1)).size!==notes.length-1) throw new TypeError('harmony['+i+']에 중복 화음이 있습니다.');
+    return notes;
+  });
+}
+
+function resolvePitch(value,plan,bar) {
+  if (typeof value!=='string'||!value.startsWith('@')) return [literalPitch(value)];
+  if (!plan) throw new TypeError(value+'을 쓰려면 패턴의 tracks와 나란히 harmony를 적으세요.');
+  const match=/^@(chord|bass|next|top|[1-9]|1[0-6])([+-][0-9]{1,3})?$/.exec(value);
+  if (!match) throw new TypeError('화음 참조가 올바르지 않습니다 ('+value+'). @bass, @chord, @1, @next-1 등을 쓰세요.');
+  const part=match[1], offset=Number(match[2]??0);
+  const row=plan[bar%plan.length];
+  const notes=part==='chord'?row.slice(1):part==='bass'?[row[0]]:
+    part==='next'?[plan[(bar+1)%plan.length][0]]:part==='top'?[row.at(-1)]:[row[Number(part)]];
+  if (!notes.every(n=>integerIn(n+offset,0,127))) {
+    throw new RangeError((bar+1)+'마디에서 '+value+' 음이 없거나 MIDI 범위(0~127)를 벗어납니다.');
+  }
+  return notes.map(n=>n+offset);
+}
+
+function explicitEvents(input, limit, defaultPitch, plan, startBar=0) {
   return input.map((event, index) => {
     // A compact interchange form. Saved projects always use explicit objects.
     if (Array.isArray(event)) {
@@ -144,7 +177,9 @@ function explicitEvents(input, limit, defaultPitch) {
     const values = event.notes ?? (event.note === undefined ? [defaultPitch] : [event.note]);
     if (event.notes !== undefined && event.note !== undefined) throw new TypeError('이벤트에 note 또는 notes 하나만 쓰세요.');
     if (!Array.isArray(values) || !integerIn(values.length, 1, 16)) throw new TypeError('notes에는 1–16개의 음을 입력하세요.');
-    const notes = [...new Set(values.map(literalPitch))];
+    const bar=startBar+Math.floor(event.step/16);
+    const notes=[...new Set(values.flatMap(v=>resolvePitch(v,plan,bar)))];
+    if (notes.length>16) throw new RangeError('펼친 화음은 최대 16음입니다.');
     const len = event.len ?? Math.min(defaultPitch === undefined ? 1 : .8, limit - event.step);
     const vel = event.vel ?? .82;
     if (!numberIn(len, .000001, limit) || event.step + len > limit + 1e-7 || !numberIn(vel, .01, 1)) throw new RangeError('이벤트의 len 또는 vel 범위가 올바르지 않습니다.');
@@ -159,7 +194,11 @@ function explicitEvents(input, limit, defaultPitch) {
   });
 }
 
-export function parseStepPattern(input, { bars, drum = false } = {}) {
+export function parseStepPattern(input, { bars, drum = false, harmony } = {}) {
+  const plan=drum?undefined:harmony;
+  // LLMs sometimes wrap a linear lane to match its looping neighbours.
+  // Only unwrap an unambiguous, complete lane, never silently drop fields.
+  if (object(input) && Object.keys(input).length===1 && Array.isArray(input.events)) input=input.events;
   const ASCII_LENGTHS = [16, 32];
   // A loop is an interchange shortcut, never hidden state in the sequencer.
   // The last repetition may be a fill, a turnaround or explicit silence.
@@ -169,21 +208,26 @@ export function parseStepPattern(input, { bars, drum = false } = {}) {
         !Array.isArray(events) || last !== undefined && !Array.isArray(last) ||
         Object.keys(input).some(k=>!['loop','events','last'].includes(k)))
       throw new TypeError('loop는 패턴 마디 수의 약수, events와 선택 항목 last는 음표 배열이어야 합니다.');
-    const body = explicitEvents(events,loop*16);
-    const end = last === undefined ? body : explicitEvents(last,loop*16);
     const repetitions = bars / loop;
-    const count = notes => notes.reduce((n,event)=>n+event.notes.length,0);
-    if (count(body)*(repetitions-1)+count(end) > 150000)
+    if (events.length*(repetitions-1)+(last??events).length>150000)
       throw new RangeError('반복을 포함한 음표는 150,000개 이하여야 합니다.');
-    const result = [];
+    const result=[];
+    // Check the body even when a single iteration is replaced by a fill.
+    const body=explicitEvents(events,loop*16,undefined,plan);
+    let count=0;
     for (let r=0;r<repetitions;r++) {
-      for (const e of r===repetitions-1 ? end : body) {
+      const source=r===repetitions-1 && last!==undefined?last:events;
+      const part=source===events && (!r || !plan || (r*loop)%plan.length===0) ? body :
+        explicitEvents(source,loop*16,undefined,plan,r*loop);
+      for (const e of part) {
+        if ((count+=e.notes.length)>150000)
+          throw new RangeError('반복을 포함한 음표는 150,000개 이하여야 합니다.');
         result.push({...e,step:e.step+r*16*loop,notes:[...e.notes],...(object(e.strum) && {strum:{...e.strum}})});
       }
     }
     return result;
   }
-  if (Array.isArray(input)) return explicitEvents(input, (bars ?? 2) * 16);
+  if (Array.isArray(input)) return explicitEvents(input, (bars ?? 2) * 16, undefined, plan);
   if (typeof input === 'string') {
     const tokens = input.trim().split(/\s+/);
     if (!ASCII_LENGTHS.includes(tokens.length) || (bars && tokens.length > bars * 16)) throw new RangeError('멜로디 패턴은 16 또는 32개의 토큰이어야 합니다.');
@@ -348,6 +392,9 @@ export function validateAndNormalizeV4Song(input) {
       errors.push(`patterns.${id}.bars는 1–128입니다.`);
       continue;
     }
+    let harmony;
+    try { harmony=harmonyRows(value.harmony,bars); }
+    catch (error) { errors.push('patterns.'+id+'.harmony: '+error.message); continue; }
     const lanes = Object.create(null);
     for (const [trackId, lane] of Object.entries(value.tracks)) {
       const path = `patterns.${id}.tracks.${trackId}`;
@@ -358,8 +405,8 @@ export function validateAndNormalizeV4Song(input) {
       const track = trackById.get(trackId);
       const drum = isDrumTrack(track);
       try {
-        if (object(lane) && !Object.hasOwn(lane,'loop') && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
-        const events = parseStepPattern(lane, { bars, drum });
+        if (object(lane) && !Object.hasOwn(lane,'loop') && !(Object.keys(lane).length===1&&Array.isArray(lane.events)) && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
+        const events = parseStepPattern(lane, { bars, drum, harmony });
         if (object(lane) && Object.hasOwn(lane,'loop') && (expanded+=events.length)>150000)
           return {valid:false,song:null,errors:['펼친 루프 이벤트는 150,000개 이하여야 합니다.'],warnings,stats};
         if (track.engine === 'audio' && events.length) throw new TypeError('오디오 클립은 startBeat로 배치하세요.');

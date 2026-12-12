@@ -1,0 +1,76 @@
+{
+  "76aa4365ae0c89797c87bac835aa201f81fd710246edcc00800d1a2fd0ad8457": {
+    "id": "park",
+    "hash": "2fabf5de1c55cb343a31926959daa27e8ac005818943f7121824af6e3e1b2166",
+    "frames": 4189091,
+    "peak": -1.2000013533956682,
+    "lufs": -15.205777462643196,
+    "singers": []
+  },
+  "a2edc2db23a84cb9a839a41597a14e91b19d1c083f0190cc347d081019bcfb27": {
+    "id": "harbor",
+    "hash": "d2fef99c5735b540c57115cdb746b18cb34a3e68ebfafa07a0b0cd82ef03248c",
+    "frames": 2792728,
+    "peak": -1.2000007589742303,
+    "lufs": -15.108074145272676,
+    "singers": []
+  },
+  "7ec74dae82fed6cb1b95aba6c737d8f15bafa22071141dd0f89c7dc57cae96e6": {
+    "id": "moon",
+    "hash": "3c5e2cff6bf8110daca95f9698f1a4c87040ecc6db65f3ee681ffeda13a106b3",
+    "frames": 2247805,
+    "peak": -1.2000007589742303,
+    "lufs": -15.075657878814285,
+    "singers": [
+      "chiaki"
+    ]
+  },
+  "09d14d3a6a385a13ff6a654a229bd64c1ce006b0c63c9dae2aa29397fd2381b3": {
+    "id": "floor",
+    "hash": "13afab486ccf938873f00da03675143db4e22990e0873042ac74015231331325",
+    "frames": 3124068,
+    "peak": -1.2000013533956682,
+    "lufs": -15.081951452421883,
+    "singers": []
+  },
+  "be0ea1584a4ed547d8cacfecb4e5ea7dc87a689841c7ca8d048619196cfa777b": {
+    "id": "breaks",
+    "hash": "c06748754aa47c8c800495891d3312fcf7a9e480520e788e225208d3dfb4711b",
+    "frames": 2710589,
+    "peak": -1.2000019478171466,
+    "lufs": -15.065997024076266,
+    "singers": []
+  },
+  "2ff7cd2ae3ab85d360a1b5aed56169922fc73de090cad599dae9c0c4f4ccc427": {
+    "id": "park-before",
+    "hash": "a977aa03551a0f129a7414d15a1f50b6ec4f65ef6699a23c79ac64b4077e32b4",
+    "frames": 4189091,
+    "peak": -1.294829211849732,
+    "lufs": -15.00619288766644,
+    "singers": []
+  },
+  "8f313149ed6e6b30648af35f0338363c32e054daa57fdf3112bcc89b80c050e4": {
+    "id": "harbor-before",
+    "hash": "fdfd4b77b35eb737929f6c2145a045a7e69fe48737ed11ebcbe4a22c7b66f3a1",
+    "frames": 2792728,
+    "peak": -1.2459334599925007,
+    "lufs": -15.017908119984403,
+    "singers": []
+  },
+  "787832267fd772d5ba3f219f2db5e014e2f01e21d1f1e09e1be280fb6ba87e46": {
+    "id": "drop",
+    "hash": "7f36654975ce45ec5dff06cb9db5075515d199eb23bcd15510648381a12c01e1",
+    "frames": 2792728,
+    "peak": -1.2000019478171466,
+    "lufs": -15.050239647561007,
+    "singers": []
+  },
+  "f2a8ce580f2f57bba67d0321be51e9b78b77b03fc25998b8389ec814351b61bb": {
+    "id": "band",
+    "hash": "d4e65c039a86cb5ee2d9c42740381057e5c2d2159eb51845b8365683c7312d5a",
+    "frames": 4189091,
+    "peak": -1.2000007589742303,
+    "lufs": -15.153621285470026,
+    "singers": []
+  }
+}

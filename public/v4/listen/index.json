@@ -1,35 +1,35 @@
 {
   "537a99f634285ae440a8c60852861a5439ebdd3889f6d358b892594c742f1bd0": {
     "id": "letters",
-    "hash": "10b9a06c5906ea25bedd8e29bbafc782ff195ef41f4c767b517308dab5c6351d",
+    "hash": "9fe8ddc189a4abc61b23e542d6c273f4e1fbcf93709905bf78634258f3e869a0",
     "frames": 5695281,
-    "lufs": -14.644896960340747,
+    "lufs": -14.653389433999036,
     "peak": -1.5500010509306157,
     "singers": []
   },
   "4cc9a68e0a4d41752de371bb953b4468802947297bff1aace94991c10ecc7808": {
     "id": "shallows",
-    "hash": "06f82c649de0133dc41ea1e7d73914eb6589a94b6fc094a7d32a5ad178d53170",
+    "hash": "3ce62e1d56290f3d432eb9094ed77d2a4a2a82c9059e0075d1b9da977104b79e",
     "frames": 5585455,
-    "lufs": -12.99135075978347,
-    "peak": -1.5000012507616982,
+    "lufs": -12.986716004178042,
+    "peak": -1.5000006354510111,
     "singers": [
       "chiaki-take"
     ]
   },
   "c94e1c08a8740949a520b50ec597c4bf2f6ed0bae6a17f8cc4f8da0d6ccace05": {
     "id": "pressure",
-    "hash": "05522821809b14f0465314f651b985f9bac5d11da4932390a75a863867191985",
+    "hash": "1c95e9d643ba4b954171a4fbf470f65aa9b709bfb3e93c1d4f5dc624a7fab6b4",
     "frames": 3727059,
-    "lufs": -12.871881175588095,
+    "lufs": -12.862407053896595,
     "peak": -1.4500013076371254,
     "singers": []
   },
   "986d8f55ba6bb1acf9998931a30abcce576dc26879d154a52f1cedbc4f274e60": {
     "id": "paper-moon",
-    "hash": "73abcf5f91da7b31eb12360a33e30cbcbeaa0d09060306c903525a48cd806603",
+    "hash": "acfa0b4239bf69e806fe510baf32bf60ab83b05c2ec71f56417dcb021b6a9dd3",
     "frames": 3886266,
-    "lufs": -13.503010578957243,
+    "lufs": -13.515043772245592,
     "peak": -1.5000012507616982,
     "singers": [
       "chiaki-take"
@@ -37,9 +37,9 @@
   },
   "5b31a50833541a99ad17d9bb66629aa55fbb21d2e38283503e27b0c979c75126": {
     "id": "carousel",
-    "hash": "2f91806a6197b2b3ceb731aa93d4a6e682ec9ae1c09f167764baf55aca46ffce",
+    "hash": "5d292a2e90f5bc2a4e0c0d2ff06c82e3ef3edaca196d712505bc91ed3062c247",
     "frames": 4646723,
-    "lufs": -13.844566737550005,
+    "lufs": -13.88054536587052,
     "peak": -1.4700013432862848,
     "singers": []
   }

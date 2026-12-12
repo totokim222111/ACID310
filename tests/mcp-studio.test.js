@@ -190,3 +190,19 @@ if (process.env.ACID310_RENDER_TEST === '1') test('MCP renders five aligned buse
     }
   }
 });
+
+test('web-sized MCP requests review the score, replay mix edits and keep long repair prompts whole',t=>{
+  const {call,request}=client(t);
+  const v=call('validate',{json_text});
+  assert.equal(v.review.sections.length,1);
+  const msg=request('tools/call',{name:'acid310_spec',arguments:{json_text,mode:'revise',mix_only:true,revision_request:'킥을 정리해 줘.'}});
+  const prompt=msg.content[0].text;
+  const edit=JSON.parse(prompt.split('\n').find(line=>line.startsWith('{"version"')));
+  assert.equal(edit.version,'acid310.mix');
+  edit.tracks.kit={volume:-11,params:{tightness:.8}};
+  const next=call('validate',{json_text,edit_text:JSON.stringify(edit),return_normalized:true});
+  assert.equal(next.song.tracks.find(t=>t.id==='kit').params.tightness,.8);
+  const wrong='{"title":"'+('a'.repeat(17000))+'","end":"original-end"}';
+  const failed=call('validate',{json_text:wrong},true);
+  assert.ok(failed.feedback_prompt.endsWith(wrong));
+});

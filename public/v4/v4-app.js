@@ -3,7 +3,7 @@ import { SCALES, isDrumTrack } from '/v4-core/v4-catalog.js';
 import { STUDIO_PRESETS } from '/v4-core/v4-presets.js';
 import { compileToTimeline, isTrackAudible } from '/v4-core/v4-compiler.js';
 import { importMidi } from '/v4-core/midi-import.js';
-import { applySectionEdit } from '/v4-core/score-edit.js';
+import { applyScoreEdit } from '/v4-core/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
 import { clearAllWorks, deleteWorkRecord, listSavedWorks, loadDraft, saveDraft, saveWorkRecord } from './v4-storage.js';
@@ -72,7 +72,7 @@ const audio = createAudio(state,{
 function songHeader() {
   const { song,timeline } = state;
   home?.info();
-  $('scope').innerHTML=option('','곡 전체','') + song.arrangement.map((part,i)=>
+  $('scope').innerHTML=option('','곡 전체','') + option('mix','믹스만','') + song.arrangement.map((part,i)=>
     option(String(i+1), (i+1)+' · '+part.name+' ('+part.bars+'마디)', '')).join('');
   $('songTitle').textContent = song.title;
   $('songSpecs').textContent = `${timeline.totalBars}마디 · ${song.arrangement.length}구간`;
@@ -138,7 +138,7 @@ function travel(from,to) {
 function openSong(input, { play=false, render=false, save=false, clips }={}) {
   try {
     const data=typeof input==='string'?extractJsonFromText(input):input;
-    const v = validateAndNormalizeV4Song(data?.version==='acid310.edit' ? applySectionEdit(state.song,data) : data);
+    const v = validateAndNormalizeV4Song(['acid310.edit','acid310.mix'].includes(data?.version) ? applyScoreEdit(state.song,data) : data);
     diagnostics(v,input);
     if (!v.valid) throw Error(v.errors[0]);
     remember();
@@ -523,7 +523,7 @@ function wireComposer() {
     copy(buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
       compact:true,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true}));
   };
-  $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.',{compact:true,section:Number($('scope').value)||null}));
+  $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.',{compact:true,mixOnly:$('scope').value==='mix',section:Number($('scope').value)||null}));
   for (const [id,action] of [['promptDesc','btnCopyPrompt'],['jsonInput','btnRenderJson'],['revisionInput','btnCopyRevision']]) {
     $(id).onkeydown=e=>{
       if(!e.isComposing && e.key==='Enter' && (e.ctrlKey||e.metaKey)){e.preventDefault();$(action).click();}
@@ -600,7 +600,16 @@ async function init() {
     state.installed=Boolean(cfg?.singer);
     if (cfg?.staticMode) document.querySelectorAll('[data-node-only]').forEach(el=>{el.hidden=true;});
   }).catch(()=>{});
-  const name = new URLSearchParams(location.search).get('song');
+  const params=new URLSearchParams(location.search);
+  const trial=params.get('trial');
+  if(['park','harbor','breaks','moon','floor','park-before','harbor-before','drop','band'].includes(trial)){
+    try {
+      const file=await fetch('/v4/trials/'+trial+'.json');
+      if(file.ok && openSong(await file.text(),{render:true}))return;
+    } catch { /* Use the default project when offline. */ }
+    toast('실험 악보를 불러오지 못했습니다.');
+  }
+  const name = params.get('song');
   const first = STUDIO_PRESETS.find(p=>p.id===name) ?? STUDIO_PRESETS.find(p=>p.id==='letters');
   openSong(first.song,{render:true});
 }
