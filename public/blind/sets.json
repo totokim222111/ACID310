@@ -270,5 +270,66 @@
       }
     ],
     "title": "가창"
+  },
+  {
+    "edition": "badcf45c2060a8",
+    "id": "breaths",
+    "note": "반주를 뺀 독창입니다. 한 소절의 시작과 끝, 음이 바뀔 때의 연결을 들어보세요.",
+    "pairs": [
+      {
+        "duration": 22,
+        "id": "c612c166f7a47a",
+        "items": [
+          "4bdd187d481394c3466c",
+          "5f66dbf7677913e3e43b"
+        ],
+        "title": "한국어 독창"
+      },
+      {
+        "duration": 20,
+        "id": "981ffc35d53eb4",
+        "items": [
+          "3b3c4ea6fe89cb90b65c",
+          "7c32d523eb92949b565d"
+        ],
+        "title": "모음 선율"
+      }
+    ],
+    "title": "가창 호흡"
+  },
+  {
+    "edition": "dd500cc89c4eb1",
+    "id": "lyrics",
+    "note": "같은 여섯 줄의 가사를 두 작곡가에게 전달했습니다. 단어가 들리는지, 후렴이 기억에 남는지 들어보세요.",
+    "pairs": [
+      {
+        "duration": 36,
+        "id": "9834af3a546c20",
+        "items": [
+          "9774009f29d4f05c7039",
+          "f771fa374ec20bae7e8c"
+        ],
+        "title": "막차의 여름 1"
+      },
+      {
+        "duration": 36,
+        "id": "35d21267f0921d",
+        "items": [
+          "77073901b462ce16d057",
+          "d0aa3008d8d423a3abfc"
+        ],
+        "title": "막차의 여름 2"
+      },
+      {
+        "duration": 36,
+        "id": "7d1461369bf7ba",
+        "items": [
+          "724368258ef4dd56afb0",
+          "fe7cda4acce15a551c6b"
+        ],
+        "title": "막차의 여름 3"
+      }
+    ],
+    "title": "가사로 작곡"
   }
 ]

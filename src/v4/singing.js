@@ -1,6 +1,14 @@
-// Dry performances for the included scores may be reused only if
-// every sung event and singer setting is identical. The mixer stays editable.
+import {performanceBreaths,defaultInhale} from './breath.js';
+// Every frozen take is keyed by its entire normalized vocal performance.
+// Changes to recorded breath levels alone can be mixed inside reserved rests.
 export const takes=new Map([
+  ['535162498476116a74b4e1a75354ab8448c66fe4235860c94c16fab29e960d56','folded-moon-air'],
+  ['3fd215dd90b39b31dc5cbe0343b349164a7ebc4d80c2213f830a0dc1071360c4','folded-harmony-air'],
+  ['4a65d1912de2ff03f0de3dec547364f11ffb2417554c4684c308f2a2dd961a55','shallows-mist-air'],
+  ['eb3abea4676c02b32b26052b2445063a564f78bf2e6a355847e1165d0a8ea3d3','blue-lead-air'],
+  ['5125510a308e9a6142ff2ed198f8b187d6240821a6024d2a24bb05d8d13aec10','blue-harmony-air'],
+  // Existing dry takes are still valid for scores that request their exact
+  // timing and no audible breaths.
   ['aff872070c0745107551c2715944e5558b0a71bfaad07e268ec690d13336a47b','folded-moon'],
   ['7e02b6cbce0fdba1962dfed13046c72ff1f87d6a7cfc3f353b2b90381e790466','folded-harmony'],
   ['abd05b95df5cb44446300273612b9de17b3b6ddde521bb971a6faf75a0207189','shallows-mist'],
@@ -10,7 +18,8 @@ export const takes=new Map([
 const cache=new Map();
 export function performanceInput(track,lane,duration) {
   const {vibrato,breath,tone}=track.params;
-  return {duration,vibrato,breath,tone,notes:lane.notes.map(n=>[
+  const inhales=performanceBreaths(track,lane);
+  return {duration,vibrato,breath,tone,...(inhales.length?{inhales}:{}),notes:lane.notes.map(n=>[
     +n.sec.toFixed(6),+n.end.sec.toFixed(6),n.pitch,+n.velocity.toFixed(6),n.lyric??'아',
   ])};
 }
@@ -22,6 +31,48 @@ export async function takeKey(input) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 
+export async function findTake(input,track,lane,hash){
+  if(!hash)return;
+  // Try matching the exact performance before changing any gain. Only
+  // the published doubles have a quieter original inhale level.
+  if(takes.get(hash)?.endsWith('-air'))return {name:takes.get(hash)};
+  for(const inhaleLevel of [defaultInhale,.14]){
+    const original=performanceBreaths({params:{inhaleLevel}},{
+      notes:lane.notes.map(n=>n.inhale?{...n,inhale:undefined}:n),
+    });
+    if(!original.length)continue;
+    const key=await takeKey({duration:input.duration,vibrato:input.vibrato,breath:input.breath,
+      tone:input.tone,inhales:original,notes:input.notes});
+    const name=takes.get(key);
+    if(!name)continue;
+    const want=new Map(input.inhales?.map(b=>[b[0],b]));
+    const volumes=[];
+    for(const [i,start,end,level] of original){
+      const needed=want.get(i);
+      if(!needed)volumes.push([start,end,0]);
+      else if(needed[1]===start&&needed[2]===end){
+        volumes.push([start,end,needed[3]/level]);
+        want.delete(i);
+      }
+    }
+    if(!want.size)return {name,volumes};
+  }
+  if(takes.has(hash))return {name:takes.get(hash)};
+}
+
+export function adjustAir(data,rate,volumes){
+  const copy=data.slice();
+  for(const [start,end,gain] of volumes){
+    // Smooth in the preceding silence. End before the sung consonant.
+    for(let i=Math.max(0,Math.floor((start-.017)*rate));i<Math.min(data.length,(end+.012)*rate);i++){
+      const t=i/rate;
+      const u=Math.max(0,Math.min(1,(t-start+.017)/.021,(end+.012-t)/.022));
+      copy[i]*=1+(gain-1)*u*u*(3-2*u);
+    }
+  }
+  return copy;
+}
+
 export async function prepareVocals(song,timeline,rate,{singer='auto',installed=false,onProgress,signal}={}) {
   const pcm=new Map(),singers=new Set();
   const vocals=song.tracks.filter(t=>t.engine==='vocal');
@@ -31,7 +82,8 @@ export async function prepareVocals(song,timeline,rate,{singer='auto',installed=
     if (singer==='guide') {singers.add('guide');continue;}
     const input=performanceInput(t,lane,timeline.durationSec);
     const hash=await takeKey(input);
-    const frozen=singer==='auto'&&takes.get(hash);
+    const source=singer==='auto'&&await findTake(input,t,lane,hash);
+    const frozen=source?.name;
     if (!frozen&&!installed) {
       if (singer==='chiaki')throw Error('CHiAKi가 설치되지 않았습니다. npm run setup:vocal');
       singers.add('guide');
@@ -39,7 +91,7 @@ export async function prepareVocals(song,timeline,rate,{singer='auto',installed=
     }
     const type=frozen?'chiaki-take':'chiaki';
     singers.add(type);
-    const key=type+rate+(hash??JSON.stringify(input));
+    const key=type+rate+(frozen??hash??JSON.stringify(input));
     let data=cache.get(key);
     if (!data) {
       onProgress?.(.62+.14*index/vocals.length,frozen?'take':'chiaki');
@@ -52,7 +104,7 @@ export async function prepareVocals(song,timeline,rate,{singer='auto',installed=
       while (cache.size>=5)cache.delete(cache.keys().next().value);
       cache.set(key,data);
     }
-    pcm.set(t.id,data);
+    pcm.set(t.id,source?.volumes?adjustAir(data,rate,source.volumes):data);
   }
   return {pcm,singers:[...singers]};
 }

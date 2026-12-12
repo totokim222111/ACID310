@@ -1,3 +1,5 @@
+import { compareLyrics } from './lyrics.js';
+import { planBreaths } from './breath.js';
 import { classifySong } from './genres.js';
 import { compileToTimeline, isTrackAudible } from './v4-compiler.js';
 import { isDrumTrack, SF2_PRESETS } from './v4-catalog.js';
@@ -5,12 +7,12 @@ import { STUDIO_INSTRUMENTS } from './studio-instruments.js';
 
 // Descriptive score checks for the next editing pass. A purposeful vamp,
 // pedal or abrupt ending is perfectly legal. Never silently rewrite a piece.
-export function reviewScore(song, timeline=compileToTimeline(song)) {
+export function reviewScore(song, timeline=compileToTimeline(song), lyrics) {
   const genre=classifySong(song).id;
   const lanes=timeline.tracks;
   const stats=Array.from({length:timeline.totalBars},()=>({events:[], chords:[],kicks:new Set(),drums:0}));
   const notes=[];
-  const hints=[];
+  const hints=[],breaths=[];
   let lastEnd=0, short=0, syllables=0, external=false;
   const seconds=240/song.bpm;
   for (const [i,t] of song.tracks.entries()) {
@@ -19,6 +21,19 @@ export function reviewScore(song, timeline=compileToTimeline(song)) {
     const drum=isDrumTrack(t), voice=t.engine==='vocal';
     let outside=0, highest=0, lowest=128;
     const range=voice?[45,81]:t.engine==='studio'?STUDIO_INSTRUMENTS[t.preset]?.range:SF2_PRESETS[t.preset]?.range;
+    if(voice) {
+      const {events,unplaced,long}=planBreaths(t,lanes[i]);
+      for(const b of events)breaths.push({track:t.id,bar:1+Math.floor(b.step/16),before:lanes[i].notes[b.index].lyric,
+        start_sec:+b.start.toFixed(3),duration_ms:Math.round((b.end-b.start)*1000),kind:b.kind,manual:b.manual});
+      if(unplaced.length){
+        const b=unplaced[0];
+        hints.push({kind:'breath-space',track:t.id,message:t.label+' '+(1+Math.floor(b.step/16))+'마디 ‘'+b.lyric+'’ 앞을 포함해 들숨 '+unplaced.length+'곳의 여백이 부족합니다. 전 음을 줄여 0.3~0.5초의 쉼을 남겨 보세요.'});
+      }
+      if(long.length){
+        const worst=long.reduce((a,b)=>a.seconds>b.seconds?a:b);
+        hints.push({kind:'phrase-length',track:t.id,message:t.label+' '+(1+Math.floor(worst.step/16))+'마디부터 '+worst.seconds+'초간 들숨 없이 이어집니다. 어절 끝에서 숨 쉴 한 박을 비워 보세요.'});
+      }
+    }
     const groups=new Map();
     for (const n of lanes[i].notes) {
       const b=Math.floor(n.step/16);
@@ -87,6 +102,10 @@ export function reviewScore(song, timeline=compileToTimeline(song)) {
   const clear=lastEnd ? Math.max(0,timeline.durationSec-lastEnd) : null;
   if (!external && clear!==null && clear<Math.min(.24,seconds/8) && timeline.totalBars>=8)
     hints.push({kind:'ending',sections:[sections.length],message:'마지막 음 뒤 여백이 '+clear.toFixed(2)+'초입니다. 루프가 아니라면 마지막 박에 쉼을 두고 잔향을 확인하세요.'});
-  return {genre,distinct_pitched_bars:bars.size,longest_same_bar:longest,
+  const comparison=compareLyrics(timeline,lyrics);
+  if(comparison?.spacing&&song.tracks.find(t=>t.id===comparison.track)?.params.breathMode!=='off')
+    hints.unshift({kind:'lyric-rest',track:comparison.track,message:comparison.spacing});
+  if(comparison&&!comparison.match)hints.unshift({kind:'lyrics',track:comparison.track,message:comparison.message});
+  return {genre,...(comparison?{lyrics:comparison}:{}),...(breaths.length?{breaths}:{}),distinct_pitched_bars:bars.size,longest_same_bar:longest,
     end_space_sec:external||clear===null?null:+clear.toFixed(3),notes,sections,hints};
 }

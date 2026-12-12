@@ -69,7 +69,7 @@ export async function discardMedia(id){
   } catch { /* Empty or unavailable media store. */ }
 }
 
-const cacheVersion='1.6-play-a';
+const cacheVersion='1.7-play-b';
 async function cacheKey(song,installed){
   const hash=await takeKey(song);
   return hash?cacheVersion+':'+Number(!!installed)+':'+hash:null;

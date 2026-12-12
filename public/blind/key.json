@@ -1,21 +1,21 @@
 {
   "020a4a413c57ea7b703a": {
     "by": "스튜디오 편곡 · 1.6",
-    "full": "/v4/listen/shallows.mp3",
+    "full": "/blind/releases/1.6/shallows.mp3",
     "gain": -5.46,
     "lufs": -17.0,
     "offset": 71,
-    "score": "/?song=shallows",
+    "score": "/blind/releases/1.6/shallows.json",
     "title": "물빛이 걷힐 때",
     "truePeak": -6.88
   },
   "07385f0088a9b5186aa4": {
     "by": "스튜디오 편곡 · 1.6",
-    "full": "/v4/listen/letters.mp3",
+    "full": "/blind/releases/1.6/letters.mp3",
     "gain": -2.55,
     "lufs": -17.0,
     "offset": 16,
-    "score": "/?song=letters",
+    "score": "/blind/releases/1.6/letters.json",
     "title": "강 건너 편지",
     "truePeak": -4.09
   },
@@ -75,6 +75,14 @@
     "title": "다리 위의 마지막 빛",
     "truePeak": -4.23
   },
+  "3b3c4ea6fe89cb90b65c": {
+    "by": "1.6 · 독창",
+    "gain": 0.69,
+    "lufs": -17.0,
+    "offset": 35,
+    "title": "물빛이 걷힐 때",
+    "truePeak": -9.46
+  },
   "3fe53274ed8930eb1b91": {
     "by": "Sol · 요청문 4차",
     "full": "/v4/trials/moon.mp3",
@@ -93,6 +101,14 @@
     "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/breaks.json",
     "title": "콘크리트 경보",
     "truePeak": -3.69
+  },
+  "4bdd187d481394c3466c": {
+    "by": "1.7 · 호흡과 이음줄",
+    "gain": 0.77,
+    "lufs": -17.0,
+    "offset": 4.8,
+    "title": "달을 접어",
+    "truePeak": -4.82
   },
   "51cdfb024f1711e60767": {
     "by": "Luna · 요청문 2차",
@@ -120,6 +136,14 @@
     "score": "/blind/scores/1.json",
     "title": "샘플 B",
     "truePeak": -7.58
+  },
+  "5f66dbf7677913e3e43b": {
+    "by": "1.6 · 독창",
+    "gain": 0.75,
+    "lufs": -17.0,
+    "offset": 4.8,
+    "title": "달을 접어",
+    "truePeak": -7.91
   },
   "65ee3a4c58bbc21b9df3": {
     "by": "Sol · 요청문 2차",
@@ -158,6 +182,15 @@
     "title": "강바람 스포크",
     "truePeak": -3.78
   },
+  "724368258ef4dd56afb0": {
+    "by": "Luna · 가사 요청문 3차",
+    "gain": -1.73,
+    "lufs": -16.99,
+    "offset": 0,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/luna3.json",
+    "title": "막차의 빈 창",
+    "truePeak": -2.93
+  },
   "76c40adada2ca55e0742": {
     "by": "Luna · 건반과 플루트 조정",
     "full": "/v4/trials/band.mp3",
@@ -168,6 +201,23 @@
     "title": "강바람 스포크",
     "truePeak": -3.4
   },
+  "77073901b462ce16d057": {
+    "by": "Luna · 가사 요청문 2차 · 수정 답변",
+    "gain": -1.7,
+    "lufs": -17.0,
+    "offset": 0,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/luna2-fixed.json",
+    "title": "막차의 여름",
+    "truePeak": -2.9
+  },
+  "7c32d523eb92949b565d": {
+    "by": "1.7 · 호흡과 이음줄",
+    "gain": 0.31,
+    "lufs": -16.99,
+    "offset": 35,
+    "title": "물빛이 걷힐 때",
+    "truePeak": -10.1
+  },
   "806ca54d1196d63e92b7": {
     "by": "Sol · 요청문 3차",
     "gain": -1.96,
@@ -176,6 +226,15 @@
     "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/3/floor.json",
     "title": "자정의 회전판",
     "truePeak": -3.13
+  },
+  "9774009f29d4f05c7039": {
+    "by": "Sol · 가사 요청문 1차",
+    "gain": -2.09,
+    "lufs": -16.99,
+    "offset": 0,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/sol.json",
+    "title": "불 꺼진 창",
+    "truePeak": -3.27
   },
   "9a02351af000ce21a20d": {
     "by": "Sol · 요청문 3차",
@@ -234,11 +293,11 @@
   },
   "b3e82fea93664dfa2581": {
     "by": "스튜디오 편곡 · 1.6",
-    "full": "/v4/listen/paper-moon.mp3",
+    "full": "/blind/releases/1.6/paper-moon.mp3",
     "gain": -3.24,
     "lufs": -17.0,
     "offset": 22,
-    "score": "/?song=paper-moon",
+    "score": "/blind/releases/1.6/paper-moon.json",
     "title": "달을 접어",
     "truePeak": -4.69
   },
@@ -286,6 +345,15 @@
     "title": "Dawn Over the Harbor",
     "truePeak": -5.77
   },
+  "d0aa3008d8d423a3abfc": {
+    "by": "Sol · 가사 요청문 2차",
+    "gain": -1.86,
+    "lufs": -17.01,
+    "offset": 0,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/sol2.json",
+    "title": "불 꺼진 창",
+    "truePeak": -3.52
+  },
   "d7ff728386b72398f646": {
     "by": "ACID309 v4",
     "gain": -6.91,
@@ -297,21 +365,21 @@
   },
   "de93d9e7826b5f28b751": {
     "by": "스튜디오 편곡 · 1.6",
-    "full": "/v4/listen/carousel.mp3",
+    "full": "/blind/releases/1.6/carousel.mp3",
     "gain": -2.83,
     "lufs": -16.99,
     "offset": 24,
-    "score": "/?song=carousel",
+    "score": "/blind/releases/1.6/carousel.json",
     "title": "금요일 회전목마",
     "truePeak": -4.24
   },
   "df400b706c7c618a40db": {
     "by": "스튜디오 편곡 · 1.6",
-    "full": "/v4/listen/pressure.mp3",
+    "full": "/blind/releases/1.6/pressure.mp3",
     "gain": -4.67,
     "lufs": -17.0,
     "offset": 11,
-    "score": "/?song=pressure",
+    "score": "/blind/releases/1.6/pressure.json",
     "title": "과부하",
     "truePeak": -6.05
   },
@@ -362,6 +430,24 @@
     "score": "/?trial=harbor-before",
     "title": "Harbor Before Dawn",
     "truePeak": -3.24
+  },
+  "f771fa374ec20bae7e8c": {
+    "by": "Luna · 가사 요청문 1차",
+    "gain": -1.92,
+    "lufs": -17.0,
+    "offset": 0,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/luna.json",
+    "title": "막차의 창",
+    "truePeak": -3.12
+  },
+  "fe7cda4acce15a551c6b": {
+    "by": "Sol · 가사 요청문 3차",
+    "gain": -1.79,
+    "lufs": -17.0,
+    "offset": 0,
+    "score": "https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/sol3.json",
+    "title": "불 꺼진 창",
+    "truePeak": -2.98
   },
   "ff25182e3159a4982311": {
     "by": "Sol · 요청문 4차",

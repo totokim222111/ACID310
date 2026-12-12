@@ -12,6 +12,7 @@ description: Compose and edit original scores, songs, BGM, loops and Korean sing
 - 현재 엔진의 `acid310_spec`에 `description`과 `bars` 또는 `target_seconds`를 전한다. 출력된 규격과 장르별 예를 읽고 사용자의 요구에 맞는 곡을 직접 쓴다. `compact:false`는 전체 규격이다. 악기 이름과 범위는 `acid310_catalog`에서 확인한다.
 - 한 마디는 16스텝이다. 리듬·악센트·화성·쉼표로 기억나는 동기를 만들고 구간에 따라 밀도와 음역, 응답 악기를 바꾼다. 고정 반주에는 `loop`와 `last`, 화성을 공유하는 성부에는 `harmony`를 고려한다. 왜곡이 중요한 곡은 트랙에 `driveMode`와 `drive`를 함께 쓴다.
 - 한국어 노래는 한 음에 한 음절을 배치하고, 이어 부를 음과 숨을 들이킬 지점을 구분한다. `singer:"chiaki"`로 로컬 합성을 요청하고 실제 결과의 `singers`를 확인한다. CHiAKi 가창 공개 시 **Vocal: CHiAKi (DiffSinger)** 를 표기한다. 캐릭터 대사에는 쓰지 않는다.
+- 정해진 가사는 `acid310_spec`과 `acid310_validate`의 `lyrics`에 원문 그대로 보낸다. `review.lyrics.match`로 반복을 포함한 전곡을 대조한다. 3~6초의 뜻 단위로 노래한 뒤 0.3~0.5초를 비워 둔다. `review.breaths`에서 단어 중간의 숨을 점검한다. `+`로 이은 음 앞에는 숨을 넣지 않는다. 기본 `breathMode:"auto"`를 우선하고 필요할 때만 해당 음에 `inhale:"none"` 또는 `"quick"`, `"normal"`, `"deep"`을 쓴다.
 - `acid310_validate`에 `json_path` 또는 `json_text`를 보내 `valid`, 경고, `review.hints`를 확인한다. 반복, 어색한 음역, 마지막 음, 호흡을 의도와 대조한다.
 - `acid310_render`에 같은 악보와 `out_dir`, `formats:["json","midi","wav24","mp3"]`, `bitrate:320`, `analyze:true`를 용도에 맞게 지정한다. 가창은 `ustx`, 분리 믹싱은 `acid310_stems`의 `mode:"track"`이 유용하다. `.od`에는 openDAW 트랙만 담긴다. 공유할 때 절대 경로 링크를 제공한다.
 - 청취 가능한 환경에서는 주제, 밀집 구간, 전환과 엔딩을 들어본다. 킥·저역 충돌, 보컬 명료도, 플랫한 전개와 반복을 다듬고 수정한 구간을 다시 듣는다. 측정값과 청취 결과는 구분한다.

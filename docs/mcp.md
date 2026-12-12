@@ -12,6 +12,14 @@
 
 `acid310_spec`에 `{"mode":"preset","preset_id":"pressure"}`를 보내면 〈과부하〉의 악보를 받는다. 다른 세션 ID는 `letters`, `shallows`, `paper-moon`, `carousel`이다. `acid310_render`에도 같은 `preset_id`를 지정할 수 있다. 가창은 [로컬 가수](vocals.md)를 설정해 새로 합성할 수 있다.
 
+## 가사가 정해진 노래
+
+`acid310_spec`에 `{"description":"104 BPM 시티팝","bars":16,"lyrics":"창문에 여름이 스쳐 가네\n유리 너머 웃는 널 봤어"}`를 보낸다. 입력한 가사를 줄별로 세어 가능한 마디 수와 끝음의 위치를 예시한다. 요청문을 받은 작곡자가 절과 후렴의 실제 선율을 쓴다.
+
+`acid310_validate`에 같은 `lyrics`와 응답 악보를 보낸다. `review.lyrics`는 반복과 잘림까지 반영한 주선율을 대조한다. 띄어쓰기와 구두점은 건너뛰고 처음 다른 음절과 마디를 알려준다. 가사가 정확해도 280 ms보다 짧은 행간은 `short_rests`에 기록한다. 여러 가수가 한 줄씩 나눠 부르는 경우에는 트랙별로 확인한다. `review.breaths`에는 실제 배치한 숨의 위치가 나온다. 입력을 임의로 고치지 않는다.
+
+[가창 호흡을 조절하는 방법](vocals.md#가창-호흡) · [Sol과 Luna의 가사 실험](vocal-test/README.md)
+
 ## 믹스만 수정
 
 `acid310_spec`에서 `mode:"revise"`, `mix_only:true`, 입력 악보와 `revision_request`를 지정한다. 응답은 `acid310.mix` 형식으로 버전과 `base`, 바꿀 트랙과 값만 담는다. `acid310_validate` 또는 `acid310_render`에 같은 악보와 함께 `edit_text`로 보낸다. 허용되는 설정과 현재 믹스는 요청문에 들어간다. 예를 들어 기본 음량을 2 dB 내리면 기존 음량 자동화도 같은 폭으로 이동하며 허용 범위에서 멈춘다. [믹스 수정 원본과 결과](listening.md#이미-쓴-곡의-일부분만-수정하기)

@@ -1,12 +1,12 @@
 import { isTrackAudible } from '/v4-core/v4-compiler.js';
-import { AUTOMATION_PARAMS, DRUMS, OPENDAW_INSTRUMENTS, isDrumTrack } from '/v4-core/v4-catalog.js';
+import { AUTOMATION_PARAMS, DRUMS, OPENDAW_INSTRUMENTS, VOICE_PARAMS, isDrumTrack } from '/v4-core/v4-catalog.js';
 import { $, bindFields, bindMix, changeInstrument, clamp, color, drumName, esc, field, icon, instrumentName,
   instrumentOptions, msButtons, option, pitchName, slider } from './studio-ui.js';
 
 const rowHeight = 17;
 const names = { tightness:'드럼 길이 줄이기', volume:'음량 (dB)', pan:'팬', reverbSend:'리버브', delaySend:'딜레이', chorusSend:'코러스',
   drive:'드라이브', punch:'어택 강조', sidechain:'사이드체인', filterCutoff:'필터 컷오프', filterResonance:'공진',
-  vibrato:'비브라토', breath:'숨소리', tone:'톤', cutoff:'컷오프', resonance:'공진' };
+  vibrato:'비브라토', breath:'공기감', inhaleLevel:'들숨 크기', tone:'톤', cutoff:'컷오프', resonance:'공진' };
 
 function preview(canvas, notes, start, duration, lo, hi, tint) {
   const pen = canvas.getContext('2d');
@@ -137,7 +137,10 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
       ${field('프로그램','program',t.program,0,127,1)}<label><input type="checkbox" data-field="isDrum" ${t.isDrum?'checked':''}> 드럼</label></div>` : '';
     const controls = ['volume','pan','drive','punch','reverbSend','delaySend','sidechain','filterCutoff','filterResonance'];
     if (t.engine !== 'opendaw') controls.push('chorusSend');
-    const params = Object.entries(t.params ?? {}).map(([key,val]) => {
+    const controlsForVoice=t.engine==='vocal'?{breathMode:'auto',inhaleLevel:VOICE_PARAMS.inhaleLevel.default}:{};
+    const params = Object.entries({...controlsForVoice,...t.params}).map(([key,val]) => {
+      if (key==='breathMode') return '<label>들숨<select data-field="params.breathMode">'+
+        [['auto','자동'],['manual','지정한 곳만'],['off','끔']].map(([v,label])=>option(v,label,val)).join('')+'</select></label>';
       const spec = OPENDAW_INSTRUMENTS[t.instrument]?.params[key] ?? { min:0,max:1 };
       if (spec.values) return `<label>${key}<select data-field="params.${key}">${spec.values.map(v => option(v,v,val)).join('')}</select></label>`;
       return slider(names[key] ?? key, 'params.'+key,val,spec.min,spec.max,spec.max>10 ? 1 : spec.min === .001 ? .001 : .01);
@@ -180,7 +183,11 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
     $('hideInspector').onclick = () => showInspector(false);
     bindFields(root, (key,val) => edit(song => {
       const target = song.tracks[s.track];
-      if (key === 'patch') changeInstrument(target,val);
+      if (key === 'patch') {
+        changeInstrument(target,val);
+        if(target.engine!=='vocal')for(const p of Object.values(song.patterns))
+          for(const e of p.tracks[target.id]??[])delete e.inhale;
+      }
       else if (key.startsWith('humanize.')) (target.humanize??={})[key.slice(9)] = val;
       else if (key.startsWith('params.')) {
         const k = key.slice(7);
@@ -209,12 +216,16 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
       ${field('길이','len',evt.len,.000001,pattern().bars*16)}
       ${field('세기','vel',evt.vel,.01,1,.01)}
       ${vocal ? `<label>가사<input data-field="lyric" aria-label="가사" maxlength="64" type="text" value="${esc(evt.lyric ?? '아')}"></label>` : ''}
+      ${vocal && evt.lyric!=='+' ? '<label>앞 들숨<select data-field="inhale" aria-label="음절 앞 들숨">'+
+        [['','트랙 설정'],['quick','짧게'],['normal','보통'],['deep','깊게'],['none','생략']].map(([v,label])=>option(v,label,evt.inhale??'')).join('')+'</select></label>':''}
       ${evt.notes.length>1 ? '<span>화음 단위 조절</span>' : ''}
       ${!isDrumTrack(track()) && track().engine!=='vocal' ? `<label><input type="checkbox" data-field="slide" ${evt.slide?'checked':''}> 슬라이드</label>`:''}
       <button id="delNote" aria-label="선택 음표 삭제" title="음표 삭제 (Delete)">${icon('trash')}</button>`;
     bindFields(panel, (key,val)=>edit(song => {
       const list = lane(song);
-      list[selected.event][key] = val;
+      if(key==='inhale'&&!val)delete list[selected.event][key];
+      else list[selected.event][key] = val;
+      if(key==='lyric'&&val.trim()==='+')delete list[selected.event].inhale;
       if (vocal && key==='step') selected.event = list.filter(n=>n.step<val).length;
     }));
     $('delNote').onclick = deleteNote;

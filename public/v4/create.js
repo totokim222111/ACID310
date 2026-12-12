@@ -1,4 +1,5 @@
-import { $, esc, icon } from './studio-ui.js';
+import { planBreaths, defaultInhale } from '/v4-core/breath.js';
+import { $, esc, icon, option } from './studio-ui.js';
 import { artFor, genreOf, paintCover } from './covers.js';
 import { createLibrary } from './library.js';
 import { genres } from '/v4-core/genres.js';
@@ -9,11 +10,13 @@ export function lyricLines(s) {
   const vocal=s.timeline.tracks.find(l=>l.engine==='vocal' && l.notes.length &&
     active.some(t=>t.id===l.id && (!solo||t.solo)));
   const lines=[];
-  for (const note of vocal?.notes||[]) {
+  if(!vocal)return lines;
+  const air=new Map(planBreaths(active.find(t=>t.id===vocal.id),vocal).events.map(e=>[e.index,e]));
+  for (const [i,note] of vocal.notes.entries()) {
     let line=lines.at(-1);
-    if(!line || (note.lyric!=='+' && (note.sec-line.end>.39 ||
-      (note.sec-line.start>2.9 && (note.sec-line.end>.125 || note.beat-line.beat>=8)) || line.words.length>=16))) {
-      line={start:note.sec,beat:note.beat,end:note.sec,words:[]};
+    if(!line || air.has(i) || (note.lyric!=='+' && (note.sec-line.end>.39 ||
+      (note.beat-line.beat>=7.97 && (note.sec-line.end>.125 || Math.abs(note.step%16)<.05 || note.beat-line.beat>=10)) || line.words.length>=16))) {
+      line={start:note.sec,beat:note.beat,end:note.sec,words:[],air:air.get(i)};
       lines.push(line);
     }
     const syllable=note.lyric||'아';
@@ -32,7 +35,7 @@ export function toast(text) {
   toastTimer=setTimeout(()=>{ $('copyToast').hidden=true; },3800);
 }
 
-export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,metadata}) {
+export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,metadata,edit}) {
   const library=createLibrary(s,{openSong,restoreWork,revise:()=>switchMode('revise',true),warn});
   let waveform, lines=[], lastCaption;
   const wave=$('songWave').getContext('2d');
@@ -321,26 +324,53 @@ export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,meta
   $('detail').onclick=()=>page(false);
   $('soloVocal').onclick=()=>audio.monitor();
   $('showLyrics').onclick=()=>{
-    dialog(s.song.title,`<p>가사를 누르면 그 구절부터 재생합니다.</p><div class="lyricLines">${lines.map((l,i)=>
+    dialog(s.song.title,`<p>가사를 누르면 그 구절부터 재생합니다.${lines.some(l=>l.air)?' 주황색 쉼표는 들숨입니다.':''}</p><div class="lyricLines">${lines.map((l,i)=>
       '<button class="quiet" data-cue="'+i+'"><span class="mono">'+clock(l.start)+'</span>'+
+        (l.air?'<i class="inhale" aria-label="들숨" title="들숨 '+Math.round((l.air.end-l.air.start)*1000)+' ms">’</i>':'')+
         l.words.map(w=>(w.gap?' ':'')+esc(w.text)).join('')+'</button>').join('')}</div>`);
     document.querySelectorAll('[data-cue]').forEach(b=>b.onclick=()=>{
       $('panel').close();
       audio.stop(false);
-      audio.seek(Math.max(0,lines[Number(b.dataset.cue)].start-.24));
+      const l=lines[Number(b.dataset.cue)];
+      audio.seek(Math.max(0,l.air?l.air.start-.06:l.start-.24));
       audio.play();
     });
   };
   $('changeVoice').onclick=()=>{
+    const vocals=s.song.tracks.filter(t=>t.engine==='vocal');
     dialog('가창 설정',`<div class="row wrap">
       <select id="singerChoice" aria-label="가수">
         <option value="auto">자동</option><option value="chiaki" ${s.installed?'':'disabled'}>CHiAKi · 새로 합성</option><option value="guide">가이드 보컬</option>
       </select><button id="setSinger" class="accent">적용하고 듣기</button></div>
-      <p>자동 모드는 〈달을 접어〉, 〈물빛이 걷힐 때〉, 〈파란 신호〉에 녹음된 가창을 불러옵니다. 음표나 가사를 바꾸면 ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
+      <div class="breathTracks">${vocals.map((t,i)=>`<div class="breathRow">
+        <strong>${esc(t.label)}</strong>
+        <label>들숨<select data-breath="${i}">${[['auto','자동'],['manual','지정한 곳만'],['off','끔']].map(([k,v])=>option(k,v,t.params.breathMode??'auto')).join('')}</select></label>
+        <label>크기<input type="range" data-inhale="${i}" min="0" step="0.01" max="1" value="${t.params.inhaleLevel??defaultInhale}"></label>
+      </div>`).join('')}</div>
+      <p>자동은 가사 사이 쉼에서만 숨을 쉽니다. 위치는 트랙 편집에서 음표를 누르고 <b>앞 들숨</b>으로 바꿀 수 있습니다.</p>
+      <p>자동 모드는 〈달을 접어〉, 〈물빛이 걷힐 때〉, 〈파란 신호〉에 녹음된 가창을 불러옵니다. 들숨 크기를 바꿔도 녹음은 유지됩니다. 음표·가사나 들숨 위치가 달라지면 ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
       <p>CHiAKi로 만든 곡을 공개할 때는 Vocal: CHiAKi (DiffSinger)를 표기하세요.</p>`);
     $('singerChoice').value=s.singer;
+    for(const el of document.querySelectorAll('[data-breath]')){
+      el.onchange=()=>el.closest('.breathRow').querySelector('input').disabled=el.value==='off';
+      el.onchange();
+    }
     $('setSinger').onclick=()=>{
-      s.singer=$('singerChoice').value;
+      const changes=[];
+      document.querySelectorAll('.breathRow').forEach((row,i)=>{
+        const t=vocals[i],mode=row.querySelector('select').value,level=row.querySelector('input').valueAsNumber;
+        if((t.params.breathMode??'auto')!==mode||(t.params.inhaleLevel??defaultInhale)!==level)
+          changes.push({id:t.id,mode,level});
+      });
+      const singer=$('singerChoice').value;
+      if(changes.length&&!edit(song=>{
+        for(const c of changes){
+          const p=song.tracks.find(t=>t.id===c.id).params;
+          if(c.mode==='auto')delete p.breathMode;else p.breathMode=c.mode;
+          if(c.level===defaultInhale)delete p.inhaleLevel;else p.inhaleLevel=c.level;
+        }
+      }))return;
+      s.singer=singer;
       $('panel').close();audio.invalidate();info();audio.play();
     };
   };

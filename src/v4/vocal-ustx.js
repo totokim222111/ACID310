@@ -1,6 +1,7 @@
 // OpenUtau's importer looks for an unquoted "ustx_version:" before parsing
 // UTF-8 YAML. Quote every user string, including numeric-looking lyrics.
 // https://github.com/openutau/OpenUtau/wiki/USTX-file-format
+import { planBreaths } from './breath.js';
 import { PITCH_CLASSES } from './v4-catalog.js';
 import { compileToTimeline } from './v4-compiler.js';
 
@@ -37,12 +38,20 @@ export function exportUstx(song, timeline = compileToTimeline(song)) {
   for (const [index, { track, notes }] of lanes.entries()) {
     lines.push('  - name: ' + quote(track.label ?? track.id), '    track_no: ' + index,
       '    position: 0', '    duration: ' + length, '    notes:');
+    const air=new Map(planBreaths(track,{notes}).events.map(e=>[e.index,e]));
     for (const [i, note] of notes.entries()) {
       // Round absolute endpoints, not durations, to keep swung notes adjacent.
       const start = ticks(note);
       const limit = notes[i + 1] ? ticks(notes[i + 1]) : length;
       if (limit - start < 10) throw new RangeError(track.id + ' 보컬 음표 간격이 OpenUtau의 최소 길이(10틱)보다 짧습니다.');
       const duration = Math.min(limit - start, Math.max(10, ticks(note.end) - start));
+      const b=air.get(i);
+      if (b) {
+        const s=Math.round(b.start*song.bpm*8), d=Math.round(b.end*song.bpm*8)-s;
+        // A separate, editable phonetic hint for DiffSinger-capable phonemizers.
+        lines.push('      - position: '+s,'        duration: '+d,'        tone: '+note.pitch,'        lyric: "[AP]"',
+          '        vibrato: {length: 0}', '        phoneme_expressions: [{index: 0, abbr: vol, value: '+Math.round(b.level*117)+'}]');
+      }
       const depth = track.params?.vibrato ?? .32;
       const ms = duration * 60000 / (480 * song.bpm);
       const span = depth && ms > 275 ? Math.round(100 * (1 - 150 / ms)) : 0;

@@ -18,6 +18,12 @@ voice_parts:
     position: 0
     duration: 122880
     notes:
+      - position: 37943
+        duration: 397
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 63}]
       - position: 38400
         duration: 720
         tone: 74
@@ -99,6 +105,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 78, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 45619
+        duration: 401
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 63}]
       - position: 46080
         duration: 720
         tone: 74
@@ -198,6 +210,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 87, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 60995
+        duration: 385
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 61}]
       - position: 61440
         duration: 720
         tone: 74
@@ -279,6 +297,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 78, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 91693
+        duration: 407
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 66}]
       - position: 92160
         duration: 720
         tone: 74
@@ -360,6 +384,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 78, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 99389
+        duration: 391
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 60}]
       - position: 99840
         duration: 720
         tone: 74

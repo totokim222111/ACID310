@@ -1,3 +1,4 @@
+import { breathMarks } from './breath.js';
 import { genreFor } from './genres.js';
 import { STUDIO_INSTRUMENTS } from './studio-instruments.js';
 import { mixProfile } from './calibration.js';
@@ -127,7 +128,19 @@ export function extractJsonFromText(rawText) {
       : /end|unterminated/i.test(error.message) ? candidate.length : 0;
     const lines = rawText.slice(0, fencedStart + start + localIndex).split('\n');
     const excerpt = candidate.slice(Math.max(0,localIndex-36),localIndex) + '▸' + candidate.slice(localIndex,localIndex+36);
-    throw new SyntaxError(`JSON 문법 오류 (${lines.length}행, ${lines.at(-1).length + 1}열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «${excerpt}»`);
+    // The top-level object was closed before its arrangement. Report a
+    // second, independent score error in the same repair round if possible.
+    let extra='';
+    const boundary=/}\s*$/.exec(candidate.slice(0,localIndex));
+    if(boundary&&/^,\s*"arrangement"\s*:/.test(candidate.slice(localIndex))){
+      try {
+        const test=JSON.parse(candidate.slice(0,boundary.index)+candidate.slice(boundary.index+1));
+        extra=' arrangement 앞에 닫는 중괄호가 하나 더 있습니다.';
+        const checked=validateAndNormalizeV4Song(test);
+        if(checked.errors.length)extra+=' 괄호를 뺀 뒤에도 확인하세요. '+checked.errors.slice(0,3).join(' ');
+      } catch { /* Preserve the original syntax error. */ }
+    }
+    throw new SyntaxError(`JSON 문법 오류 (${lines.length}행, ${lines.at(-1).length + 1}열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «${excerpt}»${extra}`);
   }
 }
 
@@ -168,12 +181,12 @@ function explicitEvents(input, limit, defaultPitch, plan, startBar=0) {
   return input.map((event, index) => {
     // A compact interchange form. Saved projects always use explicit objects.
     if (Array.isArray(event)) {
-      if (event.length < 3 || event.length > 5 || defaultPitch !== undefined)
-        throw new TypeError(`이벤트 ${index + 1}은 [step, 음, len, vel?, 가사?] 순서로 쓰세요.`);
-      const [step, pitch, len, vel, lyric] = event;
-      event = { step, ...(Array.isArray(pitch) ? { notes: pitch } : { note: pitch }), len, vel, lyric };
+      if (event.length < 3 || event.length > 6 || defaultPitch !== undefined)
+        throw new TypeError(`이벤트 ${index + 1}은 [step, 음, len, vel?, 가사?, 들숨?] 순서로 쓰세요.`);
+      const [step, pitch, len, vel, lyric, inhale] = event;
+      event = { step, ...(Array.isArray(pitch) ? { notes: pitch } : { note: pitch }), len, vel, lyric, inhale };
     }
-    if (!object(event) || !numberIn(event.step, 0, limit - .000001)) throw new RangeError(`이벤트 ${index + 1}의 step 범위가 올바르지 않습니다.`);
+    if (!object(event) || !numberIn(event.step, 0, limit - .000001)) throw new RangeError(`이벤트 ${index + 1}의 step 범위가 올바르지 않습니다. 이 패턴에서는 0 이상 ${limit} 미만입니다. 다음 패턴은 step 0부터 다시 세세요.`);
     const values = event.notes ?? (event.note === undefined ? [defaultPitch] : [event.note]);
     if (event.notes !== undefined && event.note !== undefined) throw new TypeError('이벤트에 note 또는 notes 하나만 쓰세요.');
     if (!Array.isArray(values) || !integerIn(values.length, 1, 16)) throw new TypeError('notes에는 1–16개의 음을 입력하세요.');
@@ -190,7 +203,9 @@ function explicitEvents(input, limit, defaultPitch, plan, startBar=0) {
       || (numberIn(strum.seconds, 0, 2) && strum.beats === undefined)))) throw new RangeError('strum은 박 단위 숫자, {beats} 또는 {seconds}입니다.');
     if (event.lyric !== undefined && (typeof event.lyric !== 'string' || !event.lyric.trim()
       || event.lyric.length > 64 || /[\u0000-\u001f]/.test(event.lyric))) throw new TypeError('lyric에는 1–64자의 한 음절 또는 발음을 입력하세요.');
-    return { step: event.step, notes, len, vel, ...(event.lyric && { lyric: event.lyric.trim() }), ...(event.slide && { slide: true }), ...(strum !== undefined && { strum }) };
+    if (event.inhale !== undefined && !breathMarks.includes(event.inhale)) throw new TypeError('inhale은 quick, normal, deep, none 중 하나입니다.');
+    if (event.lyric?.trim()==='+' && event.inhale && event.inhale!=='none') throw new TypeError('이어 부르는 + 앞에는 들숨을 넣을 수 없습니다.');
+    return { step: event.step, notes, len, vel, ...(event.inhale && {inhale:event.inhale}), ...(event.lyric && { lyric: event.lyric.trim() }), ...(event.slide && { slide: true }), ...(strum !== undefined && { strum }) };
   });
 }
 
@@ -294,7 +309,9 @@ export function validateAndNormalizeV4Song(input) {
     if (object(source) && !ignoreUnknown) {
       for (const key of Object.keys(source)) if (!Object.hasOwn(rules, key)) errors.push(`${path}.${key} 항목을 사용할 수 없습니다.`);
     }
-    return Object.fromEntries(Object.entries(rules).map(([key, rule]) => {
+    return Object.fromEntries(Object.entries(rules)
+      .filter(([key,rule])=>!rule.optional||(object(source)&&Object.hasOwn(source,key)))
+      .map(([key, rule]) => {
       const value = object(source) && Object.hasOwn(source, key) ? source[key] : rule.default;
       if (rule.values ? !rule.values.includes(value) : !numberIn(value, rule.min, rule.max)) {
         errors.push(`${path}.${key} 범위는 ${rule.values?.join(', ') ?? `${rule.min}–${rule.max}`}입니다.`);
@@ -410,6 +427,7 @@ export function validateAndNormalizeV4Song(input) {
         if (object(lane) && Object.hasOwn(lane,'loop') && (expanded+=events.length)>150000)
           return {valid:false,song:null,errors:['펼친 루프 이벤트는 150,000개 이하여야 합니다.'],warnings,stats};
         if (track.engine === 'audio' && events.length) throw new TypeError('오디오 클립은 startBeat로 배치하세요.');
+        if (track.engine!=='vocal' && events.some(e=>e.inhale)) throw new TypeError('inhale은 보컬에만 지정할 수 있습니다.');
         if (track.engine === 'vocal') {
           let lastEnd = 0;
           let outside = false;

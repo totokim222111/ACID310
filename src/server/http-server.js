@@ -309,7 +309,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
         const result = validateAndNormalizeV4Song(input);
         if (syntaxError) Object.assign(result, { valid: false, song: null, errors: [syntaxError] });
         return json(res, result.valid ? 200 : 422, {
-          ...result, ...(result.valid&&path==='/api/310/validate'&&{review:reviewScore(result.song)}), feedbackPrompt: buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
+          ...result, ...(result.valid&&path==='/api/310/validate'&&{review:reviewScore(result.song,undefined,body.lyrics)}), feedbackPrompt: buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
         });
       }
       if (path === '/api/validate') {

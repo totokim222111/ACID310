@@ -1,5 +1,6 @@
 import { discardMedia, lastSession, rememberSession, mediaFor, keepMedia } from './local-media.js';
 import { genreOf, artFor } from './covers.js';
+import { compareLyrics } from '/v4-core/lyrics.js';
 import { reviewScore } from '/v4-core/score-review.js';
 import { createHome, toast } from './create.js';
 import { SCALES, isDrumTrack } from '/v4-core/v4-catalog.js';
@@ -77,6 +78,8 @@ function diagnostics(v, source, metrics) {
     '악보를 확인하세요.';
   $('diagList').innerHTML = errors.concat(warnings).map(m=>`<li>${esc(m)}</li>`).join('');
   feedback = buildFeedbackPrompt(source,v,metrics);
+  if(v.lyricSpacing)feedback+='\n가사와 반주는 유지하고, 각 줄 끝에 숨 쉴 틈을 남겨 주세요.\n'+v.lyricSpacing;
+  if(v.expectedLyrics)feedback+='\n주선율에서 아래 가사를 입력 순서와 횟수 그대로 부르도록 보컬 패턴만 고치세요. 반주와 곡 길이는 유지하세요.\n'+v.expectedLyrics;
   $('btnCopyFeedback').hidden = !feedback || !(errors.length || warnings.length);
   if (errors.length && document.body.dataset.page==='create') {
     $('btnCopyFeedback').scrollIntoView({block:'nearest'});
@@ -178,10 +181,21 @@ function travel(from,to) {
   toast(from===undo?'실행을 취소했습니다.':'다시 적용했습니다.');
 }
 let firstScore=true;
-function openSong(input, { play=false, render=false, save=false, clips, demoId=null,workId=null,temporary=false }={}) {
+function openSong(input, { play=false, render=false, save=false, clips, demoId=null,workId=null,temporary=false,expectedLyrics=null }={}) {
   try {
     const data=typeof input==='string'?extractJsonFromText(input):input;
     const v = validateAndNormalizeV4Song(['acid310.edit','acid310.mix'].includes(data?.version) ? applyScoreEdit(state.song,data) : data);
+    if(v.valid&&expectedLyrics){
+      const lyrics=compareLyrics(compileToTimeline(v.song),expectedLyrics);
+      if(lyrics?.spacing&&v.song.tracks.find(t=>t.id===lyrics.track)?.params.breathMode!=='off'){
+        v.warnings.push(lyrics.spacing);
+        v.lyricSpacing=expectedLyrics;
+      }
+      if(lyrics&&!lyrics.match){
+        v.warnings.push(lyrics.message);
+        v.expectedLyrics=expectedLyrics;
+      }
+    }
     diagnostics(v,input);
     if (!v.valid) throw Error(v.errors[0]);
     remember();
@@ -526,11 +540,11 @@ function buildRequest(revise=!$('revise').hidden) {
   }
   const lyrics=$('lyrics').value.trim();
   const voice=prefs.kind==='music'?'보컬 없이 연주곡으로 만들어 줘.':
-    lyrics?'아래 가사를 순서대로 쓰고, 한 음절씩 보컬 트랙에 넣어 줘.\n'+lyrics:
+    lyrics?'':
     prefs.kind==='song'?'한국어 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
   const description=$('promptDesc').value.trim()||'여유로운 템포로 피아노 선율을 중심에 두고 작곡해 줘.';
   return buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
-    compact:true,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true});
+    compact:true,lyrics:prefs.kind==='music'?'':lyrics,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true});
 }
 function showText(text,manual=false) {
   dialog(manual?'직접 복사':'LLM에 보낼 요청문',
@@ -577,8 +591,9 @@ function scopeChanged(){
   }));
 }
 function review() {
-  const result=reviewScore(state.song,state.timeline);
+  const result=reviewScore(state.song,state.timeline,validation?.expectedLyrics??validation?.lyricSpacing);
   const lines=['가장 긴 한 마디 반복 '+result.longest_same_bar+'회'];
+  if(result.breaths?.length)lines.push('들숨 '+result.breaths.length+'곳');
   if(result.end_space_sec!==null)lines.push('마지막 음 뒤 '+result.end_space_sec.toFixed(2)+'초');
   dialog('편곡 점검','<p>'+lines.join(' · ')+'</p>'+
     (result.hints.length?result.hints.map((h,i)=>'<div class="reviewItem"><p>'+esc(h.message)+'</p>'+
@@ -590,7 +605,7 @@ function review() {
     $('scope').value=h.sections?.length===1?String(h.sections[0]):'';
     scopeChanged();
     const old=$('revisionInput').value.trim();
-    $('revisionInput').value=[old,'다음 편곡 점검 내용을 반영해 줘. '+h.message].filter(Boolean).join('\n');
+    $('revisionInput').value=[old,'다음 편곡 점검 내용을 반영해 줘. '+h.message+(h.kind==='lyrics'?'\n주선율에서 다음 가사를 입력 순서와 횟수 그대로 불러 줘.\n'+validation.expectedLyrics:'')].filter(Boolean).join('\n');
     draft();
     home.switchMode('revise',true);
   });
@@ -699,10 +714,13 @@ function wireComposer() {
   }
   function accept(play){
     if(!input.value.trim()){input.focus();return;}
-    if(!openSong(input.value,{play,save:true})){
+    const expectedLyrics=$('revise').hidden&&prefs.kind!=='music'?lyrics.value.trim():null;
+    if(!openSong(input.value,{play,save:true,expectedLyrics})){
       home.showPane('write');
       $('diagStrip').scrollIntoView({block:'nearest'});
-    }else if(!play)toast('악보를 열었습니다.');
+    }else if(validation.expectedLyrics)toast('입력한 가사와 다른 부분이 있습니다. 수정 피드백을 확인하세요.');
+    else if(validation.lyricSpacing)toast('가사는 일치합니다. 줄 끝의 짧은 쉼을 확인하세요.');
+    else if(!play)toast('악보를 열었습니다.');
   }
   $('currentJson').onclick=()=>setReply(JSON.stringify(state.song));
   $('readJson').onclick=()=>$('jsonFile').click();
@@ -761,7 +779,7 @@ async function init() {
   $('bpm').onchange = e=>edit(song=>{ song.bpm=e.target.valueAsNumber; });
   $('swing').onchange = e=>edit(song=>{ song.swing=e.target.valueAsNumber/100; });
   $('master').onclick = masterSettings;
-  home=createHome(state,{audio,openSong,editor,dialog,warn,restoreWork,metadata});
+  home=createHome(state,{audio,openSong,editor,dialog,warn,restoreWork,metadata,edit});
   wireComposer();
   readFile('audioFile',importAudio);
   readFile('jsonFile',async file=>{

@@ -64,6 +64,7 @@ function definitions(legacy) {
       mode: choices(['compose', 'revise', 'preset']), bars: int(1, 256),
       target_seconds: { type: 'number', minimum: 240 / 220, maximum: 720 },
       description: string('Describe instrumentation, structure, lyrics and style.'), include_example: flag,
+      ...(!legacy&&{lyrics:string('Optional exact sung lyrics, one phrase per line. Include repeated lines in performance order.')}),
       ...input, current_json: string('Alias of json_text for revise.'), revision_request: string('Changes for revise.'),
       compact: { ...flag, description:'Shorter prompt with tuples (default for ACID310).' },
       mix_only: { ...flag, description:'Revise mix without sending the notes. Accept an acid310.mix reply. Mutually exclusive with section.' },
@@ -71,6 +72,7 @@ function definitions(legacy) {
     }),
     tool('validate', 'Check one project ZIP, score, preset or MIDI. Includes score review hints for phrasing, repetition and endings. Use return_normalized for editable JSON and required clip ids.', {
       ...editable, return_normalized: flag,
+      ...(!legacy&&{lyrics:string('Compare the lead part in arrangement order to these lyrics. Reports the first difference in review.lyrics.')}),
     }),
     tool('render', 'Save editable scores (formats includes json), master audio at 48 kHz, MIDI, openDAW project (openDAW tracks only), OpenUtau USTX or float stems. No external service.', legacy
       ? { ...render, offline: flag, od_vol: int(0, 150), sf2_vol: int(0, 150), od_mute: flag, sf2_mute: flag } : render, false),
@@ -323,12 +325,12 @@ async function callTool(which, args, signal, defaultCompact) {
       return reply(buildRevisionPrompt(song, args.revision_request ?? '전체적으로 더 생동감 있게 다듬어줘.', {compact:args.compact ?? defaultCompact, section:args.section, mixOnly:args.mix_only}));
     }
     return reply(buildLlmPrompt({ bars: args.bars, targetSeconds: args.target_seconds,
-      lengthMode: args.target_seconds ? 'seconds' : 'bars', description: args.description, includeExample: args.include_example, compact:args.compact ?? defaultCompact }));
+      lengthMode: args.target_seconds ? 'seconds' : 'bars', description: args.description, lyrics:args.lyrics, includeExample: args.include_example, compact:args.compact ?? defaultCompact }));
   }
   const { song, diagnostics, projectFiles } = await readScore(args);
   signal.throwIfAborted();
   if (!song) return reply({ stage: 'validation', ...diagnostics }, true);
-  if (which === 'validate') return reply({ ...diagnostics, ...(defaultCompact && {review:reviewScore(song)}), ...(args.return_normalized && { song }) });
+  if (which === 'validate') return reply({ ...diagnostics, ...(defaultCompact && {review:reviewScore(song,undefined,args.lyrics)}), ...(args.return_normalized && { song }) });
   if (args.offline === false) throw new Error('ACID310 renders offline only.');
   const formats = which === 'stems' ? [args.mode === 'track' ? 'tracks' : 'stems'] : args.formats ?? ['mp3'];
   if (args.track_ids && !formats.includes('tracks')) throw new Error('track_ids requires mode=track or formats containing tracks.');

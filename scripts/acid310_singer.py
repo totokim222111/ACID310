@@ -136,10 +136,20 @@ def validate(data):
     for k in ('breath','tone','vibrato'):
         if not 0 <= data.get(k,.5) <= 1:
             raise ValueError(k)
+    breaths=data.get('inhales',[])
+    if not isinstance(breaths,list) or len(breaths)>len(notes):
+        raise ValueError('Invalid inhale list')
+    prev=-1
+    for index,a,b,level in breaths:
+        if (type(index) is not int or not prev < index < len(notes) or notes[index][4]=='+'
+                or not (0 <= a < b <= notes[index][0]-.035 and .06 <= b-a <= .52 and 0 <= level <= 1)
+                or (index and a < notes[index-1][1]-.00001)):
+            raise ValueError('An inhale must fit before a new syllable in a written rest.')
+        prev=index
     return notes
 
 
-def phrases(notes):
+def phrases(notes,inhales=None):
     # Cut at a musical breath if possible. Bound memory even on a tied line.
     a = 0
     while a < len(notes):
@@ -147,6 +157,8 @@ def phrases(notes):
         gap = -.5
         while end < len(notes):
             rest = notes[end][0]-notes[end-1][1]
+            if inhales and end in inhales and (rest>.48 or notes[end][0]-notes[a][0]>2.7):
+                break
             if rest > .80 or notes[end][1]-notes[a][0] > 10 or end-a >= 90:
                 break
             if notes[end][0]-notes[a][0] > 5 and rest >= gap and notes[end][4] != '+':
@@ -191,18 +203,36 @@ class Singer:
     def speaker(self,model,n):
         return np.tile(np.fromfile(self.root/model/'embeds/chiaki.emb','<f4'),(1,n,1))
 
-    def sing(self,notes,phones,data):
+    def sing(self,notes,phones,data,inhales=None):
+        inhales=inhales or {}
         # At the project boundary there is no pre-roll. Move only the
         # first vowel into the note so the initial consonant survives.
         if notes[0][0]<.12 and phones[0][1]:
             s,e,*rest=notes[0]
             notes=[[s+min(.12-s,(e-s)*.32),e,*rest]]+notes[1:]
         first=notes[0][0]-.28
+        if 0 in inhales:
+            first=min(first,inhales[0][0]-.115)
         words=[(['SP'],notes[0][2],0,0)]
+        bends=[]
         for i,(s,e,p,v,text) in enumerate(notes):
             ph,anchor=phones[i]
-            words.append((ph,p,round((s-first)*FPS),anchor))
-            if i+1 == len(notes) or notes[i+1][0]-e >= .125:
+            if i in inhales:
+                # A timed, unpitched AP is a singer phoneme, not another lyric.
+                # SP before the next vowel reserves room for its initial.
+                a,b,_=inhales[i]
+                words.append((['AP'],p,round((a-first)*FPS),0))
+                words.append((['SP'],p,round((b-first)*FPS),0))
+            onset=round((s-first)*FPS)
+            if i and text=='+' and s-notes[i-1][1]<.06:
+                # A melisma has one vowel and one final consonant but many
+                # target pitches. Do not restart the vowel at each new pitch.
+                old,m,k,vi=words[-1]
+                words[-1]=(old[:vi+1]+ph[anchor+1:],m,k,vi)
+                bends.append((p,onset))
+            else:
+                words.append((ph,p,onset,anchor))
+            if i+1 == len(notes) or i+1 in inhales or notes[i+1][0]-e >= .125:
                 words.append((['SP'],p,round((e-first)*FPS),0))
         frames=words[-1][2]+22
         if frames>1350:
@@ -252,12 +282,14 @@ class Singer:
         dur=ints(np.diff(bounds+[frames]))
         z=np.zeros((1,frames),np.float32)
         one=np.ones_like(z)
-        mid=floats([w[1] for w in words])
+        pitch_events=sorted([(m,k) for _,m,k,_ in words]+bends,key=lambda x:x[1])
+        mid=floats([m for m,k in pitch_events])
+        note_dur=np.diff([k for m,k in pitch_events]+[frames])
         pitch_x,_=self.run('linguistic-pitch',**kw,ph_dur=dur)
-        curves,=self.run('pitch',encoder_out=pitch_x,ph_dur=dur,note_midi=mid,note_dur=ints(wd),
+        curves,=self.run('pitch',encoder_out=pitch_x,ph_dur=dur,note_midi=mid,note_dur=ints(note_dur),
             pitch=z,expr=one,retake=one.astype(bool),spk_embed=self.speaker('dspitch',frames),steps=np.asarray(10,'int64'))
         # Keep the singer's attack and transitions; pull sustained pitch toward the written note.
-        target=np.repeat(mid[0],wd)
+        target=np.repeat(mid[0],note_dur)
         ideal=np.convolve(np.pad(target,5,mode='edge'),np.hanning(11)/5,'valid')
         trend=np.clip(curves[0]-ideal,-3.1,3.1)
         sec=np.arange(frames)/FPS+first
@@ -306,19 +338,31 @@ class Singer:
                 knots.append((max(prev[0]+.007,min(s-.023,prev[1]-.03)),prev[3]))
             knots.append((s,v))
         env=np.interp(t,*zip(*knots))/.76
-        env*=np.clip((t-notes[0][0]+.244)/.065,0,1)*np.clip((notes[-1][1]+.125-t)/.092,0,1)
+        left=inhales[0][0]-.04 if 0 in inhales else notes[0][0]-.244
+        env*=np.clip((t-left)/.052,0,1)*np.clip((notes[-1][1]+.125-t)/.092,0,1)
         for j,n in enumerate(notes[:-1]):
             rest=notes[j+1][0]-n[1]
             if rest>.25:
-                env*=np.clip(np.maximum(n[1]+.11-t,t-notes[j+1][0]+.20)/.062,0,1)
+                begin=inhales[j+1][0]-.031 if j+1 in inhales else notes[j+1][0]-.20
+                env*=np.clip(np.maximum(n[1]+.11-t,t-begin)/.062,0,1)
+        # Scale just the inhalation. Protect the following consonant and keep
+        # the singer's learned air envelope and small variations between lines.
+        for j,(a,b,level) in inhales.items():
+            lo=max(0,int((a-first-.02)*RATE))
+            hi=min(len(t),int((b-first+.014)*RATE))
+            u=t[lo:hi]
+            mask=np.clip((u-a+.02)/.032,0,1)*np.clip((b+.014-u)/.038,0,1)
+            env[lo:hi]*=1+mask*(level*1.17-1)
         return round(first*RATE),wav*env
 
     def render(self,data):
         notes=validate(data)
         phones=pronounce(notes)
         out=np.zeros(math.ceil(RATE*data['duration']),np.float32)
-        for a,b in phrases(notes):
-            start,x=self.sing(notes[a:b],phones[a:b],data)
+        inhales={i:(s,e,v) for i,s,e,v in data.get('inhales',[])}
+        for a,b in phrases(notes,inhales):
+            local={i-a:inhales[i] for i in range(a,b) if i in inhales}
+            start,x=self.sing(notes[a:b],phones[a:b],data,local)
             i,j=max(0,start),min(len(out),start+len(x))
             out[i:j]+=x[i-start:j-start]
         # Measure active 50 ms blocks once per take. Leave the singer's phrase dynamics intact.

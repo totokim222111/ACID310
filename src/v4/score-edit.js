@@ -1,12 +1,12 @@
 import { AUTOMATION_PARAMS, TRACK_PARAMS } from './v4-catalog.js';
-import { harmonyRule } from './score-guide.js';
+import { harmonyRule, breathRule } from './score-guide.js';
 import { validateAndNormalizeV4Song } from './v4-schema.js';
 
 // Keep the compact wire representation separate from the editable canonical score.
 function pack(lanes) {
   return Object.fromEntries(Object.entries(lanes).map(([id, events]) => [id, events.map(e => {
-    if (Object.keys(e).some(k => !['step','notes','len','vel','lyric'].includes(k))) return e;
-    return [e.step, e.notes.length === 1 ? e.notes[0] : e.notes, e.len, e.vel, ...(e.lyric ? [e.lyric] : [])];
+    if (Object.keys(e).some(k => !['step','notes','len','vel','lyric','inhale'].includes(k))) return e;
+    return [e.step, e.notes.length === 1 ? e.notes[0] : e.notes, e.len, e.vel, ...(e.lyric ? [e.lyric] : []), ...(e.inhale ? [e.inhale] : [])];
   })]));
 }
 
@@ -53,6 +53,7 @@ export function sectionPrompt(song, request, section) {
     '음표는 [step,MIDI 번호 또는 화음 배열,len,vel] 형식입니다. 1마디=16스텝, step≥0, len>0, step+len≤16×patternBars(현재 ' + (16*pattern.bars) + '), vel=0.01~1. strum, slide는 원래 이벤트 객체를 유지하세요.',
     'automation 원소는 {"track":"기존ID","param":"volume","from":-10,"to":-7} 형태. volume은 -48~6 dB, cutoff·resonance·drive·reverbSend·delaySend는 0~1입니다. 다음 구간에서 원래 값으로 복귀합니다.',
     'voice는 [step,음,len,vel,"한글 한 음절"] 형식으로 겹치지 않게 쓰고, 이어 부를 때 마지막 값은 "+"입니다. 가사 변경 지시가 없으면 가사를 유지하세요.',
+    ...(song.tracks.some(t=>t.engine==='vocal')?[breathRule]:[]),
     '같은 반주 리듬은 {"loop":1,"events":[[0,"@chord",5,0.7]]}처럼 적을 수 있습니다. loop는 patternBars의 약수이며 events 안의 step+len 한도는 16×loop입니다.',
     harmonyRule.replace('패턴의 bars, tracks 옆에','수정 객체 최상위 tracks 옆에')+' 변경할 트랙만 이 화음을 읽고 다른 트랙은 그대로 유지됩니다.',
     '참고 악보', JSON.stringify(source),

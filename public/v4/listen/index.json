@@ -9,10 +9,10 @@
   },
   "4cc9a68e0a4d41752de371bb953b4468802947297bff1aace94991c10ecc7808": {
     "id": "shallows",
-    "hash": "3ce62e1d56290f3d432eb9094ed77d2a4a2a82c9059e0075d1b9da977104b79e",
+    "hash": "56fde1e4676e457e348495cf2a000a187c44806768c9f5910ec978cb47d8c2ea",
     "frames": 5585455,
-    "lufs": -12.986716004178042,
-    "peak": -1.5000006354510111,
+    "lufs": -12.983285538734853,
+    "peak": -1.5000018660724288,
     "singers": [
       "chiaki-take"
     ]
@@ -25,12 +25,12 @@
     "peak": -1.4500013076371254,
     "singers": []
   },
-  "986d8f55ba6bb1acf9998931a30abcce576dc26879d154a52f1cedbc4f274e60": {
+  "4c3a42de67ab3fddc5cb06f0bdf2dd4009f3cbde722db6d9b55090d67161b473": {
     "id": "paper-moon",
-    "hash": "acfa0b4239bf69e806fe510baf32bf60ab83b05c2ec71f56417dcb021b6a9dd3",
+    "hash": "f72b210f0087abcedd415a14c7de3cb22cefeea6983e31cb3789b9e8a45673fb",
     "frames": 3886266,
-    "lufs": -13.515043772245592,
-    "peak": -1.5000012507616982,
+    "lufs": -13.521783071262822,
+    "peak": -1.5000018660724288,
     "singers": [
       "chiaki-take"
     ]

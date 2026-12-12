@@ -3,7 +3,7 @@ Run at the repository root with ffmpeg/ffprobe. The finished media ships with th
 """
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-import hashlib, json, subprocess, tempfile
+import hashlib, json, subprocess, tempfile, shutil
 
 root=Path("public/blind")
 out=root/"audio"
@@ -55,11 +55,22 @@ def entry(path,title,by,score=None,full=None):
     if full:details['full']=full
     return Path(path),details
 
-def album(i,folder="album15",release="1.6",live=True):
+def album(i,folder="album15",release="1.6",live=False):
     f=Path("renders")/folder/names[i]
     slug=names[i].replace("paperMoon","paper-moon")
+    if not live:
+        # Keep the original full mix available even when the studio is updated.
+        archive=root/"releases"/release
+        archive.mkdir(parents=True,exist_ok=True)
+        for suffix in (".mp3",".json"):
+            if suffix==".json":
+                obj=json.loads(f.with_suffix(suffix).read_text(encoding="utf8"))
+                (archive/(slug+suffix)).write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'))+"\n",encoding="utf8")
+            else:
+                shutil.copyfile(f.with_suffix(suffix),archive/(slug+suffix))
     return entry(f.with_suffix(".24.wav"),json.loads(f.with_suffix(".json").read_text(encoding="utf-8-sig"))["title"],
-                 "스튜디오 편곡 · "+release,"/?song="+slug if live else None, "/v4/listen/"+slug+".mp3" if live else None)
+                 "스튜디오 편곡 · "+release,"/?song="+slug if live else f"/blind/releases/{release}/{slug}.json",
+                 "/v4/listen/"+slug+".mp3" if live else f"/blind/releases/{release}/{slug}.mp3")
 def trial(i,r,wav=True):
     name="park-loop" if (i,r)==(0,1) else cases[i]
     f=Path("renders")/("trial" if r==1 else "trial"+str(r))/"audio"/name
@@ -101,6 +112,24 @@ for id,alt,label in [("original","old","310 초기판 1.2"),("recall","recall","
         pair(genre,old("orig","ACID309 v4"),old(alt,label),24,(3,3))
 group("vocal","가창","같은 선율에 가창 처리를 다르게 적용했습니다. 발음과 호흡을 비교해 보세요.")
 pair("한국어 독창",entry(qa/"sing-before.wav","가창 실험","기존 발음"),entry(qa/"sing-after.wav","가창 실험","연음과 받침 개선"),10)
+
+group("breaths","가창 호흡","반주를 뺀 독창입니다. 한 소절의 시작과 끝, 음이 바뀔 때의 연결을 들어보세요.")
+for name,title,part,src,at,dur in [
+    ("paperMoon","달을 접어","한국어 독창","third",4.8,22),
+    ("shallows","물빛이 걷힐 때","모음 선율","first",35,20)]:
+    path=Path("renders/takes")/name
+    pair(part,entry(path/src/"1.wav",title,"1.6 · 독창"),entry(path/"air2/1-mix.wav",title,"1.7 · 호흡과 이음줄"),dur,(at,at))
+group("lyrics","가사로 작곡","같은 여섯 줄의 가사를 두 작곡가에게 전달했습니다. 단어가 들리는지, 후렴이 기억에 남는지 들어보세요.")
+for r in range(1,4):
+    def attempt(model):
+        stem=model.lower()+("" if r==1 else str(r))
+        repaired=stem=="luna2"
+        if repaired:stem+="-fixed"
+        audio=Path("renders/breath-trial/audio")/stem
+        title=json.loads(audio.with_suffix(".json").read_text(encoding="utf-8-sig"))["title"]
+        by=model+f" · 가사 요청문 {r}차"+(" · 수정 답변" if repaired else "")
+        return entry(audio.with_suffix(".wav"),title,by,"https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/"+stem+".json")
+    pair("막차의 여름 "+str(r),attempt("Sol"),attempt("Luna"),36,(0,0))
 
 answers={}
 for s in sets:

@@ -1,4 +1,5 @@
-import { focusRules, guideScore, harmonyRule } from './score-guide.js';
+import { focusRules, guideScore, harmonyRule, breathRule } from './score-guide.js';
+import { lyricRequest } from './lyrics.js';
 import { identifyGenre } from './genres.js';
 import { compactScore, mixPrompt, sectionPrompt } from './score-edit.js';
 import { recordedPresets } from './recordings.js';
@@ -123,6 +124,7 @@ const projectRules = [
   `- 믹서 필드는 트랙 최상위에 둡니다. ${formatParams(TRACK_PARAMS)}. volume은 dB, pan은 -1 왼쪽과 +1 오른쪽입니다. sidechain은 킥 덕킹, chorusSend는 SF2용입니다.`,
   `- 연주 트랙의 선택 필드 humanize는 {\"timingMs\":6,\"velocity\":0.04,\"seed\":17}처럼 씁니다. ${formatParams(HUMANIZE_PARAMS)}. seed는 정수입니다.`,
   `- 가창 트랙은 engine "vocal", instrument "voice"입니다. params에는 ${formatParams(VOICE_PARAMS)}를 씁니다.`,
+  breathRule,
   '- 가사는 음 하나당 한 음절씩 [{"step":0,"note":"C4","len":3,"vel":0.8,"lyric":"노"},{"step":3,"note":"E4","len":4,"vel":0.76,"lyric":"래"}]로 적습니다. 붙은 다음 음의 lyric을 "+"로 쓰면 앞 모음을 이어 부릅니다. 주선율은 A3–E5 안에서 시작하고 숨 쉴 틈을 두세요. 겹치는 음, 화음, strum은 피하고 화음은 별도 트랙에 두세요.',
   '- 외부 녹음은 사용자가 제공한 clipId가 있을 때만 engine "audio" 트랙에 둡니다. startBeat는 곡 처음부터 센 0 기반 4분음표 수입니다. offsetSec, lengthSec, fadeInSec, fadeOutSec은 초 단위입니다. 파일 경로나 음표, humanize를 넣지 마세요. 오디오만 있으면 patterns 안의 tracks는 {}입니다.',
 ];
@@ -172,25 +174,27 @@ function compactPrompt(description, length, includeExample) {
     '트랙 1~32개, 밴드와 댄스 곡은 서로 다른 역할 7~10개 권장. 악기 이름을 label에 적으세요. id와 패턴명은 영숫자로 시작하고 영숫자·_·-만 사용. label은 한글 가능. volume은 dB(-48~6, 주선율 -7 반주 -13부터), pan -1~1, reverbSend/delaySend/sidechain 0~1. 건반·기타에는 humanize: {timingMs:7,velocity:0.04,seed:3} 가능.',
     'engine="sf2"의 preset 우선 목록 ' + [...new Set([...recordedPresets,'acoustic_bass','vibraphone','trombone','tenor_sax','slow_strings','rhodes','clavinet','muted_guitar','clean_guitar','dist_guitar','finger_bass','slap_bass','brass_section','trumpet','flute','warm_pad_sf2','concert_choir','sf2_drums_standard','sf2_drums_power','sf2_drums_jazz'])].filter(id=>SF2_PRESETS[id]).join(', '),
     'engine="studio"의 preset ' + Object.keys(STUDIO_INSTRUMENTS).join(', ') + '. engine="opendaw"는 instrument를 drumkit(params.kitStyle=808|909|bigbeat|techno|trance|lofi 문자열), acid303(한 번에 한 음), supersaw(params.role=pad|lead|stab|bass|pluck), fm, phase, guitar, korpus 중 선택.',
-    ...(vocal ? [projectRules.find(s=>s.includes('instrument "voice"')),'가사는 맞춤법대로 한글 한 음절씩 적으세요(바람이→바/람/이, 연음은 엔진이 처리). 단선율로 쓰고 붙은 음의 "+"로 이어 부르세요. 화음은 별도 트랙, 한 음절 최소 0.16초 이상 권장, 두 마디마다 호흡을 두세요.'] : ['연주곡은 가사·보컬 트랙을 생략하세요.']),
+    ...(vocal ? [projectRules.find(s=>s.includes('instrument "voice"')),'가사는 맞춤법대로 한글 한 음절씩 적으세요(바람이→바/람/이, 연음은 엔진이 처리). 단선율로 쓰고 붙은 음의 "+"로 이어 부르세요. 화음은 별도 트랙, 한 음절 0.16초 이상 권장.',breathRule,'기본 breathMode는 auto입니다. manual은 표시한 곳만, off는 들숨을 끄는 실험용입니다. 특별한 지시가 없으면 이 설정을 생략하세요.'] : ['연주곡은 가사·보컬 트랙을 생략하세요.']),
     'patterns는 {이름:{bars:1~128,tracks:{트랙ID:음표 배열}}}. ' + tupleRule, harmonyRule,
     '값을 모르면 params를 생략하세요. studio와 sf2는 preset만, opendaw는 instrument와 허용된 params만 씁니다. acid303은 waveform="saw"|"square", cutoff/resonance/envMod/decay/accent 0~1. supersaw는 role, unison=1|3|5, detune=1~1200센트, cutoff/resonance/sustain 0~1, attack/decay/release 0.001~5초. 나머지 신스 params는 생략. 딜레이는 최상위 delay:{beats:0.75,feedback:0.3,gain:-8}.',
     '드럼은 다른 트랙처럼 음표 배열로 씁니다. GM 번호 36 킥, 38 스네어, 39 손뼉, 42 닫힌 햇, 46 열린 햇, 49 크래시, 51 라이드. 드럼 문자열은 쓰지 마세요. 반복에 loop를 활용하세요.',loopRule,
     'arrangement는 [{name:"후렴",bars:8,pattern:"a",automation:[{track:"p",param:"volume",from:-14,to:-9}]}] 형태. automation의 param은 volume(-48~6 dB), cutoff/resonance/drive/reverbSend/delaySend(0~1). 램프 끝값은 다음 구간에도 유지. automation 생략 가능. 긴 구간은 패턴 전체를 반복하고 구간별 변화는 새 패턴으로 만드세요. loop가 없는 트랙은 두 번째 마디부터 step에 16씩 더하세요. 한 마디만 적으면 이후에는 침묵합니다. 스텝이 같아도 다른 악기는 다른 트랙에 쓰세요.',
     ...(includeExample ? ['화성과 반복을 설명하는 4마디 예제입니다. 새 곡에는 사용자의 분위기에 맞춘 독자적인 진행과 훅을 쓰고 트랙을 더하세요.', '```json', JSON.stringify(example), '```'] : []),
-    '16마디 이상일 때 중심 구간은 반드시 길이 4~8마디인 패턴으로 스텝 0~63 이상에 걸쳐 멜로디를 써 주세요. 반주 리듬을 반복할 때도 1마디 패턴의 단순 복사를 피하고 4마디 패턴 속에 loop:1과 매 마디 다른 harmony를 쓰세요. 배열 길이가 1인 harmony는 한 코드로 고정됩니다.',
+    ...(vocal?['노래의 패턴은 가사 길이에 맞춰 1~4마디로 나눌 수 있습니다. 두 줄이 한 프레이즈라면 리듬을 변주하세요.']:['16마디 이상일 때 중심 구간은 반드시 길이 4~8마디인 패턴으로 스텝 0~63 이상에 걸쳐 멜로디를 써 주세요. 반주 리듬을 반복할 때도 1마디 패턴의 단순 복사를 피하고 4마디 패턴 속에 loop:1과 매 마디 다른 harmony를 쓰세요. 배열 길이가 1인 harmony는 한 코드로 고정됩니다.']),
     '루프 요청이 아니라면 맨 끝에는 전용 종지 패턴을 쓰세요. 마지막 마디의 12~15스텝은 모든 트랙에서 비우세요. 반주의 마지막 반복은 last로 바꾸세요. 새 곡의 genre에는 장르명이나 권장 키를 쓰고 cover는 생략하세요. 응답 마지막까지 쓸 수 있게 반복 반주에는 loop를 쓰세요. 명시된 BPM과 마디 수를 우선하세요. 시간 요청과 BPM이 모두 있으면 가장 가까운 정수 마디로 맞추세요.',
     '소수 앞 0을 생략하지 마세요. 마디 수 합, step+len, ID 일치, 쉼표와 괄호를 검산하세요. 마크다운 설명·주석·생략 없이 큰따옴표를 쓴 JSON 객체 하나만 출력하세요.',
   ].join('\n');
 }
 
-export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds = null, description = '', includeExample = true, compact = false } = {}) {
+export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds = null, description = '', lyrics = '', includeExample = true, compact = false } = {}) {
   if (lengthMode !== 'bars' && lengthMode !== 'seconds') throw new RangeError('lengthMode는 bars 또는 seconds입니다.');
   if (lengthMode === 'bars' && (!Number.isInteger(bars) || bars < 1 || bars > 256)) throw new RangeError('bars는 1–256 정수입니다.');
   if (lengthMode === 'seconds' && (!Number.isFinite(targetSeconds) || targetSeconds < 240 / 220 || targetSeconds > 720)) {
     throw new RangeError('targetSeconds는 1마디·220 BPM부터 최장 720초까지입니다.');
   }
   if (typeof description !== 'string' || typeof includeExample !== 'boolean') throw new TypeError('description은 문자열, includeExample은 불리언입니다.');
+  if(typeof lyrics!=='string')throw new TypeError('lyrics에 직접 쓴 가사를 줄바꿈으로 나누어 입력하세요.');
+  if(lyrics.trim())description=description.trim()+'\n'+lyricRequest(lyrics,lengthMode==='bars'?bars:null,description);
   const length = lengthMode === 'seconds'
     ? `목표 연주 시간은 ${targetSeconds}초입니다. 길이(초) = 전체 마디 수 × 240 ÷ bpm입니다. 1–256마디 안에서 정수 마디 수와 40–220 BPM을 골라 목표 시간에 맞추세요. bpm 소수도 가능합니다.`
     : `요청 길이는 정확히 ${bars}마디입니다. arrangement의 bars 합을 ${bars}로 맞추세요. 12분 안에 끝나도록 최소 ${Math.max(40, Math.ceil(bars / 3))} BPM으로 쓰세요.`;
@@ -239,7 +243,7 @@ export function buildRevisionPrompt(currentSong, revisionRequest, { includeCatal
     '- 가사 변경 지시가 없으면 기존 가사를 유지하세요. 오디오 clipId를 보존하세요. 외부 녹음을 사용할 경우 템포를 바꾸면 startBeat의 실제 시간이 바뀌므로 녹음 위치와 길이도 확인하세요.',
     '- 동일한 패턴을 여러 구간에서 참조하는 경우 특정 구간만 고치려면 패턴을 새 이름으로 복제해 그 구간에 연결하세요.',
     '- 설명과 주석을 생략하고 곡 전체를 JSON 객체 하나로 ```json 코드 블록에 반환하세요.',
-    ...(compact ? [tupleRule, loopRule, harmonyRule, '배열과 기존 이벤트 객체를 함께 쓸 수 있습니다. 변경하지 않는 음표와 믹서 설정을 그대로 유지하세요.', ...studioList.slice(0,1), Object.keys(STUDIO_INSTRUMENTS).join(', ')] : includeCatalog ? [
+    ...(compact ? [tupleRule, loopRule, harmonyRule, ...(currentSong.tracks.some(t=>t.engine==='vocal')?[breathRule]:[]), '배열과 기존 이벤트 객체를 함께 쓸 수 있습니다. 변경하지 않는 음표와 믹서 설정을 그대로 유지하세요.', ...studioList.slice(0,1), Object.keys(STUDIO_INSTRUMENTS).join(', ')] : includeCatalog ? [
       '', '## 스키마 요약',
       `- version "acid310.v1", bpm 40–220, scale ${Object.keys(SCALES).join(', ')}, swing 0.50–0.72.`,
       ...projectRules, ...patternRules, ...studioList,

@@ -1,4 +1,4 @@
-# ACID310 1.6.1
+# ACID310 1.7.0
 
 **말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
@@ -9,6 +9,12 @@
 [작곡 화면 사용법](docs/interface.md) · [현재 곡 수정](docs/revision.png) · [모바일 작곡](docs/mobile-create.png) · [모바일 재생](docs/mobile-player.png) · [세부 편집](docs/studio.png)
 
 **곡 구성**에서 구간 이름을 누르면 해당 부분부터 재생합니다. 하단 플레이어에서 음량을 줄이거나 소리를 꺼도 내보내는 WAV와 MP3의 음량은 그대로입니다.
+
+## 1.7 가창과 가사
+
+가사를 입력하면 LLM에 보낼 요청문에 줄별 음절 수와 마디 배치 예시가 들어갑니다. 답변을 불러오면 실제로 부르는 순서대로 원문과 대조합니다. 가사의 시작점과 쉼표에서 들숨을 계획하고, 음표를 선택해 직접 수정할 수 있습니다.
+
+[가창 호흡 비교](https://acid310.pages.dev/blind/?set=breaths) · [가사로 만든 여섯 곡](https://acid310.pages.dev/blind/?set=lyrics) · [들숨과 이음줄 설정](docs/vocals.md#가창-호흡) · [작곡 실험 기록](docs/vocal-test/README.md)
 
 ## 1.6 작업 화면
 

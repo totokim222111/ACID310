@@ -64,7 +64,7 @@ test('switching bank, legacy or explicit opt-out preserves factory notes and doe
 test('a take survives a fader change but cannot be used for changed words, pitch, timing or expression',async()=>{
   const song=normalize(STUDIO_PRESETS.find(p=>p.id==='sample-d').song);
   const timeline=compileToTimeline(song);
-  for(const [i,name] of ['blue-lead','blue-harmony'].entries()){
+  for(const [i,name] of ['blue-lead-air','blue-harmony-air'].entries()){
     const t=song.tracks[i];
     const key=()=>takeKey(performanceInput(t,timeline.tracks[i],timeline.durationSec));
     assert.equal(takes.get(await key()),name);

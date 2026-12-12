@@ -1,6 +1,7 @@
 // Offline guide singer. All oscillators and vocal-tract responses are synthesized
 // here. No recorded voice, phoneme database, model weights or network access.
 import { hallBus } from './hall.js';
+import { planBreaths, addGuideInhales, balanceInhales } from './breath.js';
 import { mixStereoTrack } from './vocal-mixer.js';
 import { isTrackAudible } from './v4-compiler.js';
 export { exportUstx } from './vocal-ustx.js';
@@ -187,8 +188,13 @@ export function renderVocals(song, timeline, sampleRate = 48000, takes) {
       scratch = new Float32Array(frames);
     } else scratch.fill(0);
     const sung=takes?.get(track.id);
-    if (sung) scratch.set(sung.subarray(0,scratch.length));
-    else synthesize(track, lane, sampleRate, scratch);
+    if (sung) {
+      scratch.set(sung.subarray(0,scratch.length));
+      balanceInhales(scratch,sampleRate,planBreaths(track,lane).events);
+    } else {
+      synthesize(track, lane, sampleRate, scratch);
+      addGuideInhales(scratch,sampleRate,planBreaths(track,lane).events);
+    }
     mixStereoTrack([scratch], stereo, track, lane, song, timeline, sampleRate,hall);
   }
   hall?.finish(stereo);

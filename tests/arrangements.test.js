@@ -66,7 +66,9 @@ test('Korean duet keeps syllables and continuous melisma through the compiler an
     }
   }
   const ustx = exportUstx(song, timeline);
-  assert.equal(ustx.match(/lyric: /g).length, lines.reduce((n, lane) => n + lane.notes.length, 0));
+  assert.deepEqual([...ustx.matchAll(/lyric: "([^"]+)"/g)].map(m=>m[1]).filter(l=>l!=='[AP]'),
+    lines.flatMap(lane=>lane.notes.map(n=>n.lyric)));
+  assert.ok(ustx.match(/lyric: "\[AP\]"/g).length>2);
 });
 
 test('prompt examples normalize, distinguish numeric chords and explain external clips', () => {

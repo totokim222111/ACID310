@@ -5,6 +5,7 @@
 [장르별 작곡](https://acid310.pages.dev/blind/)은 한 장르에 두 곡을 30초씩 들려줍니다. A와 B를 누르면 같은 재생 위치에서 바뀝니다. 버전과 곡 순서는 목록마다 무작위로 정하고 이 브라우저에만 저장합니다. 메모에는 현재 위치를 넣을 수 있습니다. **결과 보기 → 선택한 곡 공개**를 누르면 평가한 쌍만 이름과 출처가 나타납니다. 그 뒤 선호도는 고정됩니다. 결과를 복사하거나 JSON으로 저장해 공유할 수 있습니다. 다시 섞으면 해당 목록을 처음부터 평가합니다.
 
 - [요청문 1·2차](https://acid310.pages.dev/blind/?set=writing1)와 [3·4차](https://acid310.pages.dev/blind/?set=writing3)는 각 모델이 같은 주제로 새로 쓴 곡입니다. 시기별로 엔진도 달라 단일 변수 실험으로 해석하기 어렵습니다.
+- [가창 호흡](https://acid310.pages.dev/blind/?set=breaths)은 반주 없이 두 독창 버전을 비교합니다. [가사로 작곡](https://acid310.pages.dev/blind/?set=lyrics)은 같은 여섯 줄에 붙인 멜로디와 반주입니다. [검증 결과와 답변 원문](vocal-test/README.md)을 따로 보관했습니다.
 - [구간 수정과 믹스](https://acid310.pages.dev/blind/?set=edits)는 입력과 수정한 두 버전, [가창](https://acid310.pages.dev/blind/?set=vocal)은 한국어 발음 처리 변화입니다.
 - [이전 악보 ①](https://acid310.pages.dev/blind/?set=original)과 [이전 악보 ②](https://acid310.pages.dev/blind/?set=recall)는 같은 309 악보 3곡의 초기판 및 호환 재생 비교입니다.
 

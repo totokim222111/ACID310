@@ -23,6 +23,12 @@ voice_parts:
     position: 0
     duration: 107520
     notes:
+      - position: 7032
+        duration: 499
+        tone: 62
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 66}]
       - position: 7680
         duration: 350
         tone: 62
@@ -177,14 +183,20 @@ voice_parts:
         vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
       - position: 14640
-        duration: 470
+        duration: 248
         tone: 62
         lyric: "져"
         pitch:
           data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
           snap_first: true
-        vibrato: {length: 58, period: 189, depth: 17, in: 30, out: 15}
+        vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 14939
+        duration: 312
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 61}]
       - position: 15360
         duration: 230
         tone: 67
@@ -348,14 +360,20 @@ voice_parts:
         vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
       - position: 22320
-        duration: 470
+        duration: 254
         tone: 64
         lyric: "어"
         pitch:
           data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
           snap_first: true
-        vibrato: {length: 58, period: 189, depth: 17, in: 30, out: 15}
+        vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 22699
+        duration: 192
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 43}]
       - position: 23040
         duration: 350
         tone: 67
@@ -509,6 +527,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 58, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 30298
+        duration: 313
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 63}]
       - position: 30720
         duration: 350
         tone: 74
@@ -681,14 +705,20 @@ voice_parts:
         vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
       - position: 37680
-        duration: 470
+        duration: 264
         tone: 69
         lyric: "게"
         pitch:
           data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
           snap_first: true
-        vibrato: {length: 58, period: 189, depth: 17, in: 30, out: 15}
+        vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 37994
+        duration: 297
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 57}]
       - position: 38400
         duration: 320
         tone: 70
@@ -860,6 +890,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 60807
+        duration: 484
+        tone: 65
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 68}]
       - position: 61440
         duration: 350
         tone: 65
@@ -1022,6 +1058,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 76200
+        duration: 491
+        tone: 72
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 69}]
       - position: 76800
         duration: 434
         tone: 72
@@ -1194,14 +1236,20 @@ voice_parts:
         vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
       - position: 83760
-        duration: 470
+        duration: 264
         tone: 71
         lyric: "게"
         pitch:
           data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
           snap_first: true
-        vibrato: {length: 58, period: 189, depth: 17, in: 30, out: 15}
+        vibrato: {length: 0, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 84074
+        duration: 297
+        tone: 72
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 58}]
       - position: 84480
         duration: 320
         tone: 72
@@ -1373,6 +1421,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 58, period: 189, depth: 17, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 93509
+        duration: 495
+        tone: 72
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 68}]
       - position: 94080
         duration: 350
         tone: 72
@@ -1460,6 +1514,12 @@ voice_parts:
     position: 0
     duration: 107520
     notes:
+      - position: 76192
+        duration: 499
+        tone: 69
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 17}]
       - position: 76800
         duration: 434
         tone: 69
@@ -1550,6 +1610,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 58, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 81937
+        duration: 485
+        tone: 64
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 17}]
       - position: 82560
         duration: 230
         tone: 64
@@ -1587,13 +1653,13 @@ voice_parts:
         vibrato: {length: 0, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
       - position: 83760
-        duration: 470
+        duration: 264
         tone: 67
         lyric: "게"
         pitch:
           data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
           snap_first: true
-        vibrato: {length: 58, period: 189, depth: 13, in: 30, out: 15}
+        vibrato: {length: 0, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
       - position: 84480
         duration: 320
@@ -1640,6 +1706,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 47, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 87760
+        duration: 484
+        tone: 69
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 17}]
       - position: 88320
         duration: 350
         tone: 69
@@ -1721,6 +1793,12 @@ voice_parts:
           snap_first: true
         vibrato: {length: 58, period: 189, depth: 13, in: 30, out: 15}
         phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 95380
+        duration: 511
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 18}]
       - position: 96000
         duration: 350
         tone: 67
