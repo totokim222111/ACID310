@@ -19,6 +19,24 @@
     "title": "강 건너 편지",
     "truePeak": -4.09
   },
+  "078061d7b619e49adc15": {
+    "by": "1.9",
+    "gain": 7.61,
+    "lufs": -16.99,
+    "offset": 0,
+    "score": "/blind/scores/keys.json",
+    "title": "그랜드",
+    "truePeak": -1.85
+  },
+  "098dd286f0ade36fec93": {
+    "by": "1.10",
+    "gain": 7.38,
+    "lufs": -17.02,
+    "offset": 0,
+    "score": "/blind/scores/keys.json",
+    "title": "그랜드",
+    "truePeak": -2.41
+  },
   "09982594ba78b451c229": {
     "by": "Luna · 요청문 10차 · 필터 값 수정",
     "full": "/v4/trials/breaks-luna-10.mp3",
@@ -28,6 +46,15 @@
     "score": "/?trial=breaks-luna-10",
     "title": "Luna Breaks",
     "truePeak": -2.63
+  },
+  "11262db52fe83a2d0631": {
+    "by": "1.9",
+    "gain": 8.92,
+    "lufs": -17.0,
+    "offset": 20,
+    "score": "/blind/scores/keys.json",
+    "title": "브라이트",
+    "truePeak": -2.28
   },
   "1397ce6d7001b7ebf964": {
     "by": "ACID309 v4",
@@ -58,6 +85,24 @@
     "title": "불빛을 밟아",
     "truePeak": -2.7
   },
+  "16df0e1ed9e89df536ba": {
+    "by": "1.10",
+    "gain": 9.65,
+    "lufs": -17.01,
+    "offset": 60,
+    "score": "/blind/scores/keys.json",
+    "title": "나일론 기타",
+    "truePeak": -1.23
+  },
+  "191dd5c57094964e25bf": {
+    "by": "1.10",
+    "gain": 8.09,
+    "lufs": -16.99,
+    "offset": 10,
+    "score": "/blind/scores/keys.json",
+    "title": "펠트",
+    "truePeak": -2.21
+  },
   "1b7abe45e63546c07716": {
     "by": "Luna · 요청문 8차 · 수정 1회와 끝 한 줄 수정",
     "full": "/v4/trials/moon-luna-8.mp3",
@@ -67,6 +112,15 @@
     "score": "/?trial=moon-luna-8",
     "title": "달산길",
     "truePeak": -3.29
+  },
+  "1c3c669353a350b3c4bf": {
+    "by": "1.9",
+    "gain": 6.31,
+    "lufs": -17.0,
+    "offset": 10,
+    "score": "/blind/scores/keys.json",
+    "title": "펠트",
+    "truePeak": -4.38
   },
   "21b9a9b040caf238906c": {
     "by": "Sol · 마지막 후렴 수정",
@@ -105,6 +159,15 @@
     "score": "/blind/scores/0.json",
     "title": "샘플 A",
     "truePeak": -8.61
+  },
+  "283d2140fcfac1940273": {
+    "by": "ACID310 · 1.10",
+    "gain": -7.64,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/cover2.json",
+    "title": "샘플 C",
+    "truePeak": -8.46
   },
   "2c27566ccc345b6574f5": {
     "by": "Sol · 요청문 6차",
@@ -182,6 +245,15 @@
     "title": "콘크리트 경보",
     "truePeak": -3.69
   },
+  "4b91b795fdcb2b4b3235": {
+    "by": "1.10",
+    "gain": 8.88,
+    "lufs": -16.99,
+    "offset": 20,
+    "score": "/blind/scores/keys.json",
+    "title": "브라이트",
+    "truePeak": -2.03
+  },
   "4bdd187d481394c3466c": {
     "by": "1.7 · 호흡과 이음줄",
     "gain": 0.77,
@@ -257,6 +329,15 @@
     "title": "토요일의 마지막 원",
     "truePeak": -2.98
   },
+  "5e840ac32ffbae531a56": {
+    "by": "1.9",
+    "gain": 9.18,
+    "lufs": -17.0,
+    "offset": 50,
+    "score": "/blind/scores/keys.json",
+    "title": "코러스 로즈",
+    "truePeak": -2.05
+  },
   "5f66dbf7677913e3e43b": {
     "by": "1.6 · 독창",
     "gain": 0.75,
@@ -264,6 +345,15 @@
     "offset": 4.8,
     "title": "달을 접어",
     "truePeak": -7.91
+  },
+  "618af202b0c6373e30e2": {
+    "by": "1.10",
+    "gain": 8.93,
+    "lufs": -16.99,
+    "offset": 70,
+    "score": "/blind/scores/keys.json",
+    "title": "스틸 기타",
+    "truePeak": -3.3
   },
   "65ee3a4c58bbc21b9df3": {
     "by": "Sol · 요청문 2차",
@@ -285,11 +375,11 @@
   },
   "6a1d4b50cf94a4ecca8d": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/pressure.mp3",
+    "full": "/blind/releases/1.8/pressure.mp3",
     "gain": -4.5,
     "lufs": -17.0,
     "offset": 17,
-    "score": "/?song=pressure",
+    "score": "/?song=pressure&release=1.8",
     "title": "과부하",
     "truePeak": -5.9
   },
@@ -311,6 +401,16 @@
     "score": "/?trial=park",
     "title": "강바람 스포크",
     "truePeak": -3.78
+  },
+  "6ff6b2ae4fef5e3666d1": {
+    "by": "스튜디오 편곡 · 1.10",
+    "full": "/v4/listen/shallows.mp3",
+    "gain": -5.08,
+    "lufs": -17.0,
+    "offset": 68,
+    "score": "/?song=shallows",
+    "title": "물빛이 걷힐 때",
+    "truePeak": -6.46
   },
   "710a081db9fe738e7ca5": {
     "by": "Luna · 요청문 10차 · 하이햇 트랙 추가",
@@ -341,6 +441,15 @@
     "title": "막차의 빈 창",
     "truePeak": -2.93
   },
+  "7461627238aed9f56e4d": {
+    "by": "ACID310 · 1.10",
+    "gain": -8.18,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/cover1.json",
+    "title": "샘플 B",
+    "truePeak": -8.87
+  },
   "76c40adada2ca55e0742": {
     "by": "Luna · 건반과 플루트 조정",
     "full": "/v4/trials/band.mp3",
@@ -368,13 +477,32 @@
     "title": "물빛이 걷힐 때",
     "truePeak": -10.1
   },
+  "7c4337a169d533c90fc8": {
+    "by": "스튜디오 편곡 · 1.10",
+    "full": "/v4/listen/carousel.mp3",
+    "gain": -3.18,
+    "lufs": -17.0,
+    "offset": 24,
+    "score": "/?song=carousel",
+    "title": "금요일 회전목마",
+    "truePeak": -4.65
+  },
+  "7ede3d4184f4e80cc16d": {
+    "by": "1.9",
+    "gain": 9.37,
+    "lufs": -17.0,
+    "offset": 70,
+    "score": "/blind/scores/keys.json",
+    "title": "스틸 기타",
+    "truePeak": -2.76
+  },
   "7f162ace9831d2eca7f5": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/letters.mp3",
+    "full": "/blind/releases/1.8/letters.mp3",
     "gain": -2.57,
     "lufs": -16.99,
     "offset": 18,
-    "score": "/?song=letters",
+    "score": "/?song=letters&release=1.8",
     "title": "강 건너 편지",
     "truePeak": -4.09
   },
@@ -399,13 +527,22 @@
   },
   "859764437b455860ca2b": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/carousel.mp3",
+    "full": "/blind/releases/1.8/carousel.mp3",
     "gain": -3.5,
     "lufs": -17.0,
     "offset": 88,
-    "score": "/?song=carousel",
+    "score": "/?song=carousel&release=1.8",
     "title": "금요일 회전목마",
     "truePeak": -4.94
+  },
+  "86ad7d3ba099d86a26c5": {
+    "by": "1.10",
+    "gain": 8.99,
+    "lufs": -16.99,
+    "offset": 80,
+    "score": "/blind/scores/keys.json",
+    "title": "디스토션 기타",
+    "truePeak": -14.52
   },
   "8762cb1aa3884c81b634": {
     "by": "Sol · 요청문 10차",
@@ -426,6 +563,24 @@
     "score": "/?trial=carousel-band",
     "title": "금요일 회전목마",
     "truePeak": -4.55
+  },
+  "8ca32c4d399bd925a773": {
+    "by": "1.10",
+    "gain": 6.37,
+    "lufs": -17.0,
+    "offset": 40,
+    "score": "/blind/scores/keys.json",
+    "title": "테이프 건반",
+    "truePeak": -7.4
+  },
+  "8d6542cbe75c8ebc4e41": {
+    "by": "ACID310 · 1.10",
+    "gain": -6.93,
+    "lufs": -17.0,
+    "offset": 3,
+    "score": "/blind/scores/cover0.json",
+    "title": "샘플 A",
+    "truePeak": -8.05
   },
   "8fb2b61b90dab8581794": {
     "by": "Sol · 요청문 10차",
@@ -448,11 +603,11 @@
   },
   "98a13d5a52a98ba9ca64": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/carousel.mp3",
+    "full": "/blind/releases/1.8/carousel.mp3",
     "gain": -3.12,
     "lufs": -17.0,
     "offset": 24,
-    "score": "/?song=carousel",
+    "score": "/?song=carousel&release=1.8",
     "title": "금요일 회전목마",
     "truePeak": -4.57
   },
@@ -484,6 +639,15 @@
     "title": "달보다 한 굽이",
     "truePeak": -3.88
   },
+  "a31a83c2694243fd4d08": {
+    "by": "1.9",
+    "gain": 10.23,
+    "lufs": -17.01,
+    "offset": 60,
+    "score": "/blind/scores/keys.json",
+    "title": "나일론 기타",
+    "truePeak": -1.48
+  },
   "a787698d55dd8d7180f0": {
     "by": "스튜디오 편곡 · 1.8 · 연주곡",
     "full": "/v4/trials/carousel-band.mp3",
@@ -496,11 +660,11 @@
   },
   "a965a9946ee66d1a8cd2": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/shallows.mp3",
+    "full": "/blind/releases/1.8/shallows.mp3",
     "gain": -5.29,
     "lufs": -17.0,
     "offset": 68,
-    "score": "/?song=shallows",
+    "score": "/?song=shallows&release=1.8",
     "title": "물빛이 걷힐 때",
     "truePeak": -6.7
   },
@@ -513,6 +677,15 @@
     "score": "/?trial=harbor",
     "title": "First Light Harbor",
     "truePeak": -3.44
+  },
+  "add0764b6d0ef00ee383": {
+    "by": "1.10",
+    "gain": 8.84,
+    "lufs": -16.99,
+    "offset": 50,
+    "score": "/blind/scores/keys.json",
+    "title": "코러스 로즈",
+    "truePeak": -5.23
   },
   "ae0ab001c9efe7747efc": {
     "by": "ACID309 v4",
@@ -620,6 +793,15 @@
     "title": "달을 좇아",
     "truePeak": -3.45
   },
+  "c6d6f63cede817f74550": {
+    "by": "1.9",
+    "gain": 8.96,
+    "lufs": -16.99,
+    "offset": 80,
+    "score": "/blind/scores/keys.json",
+    "title": "디스토션 기타",
+    "truePeak": -6.0
+  },
   "c9fc3373da35e831fb0d": {
     "by": "310 초기판 1.2",
     "gain": -7.77,
@@ -638,6 +820,16 @@
     "score": "/?trial=moon-sol-10",
     "title": "달고개",
     "truePeak": -3.44
+  },
+  "cd35e5823a36969ae614": {
+    "by": "스튜디오 편곡 · 1.10",
+    "full": "/v4/listen/pressure.mp3",
+    "gain": -4.42,
+    "lufs": -17.0,
+    "offset": 17,
+    "score": "/?song=pressure",
+    "title": "과부하",
+    "truePeak": -5.83
   },
   "cd39ed7793c0322c672d": {
     "by": "310 호환 재생 1.6",
@@ -658,11 +850,11 @@
   },
   "cf6791f68eabf7fc2c5d": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/carousel.mp3",
+    "full": "/blind/releases/1.8/carousel.mp3",
     "gain": -3.15,
     "lufs": -16.98,
     "offset": 24,
-    "score": "/?song=carousel",
+    "score": "/?song=carousel&release=1.8",
     "title": "금요일 회전목마",
     "truePeak": -4.63
   },
@@ -695,11 +887,11 @@
   },
   "d8a48bd590138c1311b0": {
     "by": "스튜디오 편곡 · 1.8",
-    "full": "/v4/listen/paper-moon.mp3",
+    "full": "/blind/releases/1.8/paper-moon.mp3",
     "gain": -3.33,
     "lufs": -17.0,
     "offset": 22,
-    "score": "/?song=paper-moon",
+    "score": "/?song=paper-moon&release=1.8",
     "title": "달을 접어",
     "truePeak": -4.77
   },
@@ -733,6 +925,25 @@
     "title": "노을 다리 위",
     "truePeak": -4.11
   },
+  "e1b3d1e369fb246744a6": {
+    "by": "스튜디오 편곡 · 1.10",
+    "full": "/v4/listen/paper-moon.mp3",
+    "gain": -3.3,
+    "lufs": -17.0,
+    "offset": 22,
+    "score": "/?song=paper-moon",
+    "title": "달을 접어",
+    "truePeak": -4.75
+  },
+  "e53e32efbc936e9bb33b": {
+    "by": "1.9",
+    "gain": 9.22,
+    "lufs": -16.99,
+    "offset": 30,
+    "score": "/blind/scores/keys.json",
+    "title": "로즈",
+    "truePeak": -4.16
+  },
   "ebae5c20561830b92eef": {
     "by": "Luna · 요청문 4차",
     "full": "/v4/trials/park.mp3",
@@ -742,6 +953,16 @@
     "score": "/?trial=park",
     "title": "강바람 스포크",
     "truePeak": -3.53
+  },
+  "ec1bcecdee4bd8d6e089": {
+    "by": "스튜디오 편곡 · 1.10",
+    "full": "/v4/listen/letters.mp3",
+    "gain": -2.73,
+    "lufs": -17.0,
+    "offset": 18,
+    "score": "/?song=letters",
+    "title": "강 건너 편지",
+    "truePeak": -4.27
   },
   "edf0a57b7a0a81924684": {
     "by": "Sol · 요청문 1차",
@@ -760,6 +981,24 @@
     "score": "https://github.com/totokim222111/ACID310/blob/main/docs/blind/1/floor.json",
     "title": "자정의 미러볼",
     "truePeak": -2.44
+  },
+  "eee33832711e9f4bddea": {
+    "by": "1.9",
+    "gain": 6.94,
+    "lufs": -17.06,
+    "offset": 40,
+    "score": "/blind/scores/keys.json",
+    "title": "테이프 건반",
+    "truePeak": -3.4
+  },
+  "f4e301b720b7c8c2aa0d": {
+    "by": "1.10",
+    "gain": 8.9,
+    "lufs": -17.0,
+    "offset": 30,
+    "score": "/blind/scores/keys.json",
+    "title": "로즈",
+    "truePeak": -5.09
   },
   "f6a094612cca26ecf965": {
     "by": "Luna · 요청문 3차",

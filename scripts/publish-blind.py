@@ -165,7 +165,7 @@ def response(i,r,model="Sol"):
                  "/?trial="+slug,"/v4/trials/"+slug+".mp3")
 
 group("rematch","두 곡의 재편곡","각 곡의 같은 시점에서 시작합니다. 후렴과 다음 구간이 어떻게 이어지는지 들어보세요.")
-for i in [4,3]:pair(genres[i],album(i),album(i,"album18","1.8",True),30,(studio[i],studio[i]))
+for i in [4,3]:pair(genres[i],album(i),album(i,"album18","1.8"),30,(studio[i],studio[i]))
 
 group("ensemble","같은 악보의 연주","같은 악보를 두 번 연주했습니다. 악기의 어택, 긴 음과 보컬이 섞이는 방식을 비교해 보세요.")
 for i in [4,3]:pair(genres[i],trial(i,4),rerun(i),30,(llm[i],llm[i]))
@@ -177,7 +177,7 @@ group("choir","디스코 후렴","같은 리듬을 공유하는 두 편곡입니
 band=entry("renders/noChoir18/carousel-band.wav","금요일 회전목마","스튜디오 편곡 · 1.8 · 연주곡",
            "/?trial=carousel-band","/v4/trials/carousel-band.mp3")
 for label,at in [("첫 후렴",24),("마지막 후렴",88)]:
-    pair(label,band,album(4,"album18","1.8",True),22,(at,at))
+    pair(label,band,album(4,"album18","1.8"),22,(at,at))
 
 for r in (5,6):
     group("players"+str(r),"두 작곡가 · "+str(r)+"차","같은 악기 목록과 작곡 요청문을 전달했습니다. 다시 듣고 싶은 쪽을 고르세요.")
@@ -192,13 +192,29 @@ for r in (7,8):
 group("songs10","장르별 작곡 · 재청취","다섯 장르에서 두 곡씩 들어보세요. 음원과 악보는 선택을 마친 뒤 열 수 있습니다.")
 studio10=[18,68,17,22,24]
 for i in range(5):
-    pair(genres[i],album(i,"album18","1.8",True),response(i,10),30,(studio10[i],llm[i]))
+    pair(genres[i],album(i,"album18","1.8"),response(i,10),30,(studio10[i],llm[i]))
 group("players10","두 작곡가 · 10차","장르별로 같은 요청문을 보냈습니다. 보완한 부분은 선택을 마친 뒤 확인할 수 있습니다.")
 for i in range(5):
     pair(genres[i],response(i,10),response(i,10,"Luna"),30,(llm[i],llm[i]))
 group("players9","두 작곡가 · 9차","같은 반주에 이름을 붙여 다시 쓸 수 있게 한 첫 요청문입니다. 후렴과 리듬을 들어보세요.")
 for i in (4,3):
     pair(genres[i],response(i,9),response(i,9,"Luna"),30,(llm[i],llm[i]))
+
+group("keys","건반과 기타","같은 음표에서 바뀌는 타건과 여운을 비교하세요. 리버브와 딜레이를 끄고 음량을 맞췄습니다.")
+check=Path("renders/keys")
+for i,title in [(0,"그랜드"),(1,"펠트"),(2,"브라이트"),(3,"로즈"),(4,"테이프 건반"),(5,"코러스 로즈"),(6,"나일론 기타"),(7,"스틸 기타"),(8,"디스토션 기타")]:
+    score="/blind/scores/keys.json"
+    # The opening two bars preserve the grand's uncompressed dynamic range at -17 LUFS.
+    pair(title,entry(check/"v19/keys.24.wav",title,"1.9",score),
+         entry(check/"v20b/keys.24.wav",title,"1.10",score),5 if i==0 else 10,(i*10,i*10))
+group("rhythm","리듬과 저음","ACID309의 원래 세 곡을 같은 악보와 페이더 위치로 비교합니다. 킥과 베이스가 주선율 밑에서 어떻게 들리는지 들어보세요.")
+for i,title in enumerate(["재즈 힙합","트랜스","디스코"]):
+    name="샘플 "+"ABC"[i]
+    pair(title,entry(qa/f"orig{i}.wav",name,"ACID309 v4",f"/blind/scores/{i}.json"),
+         entry(check/f"v20b/cover{i}.24.wav",name,"ACID310 · 1.10",f"/blind/scores/cover{i}.json"),24,(3,3))
+group("studio10","같은 다섯 곡의 새 연주","두 버전의 같은 구간입니다. 보컬은 같은 테이크를 사용했습니다.")
+for i in range(5):
+    pair(genres[i],album(i,"album18","1.8"),album(i,"album20","1.10",True),30,(studio10[i],studio10[i]))
 
 answers={}
 for s in sets:

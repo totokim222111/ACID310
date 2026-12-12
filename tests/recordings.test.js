@@ -18,8 +18,8 @@ const normalize=raw=>{
 test('all mapped zones fit their actual Ogg Opus duration and use known trims',()=>{
   const map=JSON.parse(asset('index.json'));
   const files=new Map();
-  assert.equal(Object.values(map).flat().length,308);
-  assert.equal(recordedPresets.length,29);
+  assert.equal(Object.values(map).flat().length,245);
+  assert.equal(recordedPresets.length,38);
   const extra=JSON.parse(asset('session-1.json'));
   assert.equal(Object.values(extra).flat().length,542);
   const ensemble=JSON.parse(asset('ensemble-1.json'));
@@ -28,7 +28,15 @@ test('all mapped zones fit their actual Ogg Opus duration and use known trims',(
   for(const row of zones){
     assert.ok(row[6]>=0&&row[6]<4800&&Math.abs(row[7])<50);
   }
-  Object.assign(map,extra);
+  const keys=JSON.parse(asset('keys-1.json'));
+  assert.equal(Object.values(keys).flat().length,1125);
+  for(const row of Object.values(keys).flat()){
+    assert.ok(row[6]>=0&&row[6]<row[5]&&Math.abs(row[7])<95&&Math.abs(row[8])<=96);
+  }
+  const hits=JSON.parse(asset('hits-1.json'));
+  assert.equal(hits.hands.length,40);
+  assert.equal(hits.timp.length,30);
+  Object.assign(map,extra,keys,hits);
   for(const [k,v] of Object.entries(ensemble))map[k]=[...(map[k]??[]),...v];
   for(const preset of recordedPresets)assert.ok(Number.isFinite(recordingTrim[preset]));
   for(const [pitch,layer,rr,key,offset,len] of Object.values(map).flat()){
@@ -42,9 +50,12 @@ test('all mapped zones fit their actual Ogg Opus duration and use known trims',(
     }
     assert.ok(offset>=0 && len>0 && offset+len<=files.get(key),key);
   }
-  assert.equal(files.size,38);
-  assert.equal(new Set(map.piano.map(row=>row[0])).size,21);
-  assert.equal(new Set(map.piano.map(row=>row[1])).size,3);
+  assert.equal(files.size,95);
+  assert.equal(new Set(map.concert.map(row=>row[0])).size,30);
+  assert.equal(new Set(map.concert.map(row=>row[1])).size,9);
+  assert.equal(new Set(map.soft.map(row=>row[0])).size,88);
+  assert.equal(new Set(map.tines.map(row=>row[1])).size,5);
+  assert.equal(map.keyup.length,88);
 });
 
 test('switching bank, legacy or explicit opt-out preserves factory notes and does not double a hybrid drum kit',()=>{
@@ -88,7 +99,10 @@ test('a take survives a fader change but cannot be used for changed words, pitch
     assert.equal(takes.has(await key()),false);
   }
   const fallback=await prepareVocals(song,timeline,48000);
-  assert.deepEqual(fallback.singers,['guide']);
+  assert.deepEqual(fallback.singers,[]);
+  assert.deepEqual(fallback.missingVocals,song.tracks.slice(0,2).map(t=>t.id));
+  assert.deepEqual(await prepareVocals(song,timeline,48000,{installed:true}),fallback);
+  assert.deepEqual((await prepareVocals(song,timeline,48000,{singer:'guide'})).singers,['guide']);
   assert.equal(fallback.pcm.size,0);
   await assert.rejects(prepareVocals(song,timeline,48000,{singer:'chiaki'}),/setup:vocal/);
 });

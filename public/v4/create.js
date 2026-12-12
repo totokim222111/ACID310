@@ -215,7 +215,7 @@ export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,meta
     $('trackSub').textContent=$('genre').textContent+'  ·  '+song.bpm+' BPM';
     $('duration').textContent=clock(s.timeline.durationSec);
     $('vocals').hidden=$('soloVocal').hidden=!song.tracks.some(t=>t.engine==='vocal');
-    $('voiceName').textContent=s.singer==='guide'?'가이드 보컬':'가창 설정 · '+(s.singer==='auto'?'자동':'CHiAKi');
+    $('voiceName').textContent=s.singer==='guide'?'가이드 보컬':'가창 설정 · '+(s.singer==='auto'?'일치하는 테이크만':'CHiAKi');
   }
   function ready(res) {
     lastCaption=null;
@@ -223,6 +223,13 @@ export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,meta
     drawWave(...res.master);
     paint(s.offset);
     const names=res.singers||[];
+    if(res.missingVocals?.length) {
+      const missing=res.missingVocals.map(id=>s.song.tracks.find(t=>t.id===id)?.label??id);
+      $('homeStatus').textContent='가창 테이크 없음 · '+missing.join(', ');
+      $('homeStatus').dataset.ready='false';
+      $('voiceName').textContent=names.length?'Vocal: CHiAKi (DiffSinger) · 일부 제외':'보컬 악보만';
+      return;
+    }
     if(names.includes('guide')) {
       $('homeStatus').textContent=s.installed?'가이드 보컬 재생':'가이드 보컬 재생 · 한국어 가수 설치 가능';
       $('homeStatus').dataset.ready='false';
@@ -345,7 +352,7 @@ export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,meta
     const vocals=s.song.tracks.filter(t=>t.engine==='vocal');
     dialog('가창 설정',`<div class="row wrap">
       <select id="singerChoice" aria-label="가수">
-        <option value="auto">자동</option><option value="chiaki" ${s.installed?'':'disabled'}>CHiAKi · 새로 합성</option><option value="guide">가이드 보컬</option>
+        <option value="auto">일치하는 테이크만</option><option value="chiaki" ${s.installed?'':'disabled'}>CHiAKi · 새로 합성</option><option value="guide">가이드 보컬</option>
       </select><button id="setSinger" class="accent">적용하고 듣기</button></div>
       <div class="breathTracks">${vocals.map((t,i)=>`<div class="breathRow">
         <strong>${esc(t.label)}</strong>
@@ -353,7 +360,7 @@ export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,meta
         <label>크기<input type="range" data-inhale="${i}" min="0" step="0.01" max="1" value="${t.params.inhaleLevel??defaultInhale}"></label>
       </div>`).join('')}</div>
       <p>자동은 가사 사이 쉼에서만 숨을 쉽니다. 위치는 트랙 편집에서 음표를 누르고 <b>앞 들숨</b>으로 바꿀 수 있습니다.</p>
-      <p>녹음된 가창은 들숨 크기를 바꿔도 유지됩니다. 음표, 가사, 발음, 음색이나 들숨 위치가 달라지면  ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
+      <p>기본 설정에서는 일치하는 가창만 재생합니다. 가사나 음정 등을 바꿔 테이크가 없어진 성부는 악보에 남습니다. 실제로 부른 파일은 오디오 트랙에 추가하세요.</p>
       <p>CHiAKi로 만든 곡을 공개할 때는 Vocal: CHiAKi (DiffSinger)를 표기하세요.</p>`);
     $('singerChoice').value=s.singer;
     for(const el of document.querySelectorAll('[data-breath]')){

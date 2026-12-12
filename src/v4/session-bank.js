@@ -2,6 +2,7 @@
 // original GM patches so custom SoundFonts, MIDI and legacy scores still work.
 export const sessionBank = Object.freeze({
   sf2_drums_room:'rust', sf2_drums_brush:'brush',
+  dist_guitar:'stack', jazz_guitar:'jazz', muted_guitar:'mute',
   clean_guitar:'green', overdrive_guitar:'amp', funk_guitar:'snap', finger_bass:'blue',
 });
 export const isSessionDrum = k => k==='rust' || k==='brush';
@@ -14,7 +15,8 @@ export function articulation(patch, note) {
     if (note.velocity<.37) return 'ghost';
     if (note.end.sec-note.sec<.177) return 'pluck';
   }
-  if (patch==='amp') return 'green';
+  if (patch==='amp'||patch==='stack'||patch==='jazz') return 'green';
+  if (patch==='mute') return 'snap';
   if (patch==='snap' && note.end.sec-note.sec>.28) return 'green';
   return patch;
 }
@@ -28,7 +30,19 @@ const brushOffset={36:3.2,37:-1,38:1.8,40:-8,42:-.5,46:-1.3,49:2.6};
 export const sessionGain = (kit,pitch) => padGain[pitch] * 10**(((kit==='brush'?brushOffset:roomOffset)[pitch]??0)/20);
 // A pair of cabinet poles after a biased soft knee. Keep the low shelf out
 // of the nonlinear part to leave room for kick and bass. Runs before inserts.
-export function amplifier(channels,rate) {
+export function amplifier(channels,rate,patch='amp') {
+  if (patch==='stack') return cabinet(channels,rate);
+  if (patch==='jazz') {
+    for(const pcm of channels){
+      let low=0;
+      const pole=1-Math.exp(-2*Math.PI*1720/rate);
+      for(let i=0;i<pcm.length;i++){
+        low+=pole*(pcm[i]-low);
+        pcm[i]=1.15*low/Math.sqrt(1+low*low*3);
+      }
+    }
+    return;
+  }
   const coeff=f=>1-Math.exp(-2*Math.PI*f/rate);
   const cLow=coeff(116), cMid=coeff(790), cAir=coeff(4900), cDC=coeff(44);
   for (const x of channels) {
@@ -46,6 +60,38 @@ export function amplifier(channels,rate) {
       cone+=cAir*(out-dc-cone);
       high+=cAir*(cone-high);
       x[i]=high*.236+hp*.12;
+    }
+  }
+}
+
+// Cascaded preamp with a bass cut before clipping and a driven cabinet.
+// Average each transfer over the last input interval to tame aliasing.
+function cabinet(channels,rate) {
+  const pole=f=>1-Math.exp(-2*Math.PI*f/rate);
+  const highpass=pole(132), lowpass=pole(4600), cone=pole(2630);
+  const dc=pole(36), bass=pole(276), edge=pole(1380);
+  for (const pcm of channels) {
+    let low=0, block=0, a=0, b=0, mid=0, top=0, air=0, body=0;
+    let prev=.098, prev2=0, sag=0;
+    const bias=prev/Math.sqrt(1+prev*prev);
+    for(let i=0;i<pcm.length;i++){
+      low+=highpass*(pcm[i]-low);
+      const pick=pcm[i]-low;
+      mid+=edge*(pick-mid);
+      const x=(pick+.51*mid)*13.8+.098;
+      const valve=(x+prev)/(Math.sqrt(1+x*x)+Math.sqrt(1+prev*prev))-bias;
+      prev=x;
+      block+=dc*(valve-block);
+      const u=(valve-block)*2.85;
+      const power=(u+prev2)/(Math.sqrt(1+u*u)+Math.sqrt(1+prev2*prev2));
+      prev2=u;
+      sag+=(power*power-sag)*(.001*48000/rate);
+      a+=lowpass*(power-a);
+      b+=lowpass*(a-b);
+      body+=bass*(b-body);
+      top+=cone*(b-top);
+      air+=cone*(top-air);
+      pcm[i]=(.169*(.5*air+.76*b+.33*body)+.126*pick)/(1+.35*sag);
     }
   }
 }

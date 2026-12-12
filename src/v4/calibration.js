@@ -32,7 +32,8 @@ function target(key) {
     return -26;
   }
   if (key === 'supersaw.pad' || key === 'phase.brassPad') return -29;
-  if (key === 'supersaw.lead' || key === 'phase.glassLead') return -23;
+  if (key === 'supersaw.lead') return -27;
+  if (key === 'phase.glassLead') return -23;
   if (key.endsWith('.bass') || key === 'phase.synthBass' || key.startsWith('acid303.')) return -24;
   if (key === 'fm.metallic' || key === 'fm.bell') return -28;
   return -26;
@@ -47,7 +48,11 @@ function profile(key, measurement) {
     const padDb = {};
     for (const [pitch, [lufs, peak]] of Object.entries(measurement)) {
       const ceiling = pitch === '36' ? -9 : pitch === '38' || pitch === '39' ? -10 : -13;
-      const correction = Math.min(drumTargets[pitch] - lufs, ceiling - peak);
+      // The reference sweep is two hits over two seconds. Its integrated
+      // loudness understated the role of a dance kick under sustained leads.
+      const target = sf ? drumTargets[pitch] : pitch==='36' ? -18.5 :
+        pitch==='38' ? -24 : pitch==='39' ? -27 : drumTargets[pitch];
+      const correction = Math.min(target - lufs, ceiling - peak);
       padDb[pitch] = round(clamp(correction - trimDb, -14, sf ? 6 : 11));
     }
     return Object.freeze({ trimDb, pan: 0, padDb: Object.freeze(padDb) });
@@ -69,5 +74,15 @@ export function mixProfile(track) {
   const spec = OPENDAW_INSTRUMENTS[instrument]?.params;
   const selector = spec && ['kitStyle', 'role', 'preset', 'waveform'].find(name => Object.hasOwn(spec, name));
   const variant = selector && (params?.[selector] ?? spec[selector].default);
-  return profiles.get(variant ? `${instrument}.${variant}` : instrument) ?? center;
+  const measured = profiles.get(variant ? `${instrument}.${variant}` : instrument) ?? center;
+  // The reference saw has a 70 ms attack and a half-open filter. A wide
+  // open, fast, sustained lead can mask an entire rhythm section at this trim.
+  if (instrument==='supersaw' && variant==='lead') {
+    const bright = clamp(((params?.cutoff??.55)-.55)/.3,0,1);
+    const body = clamp(((params?.sustain??.48)-.48)/.32,0,1);
+    const attack = clamp((.07-(params?.attack??.07))/.06,0,1);
+    const reduction = bright*(1.65*attack+2.45*body);
+    if (reduction) return { ...measured, trimDb:round(measured.trimDb-reduction) };
+  }
+  return measured;
 }

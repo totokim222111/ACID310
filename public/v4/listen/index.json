@@ -1,46 +1,46 @@
 {
-  "537a99f634285ae440a8c60852861a5439ebdd3889f6d358b892594c742f1bd0": {
+  "8ab109a2b50c8ce55efb7126b08bcb19b9df81435f1d944b57ff679a2dad210b": {
     "id": "letters",
-    "hash": "0beda9d417c08345985dec62bc0cbf85c73717313be14b4cb1836f3be26e72d9",
+    "hash": "1f9a79c4f76570e77e895c872804e244d169020b681616aee2888b339301d905",
     "frames": 5695281,
-    "lufs": -14.654225834556957,
+    "lufs": -14.691698792089717,
     "peak": -1.5500010509306157,
     "singers": []
   },
   "4cc9a68e0a4d41752de371bb953b4468802947297bff1aace94991c10ecc7808": {
     "id": "shallows",
-    "hash": "56fde1e4676e457e348495cf2a000a187c44806768c9f5910ec978cb47d8c2ea",
+    "hash": "b52cb836c30ecbe78477ffc448f6893de0157aea558df71aae5f04510fc9e9ce",
     "frames": 5585455,
-    "lufs": -12.983285538734853,
-    "peak": -1.5000018660724288,
+    "lufs": -13.10099804583138,
+    "peak": -1.5000012507616982,
     "singers": [
       "chiaki-take"
     ]
   },
-  "c94e1c08a8740949a520b50ec597c4bf2f6ed0bae6a17f8cc4f8da0d6ccace05": {
+  "afa52d779d6c44a0e4db4c6b44a2f8be7970f1cf6f4fb780079404c4fe7db3a2": {
     "id": "pressure",
-    "hash": "1c95e9d643ba4b954171a4fbf470f65aa9b709bfb3e93c1d4f5dc624a7fab6b4",
+    "hash": "b4ce578165ae20e53bfac3e431c87f9254eb10251bdcaf48b06a88b23a048d91",
     "frames": 3727059,
-    "lufs": -12.862407053896595,
+    "lufs": -12.826101926294587,
     "peak": -1.4500013076371254,
     "singers": []
   },
-  "404319bb43e59e17f64c02d6f3c157d3e15a991d22f1e6cdfdaac13781f7de2c": {
+  "24e79ebb7cd44f5e0fa88564d9e76989aa38b8763ba663a4a761842f218a9dee": {
     "id": "paper-moon",
-    "hash": "8192b9ab769306f4f87de897f98776d0c4d2681e4e455f961bfd7057205b82c5",
+    "hash": "011554f9547f78124eb71b7214a9f9e58f8312a33fd0d94fa7a7d95b532bc886",
     "frames": 3886266,
-    "lufs": -13.567682272126133,
-    "peak": -1.5000006354510111,
+    "lufs": -13.586417347306861,
+    "peak": -1.5000012507616982,
     "singers": [
       "chiaki-take"
     ]
   },
-  "3df0514aeed0094df7629cc83e1c19d523877e9c4e68184432dabf33eb3129c4": {
+  "9e4f585a0c01429413effcbadeeeab53d83615b84c86345e2ecd4639db33289a": {
     "id": "carousel",
-    "hash": "f61a7f8cd24e5808b0408181a3eade7cdd1f13b8b4fbfb260cce65b076edb0cc",
+    "hash": "f4acb2455a98d753696933a929cea2df14683fb2e35dfcd874c20cd465fcc7e2",
     "frames": 5421177,
-    "lufs": -13.771665516818398,
-    "peak": -1.5000012507616982,
+    "lufs": -13.79765688921679,
+    "peak": -1.500002481383203,
     "singers": [
       "chiaki-take"
     ]

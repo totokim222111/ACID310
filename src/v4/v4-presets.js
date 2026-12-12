@@ -242,14 +242,18 @@ const names = ['창가의 오후', '수평선 너머', '한밤의 그루브'];
 function studioMix({song}, index) {
   const tracks = song.tracks.map(track => {
     const t = {...track, volume: faders[index][track.id]};
+    if (index===0 && t.id==='drums') return sf('drums','sf2_drums_room',-7.6,{reverbSend:.11,driveMode:'tape',drive:.27,punch:.23});
+    if (index===0 && t.id==='chime') return sf('chime','vibraphone',-15.5,{pan:.26,reverbSend:.38,delaySend:.18});
+    if (index===1 && t.id==='choir') return sf('choir','strings',-13.8,{pan:.14,reverbSend:.49,sidechain:.42});
+    if (index===2 && t.id==='drums') return sf('drums','sf2_drums_standard',-6.4,{driveMode:'tape',drive:.18,punch:.16,reverbSend:.11});
     if (index === 2 && t.id === 'lead') return sf('lead', 'tenor_sax', t.volume,
       {humanize:{seed:32,velocity:.028,timingMs:8}, reverbSend:.22, delaySend:.08});
-    if (t.id === 'slap') return sf('slap', 'acoustic_bass', t.volume, {sidechain:.37, reverbSend:.08});
+    if (t.id === 'slap') return sf('slap', 'finger_bass', t.volume, {sidechain:.37, reverbSend:.08, driveMode:'overdrive',drive:.23,punch:.18});
     if (index === 1 && t.id === 'bass') {
       t.params = {...t.params, waveform:'square', resonance:.23, drive:.09, envMod:.4, decay:.24};
     }
     if (t.id === 'stab') return sf('stab', 'trumpet', t.volume, {pan: -.19, reverbSend: .22});
-    if (t.id === 'rhodes') return sf('rhodes', 'grand_piano', t.volume, {pan: .24, reverbSend: .23});
+    if (t.id === 'rhodes') return sf('rhodes', 'rhodes', t.volume, {pan: .24, reverbSend: .23,chorusSend:.16,sidechain:.35});
     if (t.id === 'lead' && t.params?.unison) {
       t.params = {...t.params, detune: 16, release: .19, sustain: .67};
       t.delaySend = .21;

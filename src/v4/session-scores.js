@@ -53,7 +53,7 @@ export function pressure() {
         {...fx('overdrive',.41),pan:.13,delaySend:.24}),
       od('alarm','사이렌','supersaw',{role:'lead',unison:3,detune:29,attack:.008,decay:.19,sustain:.73,release:.085,glide:.142,cutoff:.61},-14,
         {...fx('distortion',.43),delaySend:.39,reverbSend:.17,pan:.29}),
-      sf('chop','오케스트라 컷','orch_hit',-7,{pan:-.08,reverbSend:.26}),
+      sf('chop','금관 컷','brass_section',-7.2,{pan:-.08,...fx('overdrive',.33,.22),reverbSend:.26}),
       sf('scratch','뮤트 스트로크','funk_guitar',-12.6,{...fx('distortion',.44,.17),pan:.42,delaySend:.15,filterCutoff:.8}),
       sf('bite','리드 기타','dist_guitar',-10.7,{...fx('overdrive',.57),pan:.12,delaySend:.18,reverbSend:.18,filterCutoff:.89}),
       synth('beast','옥타브 노이즈','reese_bass',-10.9,{...fx('fuzz',.85,.13),pan:.26,delaySend:.12,filterCutoff:.84}),
@@ -197,7 +197,7 @@ export function letters() {
     master:{targetLufs:-14.6,ceilingDb:-1.55},
     reverb:{decay:.54,damping:.54,gain:-6},delay:{beats:.75,feedback:.26,gain:-9},
     tracks:[
-      kit('lofi',-10.5,{params:{kitStyle:'lofi',tightness:.5},...fx('tape',.38,.21),filterCutoff:.81}),
+      sf('kit','킥과 스네어','sf2_drums_standard',-9.3,{...fx('tape',.32,.28),filterCutoff:.82,eqLow:1.8}),
       sf('rim','백비트','sf2_drums_room',-12.1,{...fx('distortion',.26,.18),...feel(4,81),filterCutoff:.81,reverbSend:.09}),
       sf('brush','브러시','sf2_drums_brush',-12.3,{...fx('tape',.19,.19),...feel(5,38,.035),reverbSend:.13,pan:.02}),
       sf('bass','콘트라베이스','acoustic_bass',-7.1,{...feel(6),...fx('tape',.17),reverbSend:.08}),
@@ -524,7 +524,7 @@ export function carousel(){
       sf('latin','탬버린과 콩가','sf2_drums_jazz',-13.85,{...feel(6,44,.06),pan:.21,reverbSend:.21,highpassHz:113,eqHigh:1.83}),
       sf('low','댄스 베이스','finger_bass',-9.65,{...feel(4,47,.022),...fx('tape',.18,.06),highpassHz:36,eqLow:.65,midHz:720,eqMid:.9,compression:.55,filterCutoff:.84}),
       sf('cut','업스트로크','funk_guitar',-14.4,{...feel(5,12),pan:-.57,reverbSend:.13,highpassHz:210,...fx('tape',.17),compression:.38,eqHigh:1}),
-      synth('wah','와 클라비넷','wah_clav',-13.35,{pan:.56,...feel(4,59),reverbSend:.14,delaySend:.04,highpassHz:225}),
+      sf('wah','뮤트 기타 응답','muted_guitar',-12.7,{pan:.56,...feel(4,59),...fx('overdrive',.22,.16),reverbSend:.14,delaySend:.04,highpassHz:168}),
       sf('keys','일렉트릭 피아노','rhodes',-15.3,{pan:.09,...feel(7,158),highpassHz:150,reverbSend:.23}),
       sf('high','제1 바이올린','strings',-5.45,{pan:-.25,...feel(6,47),reverbSend:.32,chorusSend:.55,highpassHz:195,midHz:2550,eqMid:-1.32,eqHigh:1.1}),
       sf('hold','저음 현악','slow_strings',-10.4,{pan:.32,reverbSend:.33,chorusSend:.47,...feel(9,87),highpassHz:96}),
@@ -627,7 +627,7 @@ export function carousel(){
           add('cut',q,chop,v>.74?.86:.45,v,guitar);
         }
       }
-      // The clav plays the rests of the rhythm guitar.
+      // Separate muted single notes answer the rhythm guitar.
       if(!intro&&!rest&&(!chorus||lift||j>3)){
         const answers=odd?[[0,0],[4.08,1],[7,2],[10,1],[11,0]]:[[.04,2],[6,1],[9.08,0],[12.02,2],[15,1]];
         for(const [x,k] of answers)if(x<gate&&(!percussion||x>=6))
@@ -793,9 +793,9 @@ export function paperMoon() {
       sf('other','리듬 기타 R','overdrive_guitar',-6.42,{pan:.74,...fx('distortion',.36,.15),reverbSend:.1,...feel(5,312),highpassHz:135,midHz:1550,eqMid:-1.25}),
       sf('flute','바람 소리','flute',-9.42,{pan:.29,...feel(6,888),reverbSend:.57,delaySend:.21,highpassHz:226}),
       sf('shiver','활 트레몰로','tremolo_strings',-14.3,{pan:-.36,reverbSend:.48,...feel(6,136)}),
-      synth('ray','빛의 궤적','horizon_saw',-12.2,{pan:-.12,highpassHz:230,reverbSend:.34,delaySend:.24,filterCutoff:.83}),
-      synth('bell','달빛','clock_celesta',-11.6,{pan:-.29,reverbSend:.4,delaySend:.31}),
-      synth('riser','바람','tidal_air',-16.6,{reverbSend:.32}),
+      sf('ray','바이올린 응답','violin',-10.9,{pan:-.12,highpassHz:230,reverbSend:.34,delaySend:.24,filterCutoff:.83}),
+      sf('bell','글로켄슈필','glockenspiel',-12.6,{pan:-.29,reverbSend:.4,delaySend:.31}),
+      sf('riser','심벌과 탐','sf2_drums_room',-15.7,{pan:.21,reverbSend:.32}),
     ],
   },[
     ['intro','접힌 달',4,[cut('edge',.52,.9),fade('key',-7.8,-9.7)]],
@@ -846,7 +846,7 @@ export function paperMoon() {
     if(change) {
       const turn=[[74,77,76,74],[79,77,74,70],[72,76,79,84],[83,78,75,71]][j];
       for(const [k,p] of turn.entries())if(k*4<gate)add('key',k*4,p,2.54,.89);
-      if(j===3)add('riser',0,78,10,.84);
+      if(j===3)seq('riser',[[0,49,1,.55],[6,48,.6,.45],[7,45,.6,.56],[8,43,.6,.78]]);
     }
     if(a&&[1,3,5,7].includes(j)||pre&&j===1||q&&j===1){
       const cur=pre?[74,72,69]:q?[76,74,72]:[[76,74,72],[69,65,67],[72,69,67],[76,73,69]][(j-1)/2];
@@ -934,7 +934,7 @@ export function paperMoon() {
         if(lastHook)add('ray',t,jump[i]+up,1.36,.68);
       }
     }
-    if((pre||start||solo||h)&&last)add('riser',0,68,gate-1,.81);
-    if(h&&j===0||lastHook&&j===0)add('riser',0,44,13,.68);
+    if((pre||start||solo||h)&&last) for(let k=0;k<5;k++)add('riser',gate-6+k,51,.58,.3+.11*k);
+    if(h&&j===0||lastHook&&j===0)add('riser',0,49,1.1,.68);
   });
 }

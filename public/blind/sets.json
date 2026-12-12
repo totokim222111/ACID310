@@ -645,5 +645,182 @@
       }
     ],
     "title": "두 작곡가 · 9차"
+  },
+  {
+    "edition": "bbaf33bc75f1ac",
+    "id": "keys",
+    "note": "같은 음표에서 바뀌는 타건과 여운을 비교하세요. 리버브와 딜레이를 끄고 음량을 맞췄습니다.",
+    "pairs": [
+      {
+        "duration": 5,
+        "id": "a1b4cac6d21889",
+        "items": [
+          "078061d7b619e49adc15",
+          "098dd286f0ade36fec93"
+        ],
+        "title": "그랜드"
+      },
+      {
+        "duration": 10,
+        "id": "eac72189d888f5",
+        "items": [
+          "191dd5c57094964e25bf",
+          "1c3c669353a350b3c4bf"
+        ],
+        "title": "펠트"
+      },
+      {
+        "duration": 10,
+        "id": "ae3ebd970d6485",
+        "items": [
+          "11262db52fe83a2d0631",
+          "4b91b795fdcb2b4b3235"
+        ],
+        "title": "브라이트"
+      },
+      {
+        "duration": 10,
+        "id": "4114c367299ccc",
+        "items": [
+          "e53e32efbc936e9bb33b",
+          "f4e301b720b7c8c2aa0d"
+        ],
+        "title": "로즈"
+      },
+      {
+        "duration": 10,
+        "id": "2e6adcd7f32492",
+        "items": [
+          "8ca32c4d399bd925a773",
+          "eee33832711e9f4bddea"
+        ],
+        "title": "테이프 건반"
+      },
+      {
+        "duration": 10,
+        "id": "23d328d93d57df",
+        "items": [
+          "5e840ac32ffbae531a56",
+          "add0764b6d0ef00ee383"
+        ],
+        "title": "코러스 로즈"
+      },
+      {
+        "duration": 10,
+        "id": "662118c282024d",
+        "items": [
+          "16df0e1ed9e89df536ba",
+          "a31a83c2694243fd4d08"
+        ],
+        "title": "나일론 기타"
+      },
+      {
+        "duration": 10,
+        "id": "61f9b4c3a5169c",
+        "items": [
+          "618af202b0c6373e30e2",
+          "7ede3d4184f4e80cc16d"
+        ],
+        "title": "스틸 기타"
+      },
+      {
+        "duration": 10,
+        "id": "409e3f0cb4d759",
+        "items": [
+          "86ad7d3ba099d86a26c5",
+          "c6d6f63cede817f74550"
+        ],
+        "title": "디스토션 기타"
+      }
+    ],
+    "title": "건반과 기타"
+  },
+  {
+    "edition": "dfb04c703d9045",
+    "id": "rhythm",
+    "note": "ACID309의 원래 세 곡을 같은 악보와 페이더 위치로 비교합니다. 킥과 베이스가 주선율 밑에서 어떻게 들리는지 들어보세요.",
+    "pairs": [
+      {
+        "duration": 24,
+        "id": "9893e74f1e76c1",
+        "items": [
+          "8d6542cbe75c8ebc4e41",
+          "ae0ab001c9efe7747efc"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 24,
+        "id": "c096573ef5ad4e",
+        "items": [
+          "7461627238aed9f56e4d",
+          "d7ff728386b72398f646"
+        ],
+        "title": "트랜스"
+      },
+      {
+        "duration": 24,
+        "id": "5220c05550497c",
+        "items": [
+          "1397ce6d7001b7ebf964",
+          "283d2140fcfac1940273"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "리듬과 저음"
+  },
+  {
+    "edition": "394fa80b66bc7e",
+    "id": "studio10",
+    "note": "두 버전의 같은 구간입니다. 보컬은 같은 테이크를 사용했습니다.",
+    "pairs": [
+      {
+        "duration": 30,
+        "id": "9d6d701c16feaa",
+        "items": [
+          "7f162ace9831d2eca7f5",
+          "ec1bcecdee4bd8d6e089"
+        ],
+        "title": "재즈 힙합"
+      },
+      {
+        "duration": 30,
+        "id": "355b195f3e45b6",
+        "items": [
+          "6ff6b2ae4fef5e3666d1",
+          "a965a9946ee66d1a8cd2"
+        ],
+        "title": "발레아릭 트랜스"
+      },
+      {
+        "duration": 30,
+        "id": "4a6d3a5ce51998",
+        "items": [
+          "6a1d4b50cf94a4ecca8d",
+          "cd35e5823a36969ae614"
+        ],
+        "title": "빅비트"
+      },
+      {
+        "duration": 30,
+        "id": "f41da8451d91e8",
+        "items": [
+          "d8a48bd590138c1311b0",
+          "e1b3d1e369fb246744a6"
+        ],
+        "title": "한국어 보컬"
+      },
+      {
+        "duration": 30,
+        "id": "24c15564b92d52",
+        "items": [
+          "7c4337a169d533c90fc8",
+          "98a13d5a52a98ba9ca64"
+        ],
+        "title": "디스코"
+      }
+    ],
+    "title": "같은 다섯 곡의 새 연주"
   }
 ]

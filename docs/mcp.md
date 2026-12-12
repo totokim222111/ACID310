@@ -175,9 +175,9 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 
 오디오 렌더의 `singer`와 CLI의 `--singer`는 같은 값을 쓴다.
 
-- `auto`는 성부별로 악보와 일치하는 예제 녹음(`chiaki-take`), 설치한 가수(`chiaki`), 전자 가이드(`guide`) 순으로 선택한다.
-- `chiaki`는 로컬에서 새로 합성한다. 가수가 없으면 실패하므로 최종 출력에 가이드가 섞이는 것을 막을 수 있다.
-- `guide`는 빠르게 음정을 확인할 때 쓴다.
+- `auto`는 악보에 맞는 기존 가창 테이크(`chiaki-take`)만 재생한다. `missing_vocals`에 있는 성부는 JSON과 USTX에 보존하고 오디오에서는 생략한다. 모든 성부가 빠져 소리가 없거나 빠진 스템을 명시적으로 요청하면 오류를 반환한다. 가창 녹음이 있다면 `audio` 트랙의 `clipId`와 렌더 인자 `audio_clips`를 연결한다.
+- `chiaki`는 합성을 직접 요청할 때만 선택한다. 가수가 없으면 실패하므로 최종 출력에 가이드가 섞이는 것을 막을 수 있다.
+- `guide`는 전자음으로 음정을 확인하겠다고 명시한 경우에만 쓴다.
 
 결과의 `singers`, `credit`, `recorded_tracks`, `warnings`에서 사용한 가창 방식과 악기 녹음, 경고를 확인한다.
 

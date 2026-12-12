@@ -47,7 +47,7 @@ test('two assisted replies have only the documented local change',()=>{
 
 test('published historical scores still resolve to their intended print, even after rearranging the demos',async()=>{
   const index=json('public/blind/releases/index.json');
-  for(const [version,count] of [['1.6',5],['1.8',2]]){
+  for(const [version,count] of [['1.6',5],['1.8',7]]){
     assert.equal(Object.keys(index[version]).length,count);
     for(const [fingerprint,{id,hash}] of Object.entries(index[version])){
       const base='public/blind/releases/'+version+'/'+id;

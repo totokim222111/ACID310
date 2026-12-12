@@ -172,15 +172,19 @@ export async function renderV4Song(input, {
       return {stem:[result.left,result.right]};
     }),
   ]);
-  const {pcm,singers} = await prepareVocals(song,timeline,sampleRate,{singer,installed,onProgress,signal});
+  const {pcm,singers,missingVocals} = await prepareVocals(song,timeline,sampleRate,{singer,installed,onProgress,signal});
   onProgress?.(.77, 'vocal');
   const opendawStem = matchFrames(stem, frames, m.opendawGain - 5);
-  const sf2Stem = await playRecordings(performance.parts, song, timeline, sampleRate,
+  const sf2Stem = await playRecordings(performance.parts.filter(p=>p.track.engine==='sf2'), song, timeline, sampleRate,
     matchFrames(sf2, frames, m.sf2Gain + 8.5));
-  const studioStem = matchFrames(renderInstruments(song, timeline, sampleRate), frames, m.studioGain);
-  const vocalStem = matchFrames(renderVocals(song, timeline, sampleRate, pcm), frames, m.vocalGain);
+  // Render studio keys once, on the studio stem. A custom SF2 affects
+  // only SF2 tracks and never replaces the studio keyboard recordings.
+  const studio = await playRecordings(performance.parts.filter(p=>p.track.engine==='studio'),
+    song,timeline,sampleRate,renderInstruments(performance.rest, timeline, sampleRate));
+  const studioStem = matchFrames(studio, frames, m.studioGain);
+  const vocalStem = matchFrames(renderVocals(song, timeline, sampleRate, pcm, singer), frames, m.vocalGain);
   const data = { sampleRate, durationSec: timeline.durationSec, frames,
-    opendawStem, sf2Stem, studioStem, vocalStem, audioStem, timeline, projectBuffer, singers, recordedTracks:performance.parts.map(t=>t.track.id) };
+    opendawStem, sf2Stem, studioStem, vocalStem, audioStem, timeline, projectBuffer, singers, missingVocals, recordedTracks:performance.parts.map(t=>t.track.id) };
   if (stemsOnly) return data;
   onProgress?.(.82, 'master');
   const mix = masterBuses([opendawStem, sf2Stem, studioStem, vocalStem, audioStem], m, frames, sampleRate);

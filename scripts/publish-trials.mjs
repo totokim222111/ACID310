@@ -60,9 +60,10 @@ const releases=join(root,'public/blind/releases');
 const historic={};
 for(const [version,folder,names] of [
   ['1.6','album15',['letters','shallows','pressure','paper-moon','carousel']],
-  ['1.8','trial4/studio18',['floor','moon']]
+  ['1.8','trial4/studio18',['floor','moon']],
+  ['1.8','album18',['letters','shallows','pressure','paper-moon','carousel']]
 ]){
-  const lookup={};
+  const lookup=historic[version]??{};
   for(const id of names){
     const base=join(root,'renders',folder,id==='paper-moon'?'paperMoon':id);
     const read=ext=>readFileSync(base+'.'+ext);

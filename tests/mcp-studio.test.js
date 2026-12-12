@@ -63,7 +63,7 @@ test('ACID310 MCP discovers presets and paginated instruments, including vocal a
   assert.equal(catalog.next, 5);
   assert.ok(catalog.presets.some(p => p.id === 'sample-d'));
   const captured = call('catalog', {engine:'sf2',query:'녹음'});
-  assert.equal(captured.total,29);
+  assert.equal(captured.total,38);
   assert.ok(captured.instruments.every(p=>p.recorded && Number.isFinite(p.recordingTrimDb)));
   assert.deepEqual(call('catalog',{engine:'vocal'}).instruments[0].modes,['auto','chiaki','guide']);
   assert.ok(call('catalog', { engine: 'sf2', query: '피아노' }).instruments.some(p => p.preset === 'grand_piano'));
@@ -158,7 +158,15 @@ if (process.env.ACID310_RENDER_TEST === '1') test('MCP renders five aligned buse
   const { root, call } = client(t);
   const tone = Float32Array.from({ length: 24000 }, (_, i) => .12 * Math.sin(2 * Math.PI * i / 100));
   writeFileSync(path.join(root, 'ambient.wav'), encodeStereoWav(tone, tone, 24000, 16));
-  const args = { json_text, audio_clips: { ambience: 'ambient.wav' } };
+  const args = { json_text, singer:'guide', audio_clips: { ambience: 'ambient.wav' } };
+  const auto = call('render',{...args,singer:'auto',formats:['wav','json','midi','ustx','stems']});
+  assert.deepEqual(auto.singers,[]);
+  assert.deepEqual(auto.missing_vocals,['vox']);
+  assert.deepEqual(auto.recorded_tracks,['keys','felt']);
+  assert.ok(!auto.buses.includes('vocal'));
+  assert.ok(auto.warnings.some(w=>w.includes('vox')));
+  assert.ok(readFileSync(auto.files.ustx.path,'utf8').includes('달'));
+  assert.equal(JSON.parse(readFileSync(auto.files.json.path,'utf8')).tracks[2].id,'vox');
   const out = call('render', { ...args, analyze: true, formats: ['wav', 'wav24', 'wav32', 'mp3', 'od', 'midi', 'ustx', 'stems', 'json'] });
   assert.equal(out.mode, 'offline-local');
   assert.equal(out.frames, 192000);
@@ -177,7 +185,7 @@ if (process.env.ACID310_RENDER_TEST === '1') test('MCP renders five aligned buse
   }
   assert.equal(JSON.parse(readFileSync(out.files.json.path,'utf8')).title,score.title);
   const project = await saveProject(root);
-  const subset = call('stems', { ...project, mode: 'track', track_ids: ['vox', 'room', 'felt'] });
+  const subset = call('stems', { ...project, singer:'guide', mode: 'track', track_ids: ['vox', 'room', 'felt'] });
   assert.ok(!readdirSync(root).some(name => name.startsWith('acid310-project-')));
   assert.deepEqual(Object.keys(subset.files).sort(), ['tracks.felt', 'tracks.room', 'tracks.vox']);
   for (const file of [...out.buses.map(key => out.files['stems.' + key]), ...Object.values(subset.files)]) {

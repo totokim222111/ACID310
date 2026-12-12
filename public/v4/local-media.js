@@ -69,7 +69,7 @@ export async function discardMedia(id){
   } catch { /* Empty or unavailable media store. */ }
 }
 
-const cacheVersion='1.8-play-a';
+const cacheVersion='1.10-play-a';
 async function cacheKey(song,installed){
   const hash=await takeKey(song);
   return hash?cacheVersion+':'+Number(!!installed)+':'+hash:null;
@@ -79,11 +79,11 @@ export async function cachedRender(song,installed,signal){
   if(!id || signal.aborted)return;
   const result=await run('prints','readonly',s=>s.get(id));
   if(!result || signal.aborted || result.version!==cacheVersion) return;
-  const {pcm,frames,sampleRate,singers,metrics}=result;
+  const {pcm,frames,sampleRate,singers,missingVocals,metrics}=result;
   if(!(pcm instanceof Int16Array)||pcm.length!==frames*2||sampleRate!==48000)return;
   const left=new Float32Array(frames),right=new Float32Array(frames);
   for(let i=0;i<frames;i++){left[i]=pcm[i*2]/32768;right[i]=pcm[i*2+1]/32768;}
-  return {quick:true,cached:true,master:[left,right],frames,sampleRate,singers,metrics,durationSec:frames/sampleRate};
+  return {quick:true,cached:true,master:[left,right],frames,sampleRate,singers,metrics,durationSec:frames/sampleRate,missingVocals};
 }
 export async function keepRender(song,res,installed,workId) {
   if(!res||res.quick||!workId||!res.master||song.tracks.some(t=>t.engine==='audio'))return;
@@ -97,7 +97,7 @@ export async function keepRender(song,res,installed,workId) {
     pcm[i*2]=sample(left[i]);
     pcm[i*2+1]=sample(right[i]);
   }
-  const value={workId,version:cacheVersion,pcm,frames,sampleRate:res.sampleRate,metrics:res.metrics,singers:res.singers,saved:Date.now()};
+  const value={workId,version:cacheVersion,pcm,frames,sampleRate:res.sampleRate,metrics:res.metrics,singers:res.singers,missingVocals:res.missingVocals,saved:Date.now()};
   // Insert and trim in the same transaction. A failure can never evict a score.
   await run('prints','readwrite',s=>{
     s.put(value,id);

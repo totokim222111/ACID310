@@ -81,7 +81,7 @@ export function adjustAir(data,rate,volumes){
 }
 
 export async function prepareVocals(song,timeline,rate,{singer='auto',installed=false,onProgress,signal}={}) {
-  const pcm=new Map(),singers=new Set();
+  const pcm=new Map(),singers=new Set(), missingVocals=[];
   const vocals=song.tracks.filter(t=>t.engine==='vocal');
   for (const [index,t] of vocals.entries()) {
     const lane=timeline.tracks.find(l=>l.id===t.id);
@@ -91,11 +91,13 @@ export async function prepareVocals(song,timeline,rate,{singer='auto',installed=
     const hash=await takeKey(input);
     const source=singer==='auto'&&await findTake(input,t,lane,hash);
     const frozen=source?.name;
-    if (!frozen&&!installed) {
-      if (singer==='chiaki')throw Error('CHiAKi가 설치되지 않았습니다. npm run setup:vocal');
-      singers.add('guide');
+    // An installed voice is not a performance reference. Auto must never
+    // send a changed score for synthesis or substitute an oscillator guide.
+    if (!frozen && singer!=='chiaki') {
+      missingVocals.push(t.id);
       continue;
     }
+    if (!frozen && !installed) throw Error('CHiAKi가 설치되지 않았습니다. npm run setup:vocal');
     const type=frozen?'chiaki-take':'chiaki';
     singers.add(type);
     const key=type+rate+(frozen??hash??JSON.stringify(input));
@@ -113,5 +115,5 @@ export async function prepareVocals(song,timeline,rate,{singer='auto',installed=
     }
     pcm.set(t.id,source?.volumes?adjustAir(data,rate,source.volumes):data);
   }
-  return {pcm,singers:[...singers]};
+  return {pcm,singers:[...singers],missingVocals};
 }

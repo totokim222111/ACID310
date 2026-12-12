@@ -1,4 +1,4 @@
-import {guideScore} from './score-guide.js';
+import {guideScore,sourceRule} from './score-guide.js';
 
 // Phrases belong to the score that defines them. No hidden accompaniment,
 // default bass or automatic chord choice is involved in playing a reference.
@@ -13,7 +13,7 @@ const templates={
   disco:{
     bpm:118,
     shape:'한 악기가 노래하듯 2~4마디에 걸쳐 주제를 맡고 금관은 그 쉼에만 대답. strings는 1·2스텝짜리 앞꾸밈 뒤 6~10스텝을 잇고, 같은 음에서 짧게만 끊지 마세요. 리듬만 남기는 구간과 다시 현악이 펼쳐지는 구간을 대비하세요.',
-    palette:'sf2는 예시 외에 muted_trumpet, brass_section, baritone_sax, pizzicato, slow_strings, rhodes, sf2_drums_jazz도 가능. wah_clav는 studio. 기타 커팅은 -14 부근. 킥과 스네어를 같은 드럼 구절 안에 함께 쓰세요.'
+    palette:'sf2는 예시 외에 muted_trumpet, brass_section, baritone_sax, pizzicato, slow_strings, rhodes, sf2_drums_jazz도 가능. muted_guitar는 sf2. 기타 커팅은 -14 부근. 킥과 스네어를 같은 드럼 구절 안에 함께 쓰세요.'
   },
   jazzhop:{
     bpm:88,
@@ -115,7 +115,7 @@ export function phrasePrompt(description,length,genre,voice,includeExample){
     'ACID310에서 편집할 한 곡을 직접 작곡하세요. 설명 없이 완성된 JSON 객체 하나만 출력하세요.',
     '사용자 요청',description,outline,
     '사용자 설명 우선. 제목의 강세에서 출발해 2~4마디 훅을 지으세요. 훅의 첫 리듬이 다시 들려야 하고, 돌아올 때 끝음과 반주를 바꾸세요. 예시의 조성·악기·리듬을 그대로 베끼지 마세요.',
-    'genre="'+id+'" 권장. '+genre.tip,plan.shape,
+    'genre="'+id+'" 권장. '+genre.tip,sourceRule,plan.shape,
     '최상위는 version="acid310.v1", title, genre, bpm 40~220, key(예 D), scale(major 또는 minor), swing 0.50~0.72, master, tracks, phrases, sections입니다.',
     'tracks에 영어 id가 다른 악기 7~10개. volume은 dB(-48~6), pan -1~1, reverbSend·delaySend·punch 0~1. driveMode="tape"|"overdrive"|"distortion"|"fuzz", drive 0~1. 기타 fuzz 0.7이면 트랙에 "driveMode":"fuzz","drive":0.7. 저역 정리 highpassHz 0~550, compression 0~1.',
     'sf2와 studio는 preset을, opendaw는 instrument를 씁니다. '+plan.palette,

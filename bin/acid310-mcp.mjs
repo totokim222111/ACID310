@@ -43,7 +43,7 @@ const output = {
   name: string('Filename stem, without extension. Defaults to the title.'),
   audio_clips: { type: 'object', description: 'Map song clipId to explicit local WAV, MP3, FLAC, Ogg or WebM files.',
     additionalProperties: { type: 'string', minLength: 1 } },
-  singer: { ...choices(['auto','chiaki','guide']), description:'auto uses the matching pre-rendered take, installed local CHiAKi, or guide. chiaki requires local installation and renders fresh.' },
+  singer: { ...choices(['auto','chiaki','guide']), description:'auto only plays vocals with a matching take. Unmatched parts stay in the score and are listed in missing_vocals. Use chiaki or guide only when explicitly requested.' },
   analyze: { type: 'boolean', description: 'Measure LUFS, sample peak, channel RMS and stereo correlation per bus and section.' },
   sf2_path: string('Optional local .sf2 file replacing GeneralUser for this render.'),
   track_ids: { type: 'array', items: string('Active track id'), minItems: 1, uniqueItems: true,
@@ -115,13 +115,13 @@ const reply = (data, isError = false) => ({
 function catalog({ engine, query = '', offset = 0, limit = 40 }) {
   const all = [
     ...Object.entries(OPENDAW_INSTRUMENTS).map(([instrument, data]) => ({ engine: 'opendaw', instrument, ...data })),
-    ...Object.entries(STUDIO_INSTRUMENTS).map(([preset, data]) => ({ engine: 'studio', preset, ...data })),
+    ...Object.entries(STUDIO_INSTRUMENTS).map(([preset, data]) => ({ engine: 'studio', preset, ...data, recordingTrimDb:recordingTrim[preset] })),
     ...Object.entries(SF2_PRESETS).map(([preset, data]) => ({
       engine:'sf2', preset, ...data, recorded:recordedPresets.includes(preset),
       recordingTrimDb:recordingTrim[preset],
     })),
     { engine: 'vocal', instrument: 'voice', role: '보컬 · lyric per note, + for melisma',
-      modes:['auto','chiaki','guide'], installed:hasSinger(), credit:'Vocal: CHiAKi (DiffSinger)',
+      modes:['auto','chiaki','guide'], auto:'matching take only', installed:hasSinger(), credit:'Vocal: CHiAKi (DiffSinger)',
       params: VOICE_PARAMS, event: { step: 0, note: 'D4', len: 4, lyric: '노' } },
     { engine: 'audio', role: '오디오 · local recording or rendered vocal', clipId: 'take1', startBeat: 0,
       optional: ['offsetSec', 'lengthSec', 'fadeInSec', 'fadeOutSec'] },

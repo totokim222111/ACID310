@@ -1,5 +1,6 @@
 // These are fragments for humans and LLMs, never an accompaniment generator.
 // The notation contains all pitches, rhythm, durations and expression.
+export const sourceRule='기본은 실연 녹음입니다. master.recordings를 유지하고, 전자음이 곡의 핵심이거나 요청에 명시된 경우에만 신스를 쓰세요. 건반은 sf2의 grand_piano·bright_piano·rhodes 또는 studio의 felt_piano·tape_keys. 건반 화음에서는 안쪽 음을 vel 0.42~0.58, 선율은 0.65~0.83으로 나눠 치고, 긴 음과 짧은 쉼을 섞으세요. 같은 세기의 코드 반복은 피하세요. 보컬 요청이 없으면 연주곡으로 쓰세요. 가창 요청이 있으면 가사와 음표를 보존하세요. 일치하는 가창 테이크가 없을 때 자동 재생은 해당 성부를 생략합니다. 임의의 합성 보컬·합창·오디오 참조를 만들지 마세요.';
 export const singingRule='한국어 가창은 {"lines":[[0,"별65/3 이67/3 떠69/4 올72/3 라74/6 +72/6"]]}처럼 적습니다. lines의 한 행은 [시작 step,"음절MIDI/길이 음절MIDI/길이 …"]. 예를 들어 별65/3은 별을 MIDI 65로 세 스텝. 길이는 16분음표 단위, 세기를 원하면 별65/3/0.84도 됩니다. +72/6은 앞 모음을 이어 부릅니다. 음 사이만 한 칸 띄우세요. 행 안은 연속으로 노래하며 마지막 음의 끝에서 다음 행의 시작까지 쉽니다. 4마디 패턴 하나에 두 행이면 시작은 0과 32뿐, 각 행의 길이 합 26~28입니다. 그 다음 줄은 새 패턴의 0에서 시작합니다. 원문 가사가 있으면 공백을 빼고 음절을 하나씩 그대로 붙이세요.';
 export const arraySingingRule='보컬은 음표 배열 또는 {"lines":[[0,"별이 떠올라+",[65,67,69,72,74,72],[3,3,4,3,6,6],[0.84,0.65,0.77,0.69,0.88,0.71]]]}로 씁니다. 각 행은 [패턴 시작에서 센 step,한글 가사,음 배열,길이 배열,세기 배열(생략 가능)]입니다. 한 행은 쉼 없이 음을 이으며 끝은 시작+길이 합. 공백은 빼고 +를 포함한 글자 수와 배열 길이가 같아야 합니다. 다음 행의 시작까지가 쉼입니다. 4마디에서 두 행이면 0과 32에서 시작하고 각각 길이 합은 26~28. 여러 글자를 단일 음에 넣지 마세요.';
 export const articulationRule='녹음된 sf2의 strings, slow_strings, violin, viola, cello, pizzicato, tremolo_strings, trumpet, trombone, muted_trumpet, brass_section, tenor_sax, baritone_sax, flute에는 음표 객체 {"step":12,"note":67,"len":3,"vel":0.88,"articulation":"fall"}처럼 주법을 적을 수 있습니다. 연주에 필요한 곳만 legato, tenuto, staccato, accent, fall(음 끝에서 미끄러져 내려감). 기본은 음 길이와 앞뒤 쉼에 따라 자동 선택.';
@@ -29,7 +30,8 @@ export function guideScore(id,vocal){
     master:{targetLufs:-15}, tracks:[
       {id:'p',engine:'sf2',preset:'grand_piano',volume:-10,humanize:{timingMs:6,velocity:.04,seed:12}},
       {id:'b',...(trance ? {engine:'studio',preset:'velvet_sub',volume:-5}:{engine:'sf2',preset:'finger_bass',volume:-10})},
-      {id:'k',engine:'opendaw',instrument:'drumkit',params:{kitStyle,tightness:.5},volume:-10},
+      trance||id==='bigbeat' ? {id:'k',engine:'opendaw',instrument:'drumkit',params:{kitStyle,tightness:.5},volume:-10}
+        : {id:'k',engine:'sf2',preset:'sf2_drums_room',volume:-10,punch:.18},
       ...(vocal ? [{id:'v',engine:'vocal',instrument:'voice',volume:-6}] : []),
     ], patterns:{a:{bars:4,harmony:[[38,53,57,60,64],[34,53,57,60,62],[31,53,58,62,65],[33,52,55,58,61]],tracks:{
       p:{loop:1,events:[[0,'@chord',4,.73],[7,'@2',1,.6],[10,'@top',2,.66],[14,'@1',1,.51]],last:[[0,'@chord',8,.8],[10,61,2,.67]]},
@@ -47,7 +49,7 @@ function discoPhrase(){
       {id:'h',engine:'sf2',preset:'sf2_drums_standard',volume:-12},
       {id:'b',engine:'sf2',preset:'finger_bass',volume:-9.5,compression:.44},
       {id:'g',engine:'sf2',preset:'funk_guitar',volume:-13,pan:-.55,humanize:{timingMs:6,velocity:.04,seed:82}},
-      {id:'c',engine:'studio',preset:'wah_clav',volume:-13,pan:.5},
+      {id:'c',engine:'sf2',preset:'muted_guitar',volume:-13,pan:.5},
       {id:'s',engine:'sf2',preset:'strings',volume:-4.5,chorusSend:.5,reverbSend:.32},
       {id:'r',engine:'sf2',preset:'brass_section',volume:-10,reverbSend:.21}
     ],patterns:{a:{bars:4,harmony:[[38,57,60,65],[36,55,60,64],[34,57,62,65],[33,55,61,64]],tracks:{

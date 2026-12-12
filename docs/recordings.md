@@ -1,6 +1,6 @@
 # 실제 녹음으로 연주하기
 
-1.1부터 `acid310.v1` 악보의 `master.recordings` 기본값은 `true`입니다. 1.8 기준 29개 프리셋에서 실제 녹음을 재생합니다. 기존 프로젝트를 비교하려면 `master.recordings`를 `false`로 지정하세요. `acid309.v4` 악보는 별도 지정이 없으면 기존 SF2로 재생합니다. 사용자가 직접 지정한 외부 SF2가 우선합니다. 기존 MIDI 프로그램 번호와 내보내기 형식은 유지됩니다.
+1.1부터 `acid310.v1` 악보의 `master.recordings` 기본값은 `true`입니다. 1.10 기준 SF2 38개와 스튜디오 2개 프리셋에서 실제 녹음을 재생합니다. 기존 프로젝트를 비교하려면 `master.recordings`를 `false`로 지정하세요. `acid309.v4` 악보는 별도 지정이 없으면 기존 SF2로 재생합니다. SF2 트랙은 사용자가 지정한 외부 SF2가 우선합니다. 기존 MIDI 프로그램 번호와 내보내기 형식은 유지됩니다.
 
 예를 들어 다음 트랙은 그랜드 피아노를 연주합니다.
 
@@ -8,14 +8,30 @@
 {"id":"piano","engine":"sf2","preset":"grand_piano","volume":-8,"pan":-0.1}
 ```
 
-- 그랜드 피아노는 실제 녹음한 21개 음높이에서 세 단계의 타건 강도를 선택합니다. 같은 음을 반복할 때는 대체 녹음이 있는 경우 차례로 바꿉니다.
+- 그랜드 피아노는 30개 음높이에서 타건 강도 9단계를 사용합니다. 같은 건반을 다시 칠 때 이전 음은 최대 47 ms만 겹치고, 중복된 건반 해제음은 생략합니다.
 - `strings`와 `slow_strings`는 음역별로 첼로·비올라·바이올린 녹음을 공유합니다. 테너 색소폰, 트럼펫, 트롬본 등은 음 길이와 다음 음까지의 간격을 살펴 짧은 녹음을 고릅니다.
 - `sf2_drums_standard`와 `sf2_drums_jazz`는 킥, 림, 스네어, 하이햇, 탐, 심벌 등 녹음이 있는 타격음만 교체합니다. 같은 트랙에 있는 나머지 타악기는 기존 킷으로 연주합니다. 하이햇이 닫히면 먼저 열어 둔 하이햇 소리를 끊습니다.
 - 녹음에 없는 음높이는 가까운 샘플의 재생 속도를 바꿔 냅니다. 긴 지속음과 극단적인 음역에서 음색이 달라질 수 있습니다. 연주자의 프레이징까지 담은 녹음은 아닙니다.
 
+## 1.10 건반·기타·타악기
+
+[건반과 기타 원본 1,125개](keys-sources.tsv)와 [타악기 70개](hits-sources.tsv)를 추가하고 이전 그랜드 원본 63개를 교체했습니다. 현재 2,664개 원본, 2,538개 재생 구간, 악기 파일 95개입니다. 필요한 음역과 세기의 파일만 불러옵니다.
+
+- `grand_piano`는 Salamander의 타건 270개, 건반 해제 88개, 현 울림 23개를 씁니다. 좌우 상관이 낮은 음은 첫 1초에서 최대 ±96샘플 범위로 채널 시간차를 보정합니다. C5 v15의 첫 1초에서 모노 합산 손실이 8.05 dB에서 0.50 dB로 줄었습니다. 이 수치는 해당 녹음의 좌우 평균 에너지 대비 모노 에너지 차이입니다.
+- `bright_piano`와 `felt_piano`는 업라이트 88건반의 세기별 녹음 4단계를 씁니다. 펠트는 부드러운 타건과 필터를 적용한 버전입니다. `rhodes`, `chorus_rhodes`, `tape_keys`는 jRhodes3d를 공유하고 코러스와 테이프 흔들림은 연주 뒤에 처리합니다.
+- 나일론·스틸 기타는 음높이와 줄에 따라 녹음을 고릅니다. 일렉 기타는 실제 기타 녹음에 앰프와 캐비닛 처리를 적용합니다. 손뼉, 탬버린, 봉고, 콩가, 팀파니는 VCSL 녹음을 씁니다.
+- 트랜스와 빅비트 등 전자음이 중요한 곡에는 신스를 남겼습니다. 악보에 적은 믹서 값과 MIDI 내보내기는 그대로 두고 킥과 리드의 기본 게인을 다시 맞췄습니다.
+
+두 목록의 Git blob 해시를 검증한 뒤 재구성하려면 아래 명령을 실행하세요.
+
+```sh
+python scripts/pack-keys.py raw banks --fetch
+python scripts/pack-keys.py raw banks --percussion --fetch
+```
+
 ## 1.8 관현악
 
-[추가 원본 목록](ensemble-sources.tsv)에 VSCO 2 CE 365개, VCSL 55개, Karoryfer Bear Sax 136개를 고정했습니다. CC0 원본 556개를 48 kHz 스테레오 Opus 14개로 묶었습니다. 기존 308개와 리듬 섹션 542개를 합쳐 재생 구간은 1,406개입니다. 여러 마이크를 한 구간에 쓸 때도 있어 원본 개수와 다릅니다.
+[추가 원본 목록](ensemble-sources.tsv)에 VSCO 2 CE 365개, VCSL 55개, Karoryfer Bear Sax 136개를 고정했습니다. CC0 원본 556개를 48 kHz 스테레오 Opus 14개로 묶었습니다. 1.8 당시 기존 308개와 리듬 섹션 542개를 합쳐 재생 구간은 1,406개입니다. 여러 마이크를 한 구간에 쓸 때도 있어 원본 개수와 다릅니다.
 
 - `brass_section`은 지정한 음역에 따라 트럼펫, 테너, 트롬본, 바리톤을 겹칩니다. 새 화음은 악보에 직접 적습니다.
 - `baritone_sax`, `muted_trumpet`, `pizzicato`, `tremolo_strings`를 추가했습니다. 짧게 긋는 현과 플루트·색소폰의 긴 음에도 별도 녹음이 있습니다. 음 높이·타건 강도·반복 순서로 고르고, 공격음이 박자에 오도록 앞부분을 미리 읽습니다.
@@ -90,13 +106,12 @@ python scripts/measure-recordings.py clean_guitar overdrive_guitar funk_guitar f
 
 ## 원본과 가공
 
-[녹음 308개의 목록](recordings.tsv)에는 파일별 Git blob SHA-1, 저장소와 커밋, 원래 경로가 있습니다. [출처와 이용 조건](../public/v4/vendor/recordings/CREDITS.md)을 확인하세요.
+[기본 녹음 245개의 목록](recordings.tsv)에는 파일별 Git blob SHA-1, 저장소와 커밋, 원래 경로가 있습니다. [출처와 이용 조건](../public/v4/vendor/recordings/CREDITS.md)을 확인하세요.
 
-- Alexander Holm, Salamander Grand Piano v3 · 63개, CC BY 3.0
 - Versilian Studios와 Ivy Audio, VSCO 2 Community Edition · 177개, CC0
 - Versilian Studios, Versilian Community Sample Library · 68개, CC0
 
-원본에서 음의 시작 전 여백과 좌우 채널을 보존하며 앞뒤를 다듬었습니다. 악기별로 28~320 Hz 하이패스 필터를 적용하고 가장 큰 50 ms 구간의 RMS를 0.187, 최대 샘플 크기를 0.84 이내로 맞췄습니다. 꼬리에는 페이드를 걸고 각 음 앞뒤에 50 ms 무음을 둔 뒤 48 kHz 스테레오 Opus VBR 128 kbps 파일 16개로 묶었습니다. 긴 녹음은 일부를 잘라 사용했고 배포본은 손실 압축입니다.
+원본에서 음의 시작 전 여백과 좌우 채널을 보존하며 앞뒤를 다듬었습니다. 악기별로 28~320 Hz 하이패스 필터를 적용하고 가장 큰 50 ms 구간의 RMS를 0.187, 최대 샘플 크기를 0.84 이내로 맞췄습니다. 꼬리에는 페이드를 걸고 각 음 앞뒤에 50 ms 무음을 둔 뒤 48 kHz 스테레오 Opus VBR 128 kbps 파일 10개로 묶었습니다. 긴 녹음은 일부를 잘라 사용했고 배포본은 손실 압축입니다.
 
 배포 파일은 이미 포함돼 있습니다. 원본에서 다시 만들 때만 TSV 각 행의 저장소와 리비전에서 `upstream_path`를 받아 `clip` 열의 이름으로 한 폴더에 모으세요. FFmpeg와 libopus가 있어야 합니다. 빌드가 먼저 원본 해시를 검사합니다.
 
@@ -105,6 +120,6 @@ python -m pip install numpy scipy soundfile
 python scripts/pack-recordings.py /path/to/originals /path/to/output
 ```
 
-출력은 악기 파일 16개와 `index.json`입니다. Ogg 컨테이너의 일련번호와 인코더 버전이 달라질 수 있으므로 검증할 때는 디코딩한 PCM을 비교하세요. 〈파란 신호〉 보컬 두 파일은 [별도 로컬 가수](vocals.md)로 제작했습니다.
+출력은 악기 파일 10개와 `index.json`입니다. Ogg 컨테이너의 일련번호와 인코더 버전이 달라질 수 있으므로 검증할 때는 디코딩한 PCM을 비교하세요. 〈파란 신호〉 보컬 두 파일은 [별도 로컬 가수](vocals.md)로 제작했습니다.
 
 **Vocal: CHiAKi (DiffSinger)**

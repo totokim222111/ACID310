@@ -267,9 +267,15 @@ RENDER = r"""async opts => {
     if (!response.ok) throw Error('Cannot save export: ' + kind + ' / ' + response.status);
     return body.size;
   };
-  if (full.singers.includes('guide')) warnings.push('Guide vocal. Install CHiAKi with npm run setup:vocal for Korean singing.');
+  const missing=full.missingVocals;
+  if (missing.length) {
+    const reason='일치하는 가창 테이크가 없어 오디오에서 제외했습니다. 악보는 유지됩니다. '+missing.join(', ');
+    warnings.push(reason);
+    if (!buses.length || opts.trackIds.some(id=>missing.includes(id))) throw Error(reason);
+  }
+  if (full.singers.includes('guide')) warnings.push('Explicit synthetic guide vocal.');
   return {singers:full.singers, credit:full.singers.some(s=>s.startsWith('chiaki'))?'Vocal: CHiAKi (DiffSinger)':null,
-    title:song.title, duration_sec:durationSec, frames, sample_rate:rate, tracks:trackIds, buses,
+    title:song.title, duration_sec:durationSec, frames, sample_rate:rate, tracks:trackIds.filter(id=>!missing.includes(id)), buses, missing_vocals:missing,
     recorded_tracks:full.recordedTracks, lufs:metrics.lufs, peak:metrics.peakDbfs, metrics, warnings, analysis};
 }"""
 

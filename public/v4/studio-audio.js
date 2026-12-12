@@ -239,6 +239,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       if (key!==previewCache?.key) {
         const result = await renderV4Song(score,{sampleRate:48000,audioClips:s.audioClips,singer:s.singer,installed:s.installed});
         if (preview!==request) return;
+        if (result.missingVocals?.length) throw Error('이 음표에 일치하는 가창 테이크가 없습니다.');
         if (result.metrics.clipped || result.metrics.nonFinite) throw Error('미리듣기 출력 레벨을 확인하세요.');
         previewCache = { key, buffer:audioBuffer(result.master,result.sampleRate) };
       }
@@ -334,6 +335,10 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       if (ticket!==playTicket) return;
       starting=false;
       if (!res) { controls(); return; }
+      if (res.missingVocals?.length && !Number.isFinite(res.metrics.lufs)) {
+        controls();
+        throw Error('일치하는 가창 테이크가 없습니다. 오디오 트랙에 녹음을 추가하세요.');
+      }
       if (!buffer) {
         const solo=s.monitorVocal && res.vocalStem;
         buffer=audioBuffer(solo||res.master,res.sampleRate);
@@ -415,11 +420,13 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       if (generation!==version) return;
       const take = await renderV4Song(song,{sampleRate:48000,audioClips:s.audioClips,singer:s.singer,installed:s.installed,isolateTrack:trackId,stemsOnly:true});
       const channels = take[track.engine+'Stem'];
+      if (take.missingVocals?.length) throw Error('가창 테이크가 없어 오디오를 저장할 수 없습니다. 가사와 음표는 USTX로 저장하세요.');
       if (!channels) throw Error('선택한 트랙이 비어 있습니다.');
       return download(song,encodeStereoWav(...channels,48000,32),'audio/wav','-'+track.id+'.wav');
     }
     const result = await render();
     if (!result) return;
+    if (result.missingVocals?.length && !Number.isFinite(result.metrics.lufs)) throw Error('재생할 가창 테이크가 없습니다. 가사와 음표는 USTX로 저장하세요.');
     if (fmt==='od') {
       if (!result.projectBuffer) throw Error('openDAW 트랙이 없습니다.');
       return download(song,result.projectBuffer,'application/octet-stream','.od');

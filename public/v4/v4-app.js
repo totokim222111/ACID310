@@ -125,6 +125,7 @@ const audio = createAudio(state,{
   onControls:playing=>home?.sync(playing),
   onReady:res=>{
     home?.ready(res);
+    if(res.missingVocals?.length)$('renderStatus').textContent+=' · 가창 테이크 없음';
     if(res.singers.includes('guide'))$('renderStatus').textContent+=' · 가이드 보컬';
     if (!$('diagStrip').classList.contains('error')) diagnostics(validation,state.song,res.metrics);
   },
@@ -148,6 +149,7 @@ function songHeader() {
 function setSong(v, { track=state.track,section=state.section,reset=false,workId=null,demoId=null,temporary=false }={}) {
   audio.invalidate();
   validation = v;
+  if (reset) state.singer='auto';
   state.song = v.song;
   state.workId=workId;
   state.demoId=demoId;
@@ -520,6 +522,7 @@ function exportsPanel() {
   const button = (fmt,name,disabled=false)=>`<button data-export="${fmt}" ${disabled?'disabled':''}>${name}</button>`;
   dialog('내보내기',`<h3>마스터 · 48 kHz 스테레오</h3>
     <div class="row wrap">${button('wav','WAV 24-bit')+button('wav32','WAV 32-bit float')+button('wav16','WAV 16-bit')+button('mp3','MP3 192k')+button('mp3-320','MP3 320k')}</div>
+    ${has('vocal')&&state.singer==='auto'?'<p>가창 테이크가 없는 성부는 오디오에서 제외됩니다. 가사와 음표는 JSON과 USTX에 남습니다.</p>':''}
     ${has('vocal')?'<p>CHiAKi로 만든 곡의 표기 문구는 Vocal: CHiAKi (DiffSinger)입니다.</p>':''}
     <h3>악보와 프로젝트</h3>
     <div class="row wrap">${button('zip','프로젝트 ZIP')+button('json','JSON')+button('midi','MIDI')+button('ustx','OpenUtau · USTX',
@@ -889,7 +892,7 @@ async function init() {
   const name = params.get('song');
   const release=params.get('release');
   if(release==='1.6'&&['letters','shallows','pressure','carousel','paper-moon'].includes(name)||
-     release==='1.8'&&['moon','floor'].includes(name)){
+     release==='1.8'&&['moon','floor','letters','shallows','pressure','carousel','paper-moon'].includes(name)){
     try{
       const file=await fetch('/blind/releases/'+release+'/'+name+'.json');
       if(file.ok&&openSong(await file.text(),{render:true,temporary:true})){

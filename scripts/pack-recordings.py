@@ -18,7 +18,6 @@ import soundfile as sf
 RATE = 48000
 SOURCES = Path(__file__).resolve().parents[1] / 'docs' / 'recordings.tsv'
 GROUPS = {
-    'grand-soft': ['piano4'], 'grand-med': ['piano10'], 'grand-hard': ['piano15'],
     'strings': ['violin', 'viola', 'cello'], 'air': ['flute', 'oboe', 'horn'],
     'rhythm': ['kit', 'upright'], 'bells': ['vibes', 'bell', 'harp'],
     'brass': ['tpt', 'tptr', 'tbn', 'tbnr'], 'tenor': ['sax', 'saxr'],
@@ -27,9 +26,7 @@ GROUPS = {
 
 def excerpt(file, kind, key):
     length = 1.75
-    if kind == 'piano':
-        length = 5.2
-    elif kind in ('cello', 'violin', 'viola', 'horn'):
+    if kind in ('cello', 'violin', 'viola', 'horn'):
         length = 4.25
     elif kind == 'upright':
         length = 2.7
@@ -42,7 +39,7 @@ def excerpt(file, kind, key):
         divisor = math.gcd(RATE, rate)
         x = signal.resample_poly(x, RATE // divisor, rate // divisor, axis=0)
 
-    cutoff = 28 if kind in ('upright', 'piano', 'cello') else 68
+    cutoff = 28 if kind in ('upright', 'cello') else 68
     if kind == 'kit' and key == 36:
         cutoff = 32
     if kind == 'kit' and key >= 42:
@@ -51,7 +48,7 @@ def excerpt(file, kind, key):
 
     # Keep more of the breath and bow noise before the attack of a sustained note.
     peaks = np.max(abs(x), axis=1)
-    lead = 400 if kind in ('kit', 'piano', 'harp', 'upright', 'bell', 'vibes') else 1320
+    lead = 400 if kind in ('kit', 'harp', 'upright', 'bell', 'vibes') else 1320
     start = max(0, np.argmax(peaks > .025 * peaks.max()) - lead)
     x = x[start:start + int(length * RATE)]
     fade = min(len(x) // 8, round(RATE * (.035 if kind == 'kit' else .16)))
@@ -89,7 +86,7 @@ def main():
         blocks, offset, part = [], 0, 1
         for file in sorted(files):
             kind, key, velocity, alternate = file.stem.split('-')
-            if (kind + velocity if kind == 'piano' else kind) not in kinds:
+            if kind not in kinds:
                 continue
             root = int(key) - (12 if kind == 'harp' else 0)
             x = excerpt(file, kind, root)

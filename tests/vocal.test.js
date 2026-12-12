@@ -22,7 +22,7 @@ function normalize(score) {
   assert.deepEqual(errors, []);
   return song;
 }
-const render = (song, rate) => renderVocals(song, compileToTimeline(song), rate);
+const render = (song, rate) => renderVocals(song, compileToTimeline(song), rate, undefined, 'guide');
 const rms = a => Math.sqrt(a.reduce((sum, x) => sum + x * x, 0) / a.length);
 
 test('vocal score keeps lyrics, defaults and enforces one note per singer', () => {

@@ -1,5 +1,5 @@
 import {phrasePrompt,phraseRule as namedPhraseRule} from './phrase-guide.js';
-import { focusRules, guideScore, harmonyRule, breathRule, singingRule, arraySingingRule, articulationRule } from './score-guide.js';
+import { focusRules, sourceRule, guideScore, harmonyRule, breathRule, singingRule, arraySingingRule, articulationRule } from './score-guide.js';
 import { vocalLanguage, soundRule, foreignExample } from './diction.js';
 import { lyricRequest } from './lyrics.js';
 import { identifyGenre } from './genres.js';
@@ -62,8 +62,7 @@ function wantsVocal(description) {
   const choice=description.split('곡 유형은 다음 지시를 우선해 줘.');
   const decision=choice.length>1?choice.at(-1).trim().split('\n')[0]:description;
   if(/보컬\s*없|가사\s*없|연주곡|instrumental|no vocals?/iu.test(decision))return false;
-  return /보컬|가사|노래|가창|목소리|보카로|가수|\bsing(?:er|ing)?\b|vocals?\b|lyrics?\b/iu.test(decision) ||
-    identifyGenre(brief(description))?.id==='vocal-synth';
+  return /보컬|가사|노래|가창|목소리|보카로|vocaloid|가수|\bsing(?:er|ing)?\b|vocals?\b|lyrics?\b/iu.test(decision);
 }
 function exampleFor(description) {
   const vocal=wantsVocal(description);
@@ -189,14 +188,14 @@ function compactPrompt(description, length, includeExample, language) {
     'ACID310에서 바로 고칠 수 있는 독창적인 악보 한 곡을 쓰세요. ' + length,
     '사용자 요청', description,
     '설계 과정은 출력하지 마세요. 2~4마디 훅을 먼저 만들고 재등장할 때 끝음·리듬·악기 중 두 가지를 바꾸세요. 저음은 한 파트, 주선율은 한 번에 하나. 절정 직전에 비우고 끝에서는 잔향 한 박 이상을 남기세요.',
-    direction(description), ...(focusRules[genre]?[focusRules[genre]]:[]), driveRule, mixRule, phraseRule,
+    direction(description), sourceRule, ...(focusRules[genre]?[focusRules[genre]]:[]), driveRule, mixRule, phraseRule,
     ...(vocal||['disco','jazzhop','orchestral'].includes(genre)?[stripRule]:[]),
     ...(['disco','jazzhop','vocal-synth','orchestral'].includes(genre)?[articulationRule]:[]),
     '32마디 이상은 반주를 1~2마디 loop로 아끼고 주제·코드·베이스는 실제 4마디를 쓰세요. 도입·브레이크를 제외한 마디마다 리듬·저음·화성·주선율 또는 응답이 함께 들리게 하세요. 훅은 노래로 기억할 수 있게 쉼표와 긴 음을 쓰고, 반대쪽 악기의 응답은 빈 박에 두세요. 반복 4마디째는 필 또는 멈춤. 32마디 예시는 4 도입 + 8 전개 + 4 리프트 + 4 절정 + 4 브레이크 + 6 변주 + 2 결말. 사용자 지시와 장르별 레벨을 아래 일반값보다 우선하세요.',
     'version="acid310.v1", title, bpm 40~220 고정, key(예 D), scale(' + Object.keys(SCALES).join(', ') + '), swing 0.50~0.72, master:{targetLufs:-15}, tracks, '+(ordered?'sections':'patterns, arrangement')+'. 4/4, 1~256마디, 최대 720초.',
     '트랙 1~32개, 밴드와 댄스 곡은 서로 다른 역할 7~10개 권장. 악기 이름을 label에 적으세요. id와 패턴명은 영숫자로 시작하고 영숫자·_·-만 사용. label은 한글 가능. volume은 dB(-48~6, 주선율 -7 반주 -13부터), pan -1~1, reverbSend/delaySend/sidechain 0~1. 건반·기타에는 humanize: {timingMs:7,velocity:0.04,seed:3} 가능.',
-    'engine="sf2"의 preset 우선 목록 ' + [...new Set([...recordedPresets,'acoustic_bass','vibraphone','trombone','tenor_sax','slow_strings','rhodes','clavinet','muted_guitar','clean_guitar','dist_guitar','finger_bass','slap_bass','brass_section','trumpet','flute','warm_pad_sf2','concert_choir','sf2_drums_standard','sf2_drums_power','sf2_drums_jazz'])].filter(id=>SF2_PRESETS[id]).join(', '),
-    'engine="studio"의 preset ' + Object.keys(STUDIO_INSTRUMENTS).join(', ') + '. engine="opendaw"는 instrument를 drumkit(params.kitStyle=808|909|bigbeat|techno|trance|lofi 문자열), acid303(한 번에 한 음), supersaw(params.role=pad|lead|stab|bass|pluck), fm, phase, guitar, korpus 중 선택.',
+    'engine="sf2"의 녹음 preset 우선 목록 ' + recordedPresets.join(', '),
+    'engine="studio"에서 녹음 기반인 felt_piano·tape_keys를 우선하세요. 전자음이 필요할 때만 studio의 '+Object.keys(STUDIO_INSTRUMENTS).filter(p=>!STUDIO_INSTRUMENTS[p].recorded).join(', ') + ' 또는 engine="opendaw"를 선택하세요. opendaw는 instrument를 drumkit(params.kitStyle=808|909|bigbeat|techno|trance|lofi 문자열), acid303(한 번에 한 음), supersaw(params.role=pad|lead|stab|bass|pluck), fm, phase, guitar, korpus 중 선택.',
     ...(vocal ? [projectRules.find(s=>s.includes('instrument "voice"')),...(foreign?[soundRule(language)]:['가사는 맞춤법대로 한글 한 음절씩 적으세요(바람이→바/람/이, 연음은 엔진이 처리). 단선율로 쓰고 붙은 음의 "+"로 이어 부르세요. 화음은 별도 트랙, 한 음절 0.16초 이상 권장.',singingRule]),breathRule,'기본 breathMode는 auto입니다. manual은 표시한 곳만, off는 들숨을 끄는 실험용입니다. 특별한 지시가 없으면 이 설정을 생략하세요.'] : ['연주곡은 가사·보컬 트랙을 생략하세요.']),
     ordered?'곡은 sections에 연주 순서대로 씁니다. 한 줄이 한 구간 [구간명,마디 수,harmony 배열 또는 null,{트랙ID:음표 배열 또는 loop 또는 lines}]. 처음에 곡의 tracks를 한 번만 쓰세요. 한 행이 하나의 패턴이므로 매 행 step 0으로 새로 시작합니다. 이름은 한글 가능, 각 구간은 1~128마디.': 'patterns는 {이름:{bars:1~128,tracks:{트랙ID:음표 배열}}}.',
     tupleRule, ordered?harmonyRule.replace('패턴의 bars, tracks 옆에 harmony를','각 행의 세 번째 칸에 harmony를'):harmonyRule,
@@ -236,7 +235,7 @@ export function buildLlmPrompt({ bars = 16, lengthMode = 'bars', targetSeconds =
   }
   return [
     'ACID310에서 재생할 한 곡을 작곡하세요.', length, '', '## 사용자의 설명', description, '',
-    '## 작곡과 믹스', direction(description), driveRule, mixRule, phraseRule,
+    '## 작곡과 믹스', direction(description), sourceRule, driveRule, mixRule, phraseRule,
     '- 먼저 사용자가 원하는 장르에 맞춰 곡의 중심이 될 2–4마디 모티프를 정하세요. 리듬이나 끝음 하나를 바꿔 다시 들려주고, 다른 악기가 답할 공간을 남기세요.',
     '- 구간마다 리듬, 코드 전위, 음역, 악기 출입 중 하나 이상을 바꾸세요. 절정 앞에서는 반주를 잠깐 덜어내고 마지막 화음 뒤에는 잔향이 사라질 시간을 두세요.',
     '- 킥과 베이스, 주선율은 중앙에 두고 반주와 대선율을 좌우로 벌리세요. 저음에는 좁은 화음을 피하고 건반과 현악이 같은 옥타브에서 같은 코드를 계속 쌓지 않게 하세요.',

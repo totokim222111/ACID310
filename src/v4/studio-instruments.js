@@ -10,12 +10,12 @@ export const STUDIO_INSTRUMENTS = {
   reese_bass: { koName:'리스 베이스', program:38, range:[28,64], tips:'저음은 모노로 유지하고 중역의 디튠을 퍼즈와 함께 사용' },
   tide_pluck: { koName:'글라스 플럭', program:98, range:[48,91], tips:'트랜스 엇박 분산화음에 점8분 딜레이를 얹어 사용' },
   wah_clav: { koName:'와 클라비넷', program:7, range:[40,84], tips:'강세에 따라 밝아지는 뮤트 커팅과 짧은 싱코페이션' },
-  felt_piano: { koName: '펠트 피아노', program: 0, range: [33, 96], tips: '약한 터치로 여린 반주, 강한 터치로 선명한 해머 소리' },
+  felt_piano: { recorded:true, koName: '펠트 피아노', program: 0, range: [33, 96], tips: '업라이트 녹음을 펠트처럼 부드럽게 가공. 왼손 vel 0.40~0.56, 오른손 0.58~0.78' },
   prism_pad: { koName: '프리즘 패드', program: 89, range: [43, 84], tips: '한 마디 이상 이어지는 넓은 보이싱에 적합' },
   velvet_sub: { koName: '벨벳 서브', program: 38, range: [28, 55], tips: '중앙에 두고 킥과 교대로 짧게 연주' },
   air_choir: { koName: '에어 콰이어', program: 53, range: [48, 79], tips: '가사가 없는 모음 합창, 긴 화음으로 후렴 보강' },
   clock_celesta: { koName: '클록 첼레스타', program: 8, range: [55, 96], tips: '짧은 반짝임과 긴 여운 사이에 쉼표 사용' },
-  tape_keys: { koName: '테이프 일렉 피아노', program: 4, range: [36, 88], tips: '짧은 코드를 엇박으로 연주하고 잔향은 가볍게 사용' },
+  tape_keys: { recorded:true, koName: '테이프 일렉 피아노', program: 4, range: [36, 88], tips: '로즈 실연에 테이프 포화와 트레몰로. 엇박 코드 vel 0.55~0.74, 강세만 0.86' },
 };
 
 const TAU = 2 * Math.PI;

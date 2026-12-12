@@ -176,13 +176,13 @@ function synthesize(track, lane, rate, samples) {
   }
 }
 
-export function renderVocals(song, timeline, sampleRate = 48000, takes) {
+export function renderVocals(song, timeline, sampleRate = 48000, takes, singer='auto') {
   let stereo = null, scratch;
   const hall=hallBus(song.reverb,sampleRate);
   for (const track of song.tracks) {
     if (track.engine !== 'vocal' || !isTrackAudible(song, track)) continue;
     const lane = timeline.tracks.find(t => t.id === track.id);
-    if (!lane?.notes.length) continue;
+    if (!lane?.notes.length || (!takes?.has(track.id) && singer!=='guide')) continue;
     if (!stereo) {
       const frames = Math.ceil(timeline.durationSec * sampleRate);
       stereo = [new Float32Array(frames), new Float32Array(frames)];

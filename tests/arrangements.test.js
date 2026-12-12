@@ -104,7 +104,7 @@ test('the composition guide contains a playable two-bar project', async () => {
   const timeline = compileToTimeline(song);
   assert.ok(timeline.tracks.every(lane => lane.notes.length > 0));
   const rate = 24000;
-  const stems = [renderInstruments(song, timeline, rate), renderVocals(song, timeline, rate)];
+  const stems = [renderInstruments(song, timeline, rate), renderVocals(song, timeline, rate, undefined, 'guide')];
   for (const stem of stems) assert.ok(stem[0].some(sample => Math.abs(sample) > .01));
   const { metrics } = masterBuses(stems, song.master, Math.ceil(timeline.durationSec * rate), rate);
   assert.equal(metrics.nonFinite, 0);
