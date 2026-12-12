@@ -1,4 +1,4 @@
-# ACID310 1.3
+# ACID310 1.4
 
 **말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
@@ -9,6 +9,26 @@
 [화면 설계와 레퍼런스](docs/interface.md) · [현재 곡 수정](docs/revision.png) · [모바일 작곡](docs/mobile-create.png) · [모바일 재생](docs/mobile-player.png) · [세부 편집](docs/studio.png)
 
 **곡 구성**에서 구간 이름을 누르면 해당 부분부터 재생합니다. 하단 플레이어에서 음량을 줄이거나 소리를 꺼도 내보내는 WAV와 MP3의 음량은 그대로입니다.
+
+## 1.4 세션
+
+제목을 누르면 같은 악보가 편집기에 열립니다. 각 곡은 48 kHz로 연주하고 MP3는 320 kbps로 인코딩했습니다. 반주, 선율, 가사와 믹서를 직접 고칠 수 있습니다.
+
+| 편집기 | 장르 | 마디 | 들어볼 부분 | 파일 |
+| --- | --- | ---: | --- | --- |
+| [강 건너 편지](https://acid310.pages.dev/?song=letters) | 재즈 힙합 | 44 | 0:43에 플루트가 건반에 답하고 0:54에 비트가 멎습니다. | [듣기](https://acid310.pages.dev/v4/listen/letters.mp3) · [JSON](public/v4/listen/letters.json) · [MIDI](public/v4/listen/letters.mid) |
+| [물빛이 걷힐 때](https://acid310.pages.dev/?song=shallows) | 발레아릭 트랜스 | 64 | 1:08부터 롤과 한 박 쉼, 일곱 겹의 리드가 들어옵니다. | [듣기](https://acid310.pages.dev/v4/listen/shallows.mp3) · [JSON](public/v4/listen/shallows.json) · [MIDI](public/v4/listen/shallows.mid) · [USTX](public/v4/listen/shallows.ustx) |
+| [과부하](https://acid310.pages.dev/?song=pressure) | 빅비트 | 44 | 0:28의 퍼즈 기타와 0:56의 끊어 치는 브레이크를 들어보세요. | [듣기](https://acid310.pages.dev/v4/listen/pressure.mp3) · [JSON](public/v4/listen/pressure.json) · [MIDI](public/v4/listen/pressure.mid) |
+| [달을 접어](https://acid310.pages.dev/?song=paper-moon) | 보컬 신스 | 56 | 0:46에 보컬과 피아노만 남고 0:58에 조를 올려 두 성부가 합류합니다. | [듣기](https://acid310.pages.dev/v4/listen/paper-moon.mp3) · [JSON](public/v4/listen/paper-moon.json) · [MIDI](public/v4/listen/paper-moon.mid) · [USTX](public/v4/listen/paper-moon.ustx) |
+| [금요일 회전목마](https://acid310.pages.dev/?song=carousel) | 유로 디스코 | 48 | 기타와 클라비넷이 주고받고 1:05의 쉼 뒤에 현악이 돌아옵니다. | [듣기](https://acid310.pages.dev/v4/listen/carousel.mp3) · [JSON](public/v4/listen/carousel.json) · [MIDI](public/v4/listen/carousel.mid) |
+
+**Vocal: CHiAKi (DiffSinger)** · 〈물빛이 걷힐 때〉와 〈달을 접어〉
+
+악보와 믹스가 일치할 때만 미리 준비한 MP3로 재생합니다. 미리듣기 파일의 해시가 일치하지 않거나 악보를 수정하면 엔진이 다시 연주합니다. 녹음 파일을 붙인 프로젝트, 외부 사운드폰트, 보컬 독주와 오디오 내보내기도 새로 렌더합니다.
+
+- 30개 장르의 커버를 모든 곡에서 공유합니다. 입력한 `genre`, 편성 정보 등을 사용하며 `cover` 속성으로 [장르 키](src/v4/genres.js)를 고정할 수 있습니다.
+- [두 드럼 킷, 베이스와 기타](docs/recordings.md), [호라이즌 쏘와 파도](docs/instruments.md), 스테레오 홀과 드럼 길이 조절을 추가했습니다.
+- [한국어 발음](docs/vocals.md)과 모음 연결, 긴 음의 피치와 호흡을 다듬었습니다. 가수 모델은 로컬에서만 설치합니다.
 
 ## 1.3에서 바뀐 작곡 방식
 
@@ -31,7 +51,7 @@
 - [저녁 하늘 별이 뜨면 너의 이름 불러봐](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/night.mp3) · [악보](docs/night.json)
 - [햇살 아래 멀리 멀리 바람 따라 날아가](https://raw.githubusercontent.com/totokim222111/ACID310/main/docs/audio/breeze.mp3) · [악보](docs/breeze.json)
 
-### 예제 일곱 곡
+### 이전 버전의 예제 일곱 곡
 
 각 링크는 엔진이 출력한 320 kbps MP3입니다. 음량은 인코딩 전 48 kHz WAV에서 측정했습니다.
 
@@ -62,11 +82,11 @@ npm start
 3. 답변 전체를 **AI 응답**에 붙여 넣고 **불러와 재생**을 누릅니다. **가사 보기**에서 한 줄을 눌러 해당 구간으로 이동하고 **보컬만**으로 발음을 확인합니다.
 4. **현재 곡 수정**에 “첫 후렴은 피아노만 남겨 두고 마지막 후렴에서 화음을 더해 줘”처럼 씁니다. **수정 요청문 복사**에 현재 악보가 함께 들어갑니다. 수정한 답변도 같은 칸에서 엽니다.
 
-**새 가사로 노래를 만들 때** 로컬에서 [가수 이용 조건과 설치 방법](docs/vocals.md)을 확인하고 `npm run setup:vocal`을 한 번 실행하세요. 〈파란 신호〉에는 미리 합성한 두 성부가 들어 있습니다. 가수가 없는 환경에서 악보를 바꾸면 변경된 성부는 멜로디 확인용 전자음으로 들립니다.
+**새 가사로 노래를 만들 때** 로컬에서 [가수 이용 조건과 설치 방법](docs/vocals.md)을 확인하고 `npm run setup:vocal`을 한 번 실행하세요. 〈파란 신호〉와 〈달을 접어〉에는 두 성부, 〈물빛이 걷힐 때〉에는 한 성부가 들어 있습니다. 가수가 없는 환경에서 악보를 바꾸면 변경된 성부는 멜로디 확인용 전자음으로 들립니다.
 
 ## 음색과 편집
 
-- 피아노·관현악·재즈 리듬 등 **18개 프리셋**에서 [실제 악기 녹음 308개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 9종](docs/instruments.md)도 쓸 수 있습니다.
+- 피아노·관현악·재즈 리듬 등 **24개 프리셋**에서 [실제 악기 녹음 976개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 11종](docs/instruments.md)도 쓸 수 있습니다.
 - **세부 편집**에서 피아노 롤, 믹서, 팬과 이펙트를 조정합니다. MIDI와 JSON은 **프로젝트**에서 엽니다. **내보내기 → 프로젝트 ZIP**으로 악보와 연결한 녹음을 함께 백업합니다. 브라우저 작업 내역은 악보만 저장합니다. 사용자 SF2는 별도로 보관하세요.
 - MIDI, USTX, 48 kHz 32비트 float WAV 스템, WAV 16·24비트 PCM, 32비트 float 마스터와 MP3 192·320 kbps를 내보냅니다. OD에는 활성 openDAW 트랙만 들어갑니다.
 

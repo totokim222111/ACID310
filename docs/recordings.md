@@ -1,6 +1,6 @@
 # 실제 녹음으로 연주하기
 
-1.1에서 `acid310.v1` 악보의 `master.recordings` 기본값은 `true`입니다. 18개 프리셋에서 실제 녹음을 재생합니다. 기존 프로젝트를 비교하려면 `master.recordings`를 `false`로 지정하세요. `acid309.v4` 악보는 별도 지정이 없으면 기존 SF2로 재생합니다. 사용자가 직접 지정한 외부 SF2가 우선합니다. 기존 MIDI 프로그램 번호와 내보내기 형식은 유지됩니다.
+1.1부터 `acid310.v1` 악보의 `master.recordings` 기본값은 `true`입니다. 1.4 기준 24개 프리셋에서 실제 녹음을 재생합니다. 기존 프로젝트를 비교하려면 `master.recordings`를 `false`로 지정하세요. `acid309.v4` 악보는 별도 지정이 없으면 기존 SF2로 재생합니다. 사용자가 직접 지정한 외부 SF2가 우선합니다. 기존 MIDI 프로그램 번호와 내보내기 형식은 유지됩니다.
 
 예를 들어 다음 트랙은 그랜드 피아노를 연주합니다.
 
@@ -13,7 +13,30 @@
 - `sf2_drums_standard`와 `sf2_drums_jazz`는 킥, 림, 스네어, 하이햇, 탐, 심벌 등 녹음이 있는 타격음만 교체합니다. 같은 트랙에 있는 나머지 타악기는 기존 킷으로 연주합니다. 하이햇이 닫히면 먼저 열어 둔 하이햇 소리를 끊습니다.
 - 녹음에 없는 음높이는 가까운 샘플의 재생 속도를 바꿔 냅니다. 긴 지속음과 극단적인 음역에서 음색이 달라질 수 있습니다. 연주자의 프레이징까지 담은 녹음은 아닙니다.
 
-## 악기를 교체할 때의 음량
+## 1.4로 확장한 리듬 섹션
+
+- `sf2_drums_room`과 `sf2_drums_brush`에서 같은 타격의 근접 마이크와 오버헤드를 섞어 둔 녹음을 사용합니다. 킥·스네어·햇·탐의 강약과 반복 타격에 따라 녹음을 교대합니다. 없는 타악기는 기존 SF2를 사용합니다.
+- `clean_guitar`는 현의 직접음, `overdrive_guitar`는 앰프와 캐비닛을 통과한 소리입니다. 트랙의 `driveMode`와 `drive`로 별도의 퍼즈나 디스토션을 더할 수 있습니다. `funk_guitar`는 280 ms 이하의 음표에서 짧은 커팅을 사용합니다.
+- `finger_bass`는 177 ms보다 짧으면 짧은 피킹, 세기가 0.37 미만이면 고스트 녹음을 우선합니다.
+- 전자 드럼 `drumkit`에는 `params.tightness`를 0~1로 설정합니다. 긴 킥이 베이스를 가리는 브레이크에 0.8을 시도하세요. `reverb.space`의 기본값은 `room`입니다. `hall`은 녹음 악기·자체 합성 악기·가창·외부 오디오의 스테레오 잔향을 바꿉니다. openDAW와 일반 SF2 트랙은 각각의 리버브를 유지합니다.
+
+[추가 소스 668개](session-sources.tsv)의 파일명과 SHA-256은 4개 배포 아카이브 기준입니다. 실제 녹음을 음역·세기·주법과 번갈아 연주할 순서에 따라 542개 구간으로 묶었습니다. [출처에 링크된 ZIP](../public/v4/vendor/recordings/CREDITS.md)의 `Samples` 폴더를 각각 Big Rusty Drums → `rust`, Swirly Drums → `brush`, Black and Green Guitars → `green`, Black and Blue Basses → `blue` 아래에 놓고 NumPy, SciPy, SoundFile과 FFmpeg가 있는 환경에서 다음을 실행합니다.
+
+```sh
+python scripts/pack-session.py sources public/v4/vendor/recordings
+python scripts/measure-recordings.py clean_guitar overdrive_guitar funk_guitar finger_bass sf2_drums_room sf2_drums_brush
+```
+
+녹음과 SF2의 통합 음량 차이(LU)는 다음과 같습니다. 마지막은 옥타브를 포함한 아주 짧은 16분음표 구절입니다. 커팅 기타의 짧은 녹음은 어택 이후 꼬리가 일찍 감쇠합니다.
+
+| 악기 | 기준 | 다른 구절 | 짧은 구절 |
+| --- | ---: | ---: | ---: |
+| 클린 기타 | +0.66 | −0.92 | +1.27 |
+| 오버드라이브 기타 | −0.23 | +0.39 | +2.30 |
+| 펑크 기타 | +0.92 | −1.30 | −3.60 |
+| 핑거 베이스 | −0.16 | −0.19 | −1.09 |
+
+## 1.1 악기를 교체할 때의 음량
 
 같은 악보를 GeneralUser GS와 새 녹음으로 각각 렌더하고, 두 결과의 통합 음량 차이를 측정했습니다. 기준 구절로 게인을 맞춘 뒤 음높이·세기·리듬이 다른 두 번째 구절에서 확인했습니다. 아래는 음높이가 있는 16개 프리셋의 평균 절대 차이와 최대 절대 차이입니다. 수치가 작을수록 교체 전후 레벨이 가깝습니다.
 

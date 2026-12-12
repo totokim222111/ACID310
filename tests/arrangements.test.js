@@ -17,7 +17,8 @@ function check(input) {
 }
 
 test('ACID310 demos round-trip as editable scores and leave v4 source masters untouched', () => {
-  assert.deepEqual(STUDIO_PRESETS.map(p => p.id), ['sample-a', 'sample-b', 'sample-c', 'sample-d', 'sample-e', 'sample-f']);
+  assert.deepEqual(STUDIO_PRESETS.map(p => p.id), ['sample-a', 'sample-b', 'sample-c', 'sample-d', 'sample-e', 'sample-f',
+    'letters', 'shallows', 'pressure', 'paper-moon', 'carousel']);
   for (const preset of V4_PRESETS) assert.equal(preset.song.master.targetLufs, undefined);
   for (const p of STUDIO_PRESETS) {
     const { song, stats } = check(JSON.parse(JSON.stringify(p.song)));
@@ -29,7 +30,7 @@ test('ACID310 demos round-trip as editable scores and leave v4 source masters un
   }
 });
 
-test('D/E/F contain section changes, expressive dynamics, playable ranges and time for tails', () => {
+test('Studio pieces contain section changes, expressive dynamics, playable ranges and time for tails', () => {
   for (const p of STUDIO_PRESETS.slice(3)) {
     const { song, stats } = check(p.song);
     assert.ok(stats.dynamicVariety > .4);

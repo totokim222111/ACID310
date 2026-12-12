@@ -204,7 +204,7 @@ async function readScore(args) {
   } : null;
   if (summary && imported?.files) summary.embedded_clip_ids = [...imported.files.keys()];
   return { song, projectFiles: imported?.files, diagnostics: { valid, errors, warnings: [...(imported?.warnings ?? []), ...warnings],
-    summary, feedback_prompt: valid ? '' : buildFeedbackPrompt((args.edit_text ?? raw).slice(0, 16000), result) } };
+    summary, feedback_prompt: valid ? '' : buildFeedbackPrompt(args.edit_text ?? raw, result) } };
 }
 
 // For score-only jobs no Python installation, audio files or browser are needed.

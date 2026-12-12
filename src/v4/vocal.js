@@ -1,5 +1,6 @@
 // Offline guide singer. All oscillators and vocal-tract responses are synthesized
 // here. No recorded voice, phoneme database, model weights or network access.
+import { hallBus } from './hall.js';
 import { mixStereoTrack } from './vocal-mixer.js';
 import { isTrackAudible } from './v4-compiler.js';
 export { exportUstx } from './vocal-ustx.js';
@@ -175,6 +176,7 @@ function synthesize(track, lane, rate, samples) {
 
 export function renderVocals(song, timeline, sampleRate = 48000, takes) {
   let stereo = null, scratch;
+  const hall=hallBus(song.reverb,sampleRate);
   for (const track of song.tracks) {
     if (track.engine !== 'vocal' || !isTrackAudible(song, track)) continue;
     const lane = timeline.tracks.find(t => t.id === track.id);
@@ -187,7 +189,8 @@ export function renderVocals(song, timeline, sampleRate = 48000, takes) {
     const sung=takes?.get(track.id);
     if (sung) scratch.set(sung.subarray(0,scratch.length));
     else synthesize(track, lane, sampleRate, scratch);
-    mixStereoTrack([scratch], stereo, track, lane, song, timeline, sampleRate);
+    mixStereoTrack([scratch], stereo, track, lane, song, timeline, sampleRate,hall);
   }
+  hall?.finish(stereo);
   return stereo;
 }

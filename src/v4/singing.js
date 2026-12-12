@@ -1,6 +1,9 @@
-// The two dry performances are pre-rendered from sample D. Use them only if
+// Dry performances for the included scores may be reused only if
 // every sung event and singer setting is identical. The mixer stays editable.
 export const takes=new Map([
+  ['aff872070c0745107551c2715944e5558b0a71bfaad07e268ec690d13336a47b','folded-moon'],
+  ['7e02b6cbce0fdba1962dfed13046c72ff1f87d6a7cfc3f353b2b90381e790466','folded-harmony'],
+  ['abd05b95df5cb44446300273612b9de17b3b6ddde521bb971a6faf75a0207189','shallows-mist'],
   ['aa8c59f046f82ba13707c5684d18ee65a4792925c368eaa628ba55f2b20777d4','blue-lead'],
   ['d3c378e9dab550fc38925edebbf9b2d9c7e5846f8573a6288f993e2bdee3f511','blue-harmony'],
 ]);

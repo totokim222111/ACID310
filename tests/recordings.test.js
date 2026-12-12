@@ -19,7 +19,10 @@ test('all mapped zones fit their actual Ogg Opus duration and use known trims',(
   const map=JSON.parse(asset('index.json'));
   const files=new Map();
   assert.equal(Object.values(map).flat().length,308);
-  assert.equal(recordedPresets.length,18);
+  assert.equal(recordedPresets.length,24);
+  const extra=JSON.parse(asset('session-1.json'));
+  assert.equal(Object.values(extra).flat().length,542);
+  Object.assign(map,extra);
   for(const preset of recordedPresets)assert.ok(Number.isFinite(recordingTrim[preset]));
   for(const [pitch,layer,rr,key,offset,len] of Object.values(map).flat()){
     assert.ok(pitch>=0 && pitch<=127 && layer>0 && rr>0);
@@ -32,7 +35,7 @@ test('all mapped zones fit their actual Ogg Opus duration and use known trims',(
     }
     assert.ok(offset>=0 && len>0 && offset+len<=files.get(key),key);
   }
-  assert.equal(files.size,16);
+  assert.equal(files.size,24);
   assert.equal(new Set(map.piano.map(row=>row[0])).size,21);
   assert.equal(new Set(map.piano.map(row=>row[1])).size,3);
 });
@@ -81,6 +84,22 @@ test('a take survives a fader change but cannot be used for changed words, pitch
   assert.deepEqual(fallback.singers,['guide']);
   assert.equal(fallback.pcm.size,0);
   await assert.rejects(prepareVocals(song,timeline,48000,{singer:'chiaki'}),/setup:vocal/);
+});
+
+test('every new public vocal performance is matched only by its normalized notes',async()=>{
+  for (const id of ['shallows','paper-moon']) {
+    const song=normalize(STUDIO_PRESETS.find(p=>p.id===id).song);
+    const timeline=compileToTimeline(song);
+    for(const t of song.tracks.filter(t=>t.engine==='vocal')){
+      const data=performanceInput(t,timeline.tracks.find(l=>l.id===t.id),timeline.durationSec);
+      const key=await takeKey(data);
+      assert.ok(takes.has(key),key);
+      const file=asset(takes.get(key)+'.ogg');
+      assert.equal(file.toString('ascii',0,4),'OggS');
+      data.notes[0][2]++;
+      assert.equal(takes.has(await takeKey(data)),false);
+    }
+  }
 });
 
 test('a general song prompt demonstrates playable acoustic parts without copying the electronic template',()=>{

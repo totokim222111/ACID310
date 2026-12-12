@@ -27,7 +27,7 @@ export const DRUM_KITS = {
 };
 
 export const OPENDAW_INSTRUMENTS = {
-  drumkit: { device: 'Playfield', role: '전자 드럼', params: { kitStyle: oneOf(Object.keys(DRUM_KITS)) } },
+  drumkit: { device: 'Playfield', role: '전자 드럼', params: { kitStyle: oneOf(Object.keys(DRUM_KITS)), tightness:unit(0) } },
   acid303: { device: 'Cubed', role: '모노 애시드 베이스/리드', params: {
     waveform: oneOf(['saw', 'square']), cutoff: unit(.35), resonance: unit(.7),
     envMod: unit(.78), decay: unit(.45), accent: unit(.86), drive: unit(0),
@@ -172,7 +172,7 @@ export const TRACK_PARAMS = {
   volume: number(-48, 6, -8), mute: oneOf([false, true]), solo: oneOf([false, true]), pan: number(-1, 1, 0), reverbSend: unit(0), delaySend: unit(0),
   chorusSend: unit(0), drive: unit(0), sidechain: unit(0), filterCutoff: unit(1), filterResonance: unit(0),
 };
-export const REVERB_PARAMS = { decay: unit(.62), damping: unit(.36), gain: number(-24, 0, -5) };
+export const REVERB_PARAMS = { space:oneOf(['room','hall']), decay: unit(.62), damping: unit(.36), gain: number(-24, 0, -5) };
 export const DELAY_PARAMS = { beats: { values: [.25, .5, .75, 1, 1.5, 2], default: .75 }, feedback: unit(.36), gain: number(-24, 0, -7) };
 export const VOICE_PARAMS = { vibrato: unit(.32), breath: unit(.15), tone: unit(.48) };
 export const HUMANIZE_PARAMS = { timingMs: number(0, 30, 0), velocity: number(0, .2, 0), seed: number(0, 65535, 1) };

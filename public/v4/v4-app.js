@@ -160,7 +160,7 @@ function openSong(input, { play=false, render=false, save=false, clips }={}) {
         if (matchMedia('(max-width:860px)').matches) $('listen').scrollIntoView();
       }
     }
-    else if (render) audio.render();
+    else if (render) audio.render(true);
     if (save) saveProject(false).catch(warn);
     return true;
   } catch (err) {
@@ -600,7 +600,8 @@ async function init() {
     state.installed=Boolean(cfg?.singer);
     if (cfg?.staticMode) document.querySelectorAll('[data-node-only]').forEach(el=>{el.hidden=true;});
   }).catch(()=>{});
-  const first = STUDIO_PRESETS.find(p=>p.id==='sample-d') ?? STUDIO_PRESETS[0];
+  const name = new URLSearchParams(location.search).get('song');
+  const first = STUDIO_PRESETS.find(p=>p.id===name) ?? STUDIO_PRESETS.find(p=>p.id==='letters');
   openSong(first.song,{render:true});
 }
 init().catch(warn);

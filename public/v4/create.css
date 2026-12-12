@@ -111,23 +111,9 @@ body[data-page="create"]>:is(header,main,.transport,footer),body[data-page="edit
 #listen>section {width:min(100%,1280px,131dvh); margin-inline:auto; flex-shrink:0}
 #home .hero {position:relative; isolation:isolate; border-radius:20px; background:#222332; overflow:hidden; min-height:289px; height:clamp(290px,34dvh,450px); display:flex; align-items:center}
 #backdrop {z-index:-2; position:absolute; inset:0}
-.art {background:#343447 url('/v4/art/sleeves.webp') no-repeat; background-size:302% 202%}
-.art[data-art=d] {background-image:url('/v4/art/signal.webp'); background-size:cover; background-position:96% center}
-.art[data-art=e] {background-position:0 0}
-.art[data-art=f] {background-position:50% 0}
-.art[data-art=a] {background-position:100% 0}
-.art[data-art=b] {background-position:0 100%}
-.art[data-art=c] {background-position:50% 100%}
-.art[data-art=snow] {background-position:100% 100%}
-#backdrop[data-art=d] {background-position:70% 31%}
-#backdrop:not([data-art=d]) {inset:0 0 0 auto; aspect-ratio:1; height:155%; top:-24%; mask-image:linear-gradient(90deg,transparent 0%,#000 39%)}
+.art {background:#242529 no-repeat; background-size:303% 202%}
+#backdrop {inset:0 0 0 auto; aspect-ratio:1; height:155%; top:-24%; mask-image:linear-gradient(90deg,transparent 0%,#000 39%)}
 #home .hero:after {content:''; position:absolute; inset:0; pointer-events:none; z-index:-1; background:linear-gradient(90deg,#080913c9 0%,#090b1690 31%,#0b0b1800 68%),linear-gradient(0deg,#100f1957,transparent 55%); border-radius:inherit; box-shadow:inset 0 0 0 1px #ffffff0a}
-#home .hero:has([data-art=e]) {background:#101c35}
-#home .hero:has([data-art=f]) {background:#60250f}
-#home .hero:has([data-art=a]) {background:#381930}
-#home .hero:has([data-art=b]) {background:#190a49}
-#home .hero:has([data-art=c]) {background:#45071c}
-#home .hero:has([data-art=snow]) {background:#353947}
 #home .songInfo {padding:26px 4.7%; min-width:0; width:70%}
 #home .eyebrow {font-size:15px; font-weight:630; color:white; gap:8px}
 #home .eyebrow svg {stroke-width:2.6; width:17px; height:17px}
@@ -295,7 +281,6 @@ body[data-page="create"]>:is(header,main,.transport,footer),body[data-page="edit
   #home nav {gap:23px}
   #home .actions button {padding:7px}
   #home .hero {max-height:32vw}
-  #backdrop[data-art=d] {background-position:72% center}
   #home .heroActions {gap:7px}
   #home .heroActions button {font-size:14px; padding-inline:14px}
   #home .hint {font-size:12.5px}
@@ -321,7 +306,6 @@ body[data-page="create"]>:is(header,main,.transport,footer),body[data-page="edit
   #home #nowMeta {font-size:14px}
   #home #vocals {font-size:13px}
   #home #parts button {font-size:12px}
-  #home #backdrop[data-art=d] {background-position:76% center}
 }
 @media(min-width:861px) and (max-height:754px) {
   #home {--nav-h:54px; --dock-h:64px}
@@ -418,7 +402,6 @@ body[data-page="create"]>:is(header,main,.transport,footer),body[data-page="edit
   #home .import button {min-height:40px; font-size:14px}
   #home .small-actions button {font-size:12.5px; padding:5px 7px}
   #home .hero {min-height:235px; border-radius:15px}
-  #home #backdrop[data-art=d] {background-position:73% center}
   #home .hero:after {background:linear-gradient(90deg,#0a0d1acc,transparent 95%),linear-gradient(0deg,#0707118f,transparent 65%)}
   #home .songInfo {padding:20px; width:100%}
   #home #nowTitle {font-size:34px; max-width:85%; letter-spacing:-1px}

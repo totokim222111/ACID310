@@ -1,4 +1,5 @@
 import { limitStereo, measureStereoMetrics } from './v4-wav.js';
+import { hallBus } from './hall.js';
 import { mixStereoTrack } from './vocal-mixer.js';
 
 const amp = db => 10 ** (db / 20);
@@ -7,6 +8,7 @@ const pair = n => [new Float32Array(n), new Float32Array(n)];
 export function renderAudioClips(song, timeline, clips, sampleRate) {
   const frames = Math.ceil(timeline.durationSec * sampleRate);
   let bus = null;
+  const hall=hallBus(song.reverb,sampleRate);
   for (const track of song.tracks) {
     if (track.engine !== 'audio') continue;
     const source = clips?.get(track.clipId);
@@ -31,8 +33,9 @@ export function renderAudioClips(song, timeline, clips, sampleRate) {
       return out;
     });
     bus ??= pair(frames);
-    mixStereoTrack(channels, bus, track, timeline.tracks.find(l => l.id === track.id), song, timeline, sampleRate);
+    mixStereoTrack(channels, bus, track, timeline.tracks.find(l => l.id === track.id), song, timeline, sampleRate,hall);
   }
+  hall?.finish(bus);
   return bus;
 }
 

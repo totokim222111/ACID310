@@ -293,6 +293,13 @@ function addUnit(project, track, lane, timeline, aux, bank, mapping, legacy) {
     const kit = DRUM_KITS[track.params.kitStyle];
     for (const [id, pad] of Object.entries(DRUMS)) {
       const params = { ...pad.params, ...kit[id] };
+      const tight=track.params.tightness;
+      if (tight) {
+        // Shorten tails without moving transients or changing the MIDI gate.
+        if (params.decay) params.decay*=1-tight*(id==='bd'?.62:id==='sd'?.42:.25);
+        if (params.rumble) params.rumble*=1-.88*tight;
+        if (params.wireDecay) params.wireDecay*=1-.53*tight;
+      }
       params.volume += track.padDb?.[pad.note] ?? 0;
       unit.instrument.addPad(pad.device, params, { note: pad.note, exclude: Boolean(pad.choke) });
     }

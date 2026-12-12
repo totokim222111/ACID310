@@ -60,7 +60,7 @@ function chorus(rate, speed, phase) {
 
 // Mono uses constant power, stereo retains the original channel levels at
 // center. Returns are added to the caller's bus. No normalization/limiter here.
-export function mixStereoTrack(source, output, track, lane, song, timeline, sampleRate = 48000) {
+export function mixStereoTrack(source, output, track, lane, song, timeline, sampleRate = 48000, hall = null) {
   const [left, right] = output;
   const [a, b] = source;
   if (a.length !== left.length || left.length !== right.length || (b && b.length !== left.length)) {
@@ -77,7 +77,9 @@ export function mixStereoTrack(source, output, track, lane, song, timeline, samp
   const resonance = automation(lane, 'resonance', track.filterResonance ?? 0);
   const filtered = (track.filterCutoff ?? 1) < 1 || track.filterResonance || automated.has('cutoff') || automated.has('resonance');
   const filterL = lowpass(), filterR = lowpass();
-  const reverb = (track.reverbSend || automated.has('reverbSend')) && room(sampleRate, song.reverb);
+  const wet = track.reverbSend || automated.has('reverbSend');
+  const hallInput = wet && hall?.send(a.length);
+  const reverb = wet && !hallInput && room(sampleRate, song.reverb);
   const reverbSend = automation(lane, 'reverbSend', track.reverbSend ?? 0);
   const delaySend = automation(lane, 'delaySend', track.delaySend ?? 0);
   const delayFrames = Math.round((song.delay?.beats ?? .75) * sampleRate * 60 / song.bpm);
@@ -142,7 +144,11 @@ export function mixStereoTrack(source, output, track, lane, song, timeline, samp
         delay[offset] = x * send + dr * feedback;
         delay[offset + 1] = y * send + dl * feedback;
       }
-      if (reverb) {
+      if (hallInput) {
+        const send = reverbSend(i / sampleRate);
+        hallInput[0][i]+=x*send;
+        hallInput[1][i]+=y*send;
+      } else if (reverb) {
         const send = reverbSend(i / sampleRate);
         reverb(i, x * send, y * send, left, right);
       }

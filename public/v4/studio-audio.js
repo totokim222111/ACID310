@@ -1,3 +1,4 @@
+import { loadPrint } from './prints.js';
 import { splitPerformance } from '/v4-core/recordings.js';
 import { isDrumTrack, SF2_PRESETS } from '/v4-core/v4-catalog.js';
 import { validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
@@ -70,7 +71,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     }
     return output;
   }
-  let pending, bankLoading, bankReady = false;
+  let pending, bankLoading, bankReady = false, customBank = false;
   let preview, previewCache;
   let generation = 0, controller;
   let playTicket = 0;
@@ -168,7 +169,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     generation++;
     controller?.abort();
     pending = previewCache = null;
-    s.monitorVocal = false;
+    s.monitorVocal = s.monitorPending = false;
     buffer = overview = s.render = null;
     $('lufs').textContent = '— LUFS';
     $('peak').textContent = '— dBFS';
@@ -191,7 +192,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     if (file) loadCustomSoundfont(await file.arrayBuffer(),file.name);
     else loadCustomSoundfont(null);
     s.bankName = file?.name ?? 'GeneralUser-GS.sf2';
-    bankReady = Boolean(file);
+    customBank = bankReady = Boolean(file);
     invalidate();
   }
   function previewButtons(text) {
@@ -249,12 +250,18 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       onError(error);
     }
   }
-  async function run(version) {
+  async function run(version,quick) {
     status('오디오 준비 중…',0);
-    await ensureBank(version);
+    const request = controller = new AbortController();
+    let res;
+    if (quick && !customBank && s.singer==='auto') {
+      try { res=await loadPrint(s.song,request.signal); }
+      catch { /* Cache / codec failure falls back to the editable engine. */ }
+      if(generation!==version)return;
+    }
+    if(!res) await ensureBank(version);
     if (generation!==version) return;
-    controller = new AbortController();
-    const res = await renderV4Song(s.song, {
+    res ??= await renderV4Song(s.song, {
       singer:s.singer,installed:s.installed,signal:controller.signal,
       sampleRate:48000,audioClips:s.audioClips,
       onProgress:(value,stage)=>{
@@ -264,6 +271,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
       },
     });
     if (generation!==version) return;
+    buffer = null;
     s.render = res;
     const { lufs,peakDbfs,truePeakDbtp } = res.metrics;
     const meter = v => Number.isFinite(v) ? v.toFixed(1) : '−∞';
@@ -279,11 +287,15 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     onReady(res);
     return res;
   }
-  function render() {
-    if (s.render) return Promise.resolve(s.render);
+  function render(quick=false) {
+    if (s.render && (quick||!s.render.quick)) return Promise.resolve(s.render);
+    if(pending&&!quick) {
+      const ticket=generation;
+      return pending.then(res=>generation!==ticket?undefined:res?.quick?render(false):res);
+    }
     if (!pending) {
       const version = generation;
-      pending = run(version).catch(error=>{
+      pending = run(version,quick).catch(error=>{
         if (generation===version) onError(error);
       }).finally(()=>{
         if (generation===version) { pending=null; controls(); }
@@ -298,7 +310,7 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     const ticket = playTicket;
     try {
       ctx ??= new AudioContext({sampleRate:48000});
-      const [res] = await Promise.all([render(),ctx.resume()]);
+      const [res] = await Promise.all([render(true),ctx.resume()]);
       if (!res || ticket!==playTicket) return;
       if (!buffer) {
         const solo=s.monitorVocal && res.vocalStem;
@@ -333,7 +345,18 @@ export function createAudio(s, { status, position, onReady, onError, onControls 
     } catch (err) { stop(false); onError(err); }
   }
   // Toggle the monitor without editing the project or its exported mix.
-  function monitor() {
+  async function monitor() {
+    if(s.monitorPending)return;
+    if(s.render?.quick) {
+      const ticket=generation;
+      s.monitorPending=true;
+      controls();
+      await render(false);
+      if(ticket!==generation)return;
+      s.monitorPending=false;
+      controls();
+      if(document.body.dataset.page!=='create')return;
+    }
     if (!s.render?.vocalStem) return;
     s.monitorVocal=!s.monitorVocal;
     buffer=null;

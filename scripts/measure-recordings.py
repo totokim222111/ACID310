@@ -1,5 +1,6 @@
 """Compare the captured and GeneralUser articulations of a reference and a second phrase."""
 import json
+import sys
 from pathlib import Path
 import runpy
 import subprocess
@@ -18,12 +19,21 @@ try:
         page = browser.new_page()
         page.goto(origin + 'v4/test-harness.html')
         for name, track, root in base['fixtures'](catalog):
-            if name not in names:
+            if name not in names or (len(sys.argv)>1 and name not in sys.argv[1:]):
                 continue
             readings = {}
-            for score, check in [('reference', False), ('alternate', True)]:
+            versions = [('reference', False), ('alternate', True)]
+            if not catalog['SF2_PRESETS'].get(name, {}).get('drum'):
+                versions.append(('short', True))
+            for score, check in versions:
                 for sampled in [False, True]:
                     job = base['song'](catalog, track, root, 'balanced', check)
+                    if score == 'short':
+                        # Staccato 16ths / octaves exercise duration switching.
+                        job[0]['patterns']['a']['tracks']['probe'] = [
+                            dict(step=i * 2, notes=[root + [0, 12, 7, 5][i % 4]],
+                                 vel=[.87, .62, .78, .5][i % 4], len=.9 if i % 3 else 1.25)
+                            for i in range(16)]
                     job[0]['master']['recordings'] = sampled
                     readings[score + ('_recorded' if sampled else '_gs')] = page.evaluate(base['PROBE'], job)
             print(json.dumps({'preset': name, **readings}), flush=True)

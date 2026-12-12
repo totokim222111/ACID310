@@ -1,3 +1,4 @@
+import {letters,shallows,pressure,paperMoon,carousel} from './session-scores.js';
 import { sampleD, sampleE, sampleF } from './arrangements.js';
 
 const od = (id, instrument, volume, params = {}, mix = {}) => ({ id, engine: 'opendaw', instrument, volume, params, ...mix });
@@ -322,6 +323,21 @@ export const STUDIO_PRESETS = [
     song,
   })),
 ].map((entry, i) => ({ ...entry, genre: genres[i], label: entry.badge + ' · ' + genres[i] }));
+
+// Keep the previous identifiers and order for clients with saved references.
+export const SESSIONS = [
+  ['letters','재즈 힙합',letters],
+  ['shallows','발레아릭 트랜스',shallows],
+  ['pressure','빅비트',pressure],
+  ['paper-moon','보컬 신스',paperMoon],
+  ['carousel','유로 디스코',carousel],
+].map(([id,genre,build])=>{
+  const song=build();
+  const {title,bpm,key,scale}=song;
+  return {id,title,genre,label:title+' · '+genre,badge:genre,bpm,key,scale,
+    bars:song.arrangement.reduce((n,p)=>n+p.bars,0),song};
+});
+STUDIO_PRESETS.push(...SESSIONS);
 
 export function getV4Preset(id) {
   return STUDIO_PRESETS.find((preset) => preset.id === id);

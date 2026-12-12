@@ -1,11 +1,12 @@
 import { $, esc, icon } from './studio-ui.js';
-import { artFor } from './covers.js';
-import { STUDIO_PRESETS } from '/v4-core/v4-presets.js';
+import { artFor, genreOf, paintCover } from './covers.js';
+import { SESSIONS, STUDIO_PRESETS } from '/v4-core/v4-presets.js';
 
 const demos = ['d','e','f','a','b','c'].map(id => {
   const {title,genre,song} = STUDIO_PRESETS.find(p=>p.id==='sample-'+id);
   return {id,title,genre,song};
 });
+demos.unshift(...SESSIONS);
 demos.push({id:'snow',title:'첫눈의 역',genre:'앰비언트'});
 // Follow the first audible melody. A tie sustains the previous syllable.
 export function lyricLines(s) {
@@ -145,7 +146,7 @@ export function createHome(s,{audio,openSong,editor,dialog,warn}) {
     $('heroPlay').innerHTML=glyph+label;
     $('homeLoop').setAttribute('aria-pressed',s.loop||s.loopSection!==null);
     $('soloVocal').setAttribute('aria-pressed',Boolean(s.monitorVocal));
-    $('soloVocal').disabled=!s.render?.vocalStem;
+    $('soloVocal').disabled=(!s.render?.vocalStem&&!s.render?.quick)||s.monitorPending;
     if(!s.render) waveform=null;
   }
   let lastVolume=100;
@@ -174,11 +175,11 @@ export function createHome(s,{audio,openSong,editor,dialog,warn}) {
     $('showLyrics').hidden=!lines.length;
     current=demos.findIndex(d=>d.title===song.title);
     const demo=demos[current];
-    $('backdrop').dataset.art=$('cover').dataset.art=artFor(song,demo);
+    for(const id of ['backdrop','cover']) paintCover($(id),artFor(song,demo));
     drawParts();
     $('scoreInfo').textContent=s.timeline.totalBars+'마디 · '+song.tracks.length+'트랙';
     $('examples').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',current===i));
-    $('genre').textContent=demo?.genre??'내 작업';
+    $('genre').textContent=demo?.genre??genreOf(song).name;
     $('jumpSong').setAttribute('aria-label',song.title+' · 현재 곡 보기');
     $('trackName').textContent=$('nowTitle').textContent=$('nowTitle').title=$('revTargetBadge').textContent=song.title;
     $('nowMeta').textContent=song.bpm+' BPM  ·  '+song.key+' '+song.scale+'  ·  '+s.timeline.totalBars+'마디';
@@ -225,10 +226,13 @@ export function createHome(s,{audio,openSong,editor,dialog,warn}) {
   }
   const gallery=$('examples');
   gallery.innerHTML=demos.map(d=>`<button data-demo="${d.id}" title="${esc(d.title)}" aria-label="${esc(d.title)} 듣기">
-    <span class="art" data-art="${d.id}" aria-hidden="true"><span class="playBadge">${icon('play')}</span><span class="onAir">${icon('equalizer')}</span></span>
+    <span class="art" aria-hidden="true"><span class="playBadge">${icon('play')}</span><span class="onAir">${icon('equalizer')}</span></span>
     <strong>${esc(d.title)}</strong><small>${esc(d.genre)}</small>
   </button>`).join('');
-  gallery.querySelectorAll('button').forEach((b,i)=>{ b.onclick=()=>choose(i); });
+  gallery.querySelectorAll('button').forEach((b,i)=>{
+    paintCover(b.querySelector('.art'),artFor(demos[i].song,demos[i]));
+    b.onclick=()=>choose(i);
+  });
   $('libraryCount').textContent=demos.length+'곡';
   function galleryEdges() {
     $('galleryBack').disabled=gallery.scrollLeft<=1;
@@ -322,7 +326,7 @@ export function createHome(s,{audio,openSong,editor,dialog,warn}) {
       <select id="singerChoice" aria-label="가수">
         <option value="auto">자동</option><option value="chiaki" ${s.installed?'':'disabled'}>CHiAKi · 새로 합성</option><option value="guide">가이드 보컬</option>
       </select><button id="setSinger" class="accent">적용하고 듣기</button></div>
-      <p>자동 모드는 〈파란 신호〉의 가창을 불러옵니다. 음표나 가사를 바꾸면 ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
+      <p>자동 모드는 〈달을 접어〉, 〈물빛이 걷힐 때〉, 〈파란 신호〉에 녹음된 가창을 불러옵니다. 음표나 가사를 바꾸면 ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
       <p>CHiAKi로 만든 곡을 공개할 때는 Vocal: CHiAKi (DiffSinger)를 표기하세요.</p>`);
     $('singerChoice').value=s.singer;
     $('setSinger').onclick=()=>{

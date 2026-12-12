@@ -2,6 +2,10 @@
 
 작곡 요청문, 악기 검색, 악보 검증, MIDI 가져오기와 JSON·MIDI·USTX만 내보내는 작업은 Node.js 22 이상으로 실행할 수 있다. 오디오와 openDAW 프로젝트를 만들 때만 Python 3.10 이상과 Playwright, Chromium이 필요하다. 웹과 같은 소스 트리의 렌더러를 사용한다. 정적 사이트 배포나 온라인 계정은 필요 없다.
 
+## 세션 열기
+
+`acid310_spec`에 `{"mode":"preset","preset_id":"pressure"}`를 보내면 〈과부하〉의 악보를 받는다. 다른 세션 ID는 `letters`, `shallows`, `paper-moon`, `carousel`이다. `acid310_render`에도 같은 `preset_id`를 지정할 수 있다. 가창은 [로컬 가수](vocals.md)를 설정해 새로 합성할 수 있다.
+
 ## 구간 수정
 
 `acid310_spec`의 작곡 요청은 웹과 같은 간결한 악보 형식을 기본으로 쓴다. `compact:false`로 전체 규격을 받을 수 있다. 기존 곡에서 구간만 바꾸는 예를 보자.
@@ -80,7 +84,7 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 | `acid310_render` | 마스터·악보·스템을 파일로 내보낸다. `analyze:true`면 엔진과 곡 구간별 음량·좌우 균형을 측정한다. |
 | `acid310_stems` | `mode:"bus"`로 엔진별 파일, `mode:"track"`으로 트랙별 파일을 만든다. 후자는 `track_ids`로 대상을 좁힐 수 있다. |
 
-엔진은 `opendaw`, `sf2`, `studio`, `vocal`, `audio` 다섯 가지다. `acid310_catalog`에 `{"engine":"studio"}`를 보내면 ACID310 전용 악기 9종을 조회할 수 있다. 예를 들어 `{"id":"felt","engine":"studio","preset":"felt_piano"}`는 펠트 피아노 트랙이다.
+엔진은 `opendaw`, `sf2`, `studio`, `vocal`, `audio` 다섯 가지다. `acid310_catalog`에 `{"engine":"studio"}`를 보내면 ACID310 전용 악기 11종을 조회할 수 있다. 예를 들어 `{"id":"felt","engine":"studio","preset":"felt_piano"}`는 펠트 피아노 트랙이다.
 
 검증·렌더·스템 추출에는 `json_text`, `json_path`, `project_path`, `midi_path`, `preset_id` 중 하나를 넣는다. `json_text`는 마크다운 안의 악보도 인식한다. JSON·MIDI 입력 한도는 파일당 16 MiB다. MIDI 변환 시 `warnings`를 확인한다.
 

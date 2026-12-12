@@ -1,9 +1,12 @@
 // ACID310 original instruments. Oscillators, resonator modes and excitation
 // signals are generated locally. MIDI programs describe portable substitutes.
+import { hallBus } from './hall.js';
 import { mixStereoTrack } from './vocal-mixer.js';
 import { isTrackAudible } from './v4-compiler.js';
 
 export const STUDIO_INSTRUMENTS = {
+  horizon_saw: { koName:'호라이즌 쏘', program:81, range:[36,91], tips:'일곱 겹 디튠 리드. 짧은 단선율과 느린 필터 스윕을 섞고 패드로 쓰면 음량을 낮춰 사용' },
+  tidal_air: { koName:'파도와 스윕', program:122, range:[36,84], tips:'낮은 음은 파도, MIDI 60 이상은 상승 스윕. 1~4마디 길게 잡고 절정 직전에 끊기' },
   reese_bass: { koName:'리스 베이스', program:38, range:[28,64], tips:'저음은 모노로 유지하고 중역의 디튠을 퍼즈와 함께 사용' },
   tide_pluck: { koName:'글라스 플럭', program:98, range:[48,91], tips:'트랜스 엇박 분산화음에 점8분 딜레이를 얹어 사용' },
   wah_clav: { koName:'와 클라비넷', program:7, range:[40,84], tips:'강세에 따라 밝아지는 뮤트 커팅과 짧은 싱코페이션' },
@@ -19,7 +22,8 @@ const TAU = 2 * Math.PI;
 const clamp = x => Math.min(1, Math.max(0, x));
 const smooth = x => x * x * (3 - 2 * x);
 const tuning = {
-  reese_bass:[.177,.003,.086], tide_pluck:[.252,.0016,.29], wah_clav:[.192,.001,.09],
+  horizon_saw:[.221,.016,.36], tidal_air:[.565,.029,.46],
+  reese_bass:[.177,.003,.086], tide_pluck:[.281,.0021,.17], wah_clav:[.192,.001,.09],
   // gain, attack in seconds, release length in seconds
   felt_piano: [.25, .004, .28], prism_pad: [.191, .29, 1.25],
   velvet_sub: [.23, .007, .085], air_choir: [.189, .155, .78],
@@ -184,11 +188,13 @@ function sustain(x, y, n, preset, hz, velocity, rate, seed, tables) {
 // cancel selected harmonics. The pluck's faster treble decay follows touch.
 function stringVoice(x,y,n,preset,hz,vel,rate,seed) {
   const bass=preset==='reese_bass', clav=preset==='wah_clav';
+  // A held key keeps the resonator open, while short arpeggios damp quickly.
+  const sustainTime=.42+1.48*smooth(clamp((n/rate-.37)/1.08));
   const partials=Math.min(bass?30:18, Math.floor(.43*rate/hz));
   for (let h=1; h<=partials; h++) {
     const split=(bass ? h*hz>135 && h>1 : h<5);
     const ratio=clav ? 1 : bass ? 1 : Math.sqrt(1+.00029*h*h);
-    const lifetime=bass ? 7/(1+h*.12) : (clav ? 3.4 : 2.15)*(1+.52*vel)/h**.85;
+    const lifetime=bass ? 7/(1+h*.12) : (clav ? 3.4 : sustainTime)*(1+.52*vel)/h**(clav?.85:.65);
     const pickup=clav ? Math.sin(h*.37)*Math.sin(h*1.17)*2.08 : 1;
     const level=pickup*(h===1?1:Math.pow(vel,.55)*(bass?.9:1.1)/h**(clav?.74:.94));
     for (const dir of (split ? [-1,1] : [0])) {
@@ -223,6 +229,68 @@ function stringVoice(x,y,n,preset,hz,vel,rate,seed) {
   }
 }
 
+// Seven drifting saws, spread symmetrically with a strong mono center.
+// PolyBLEP smooths the saw reset before the two-pole, touch-sensitive filter.
+function horizon(x,y,n,hz,vel,rate,seed) {
+  const spread=[0,-5.1,4.6,-11.8,12.2,-21.5,20.7];
+  for(let k=0;k<spread.length;k++) {
+    seed=(Math.imul(seed,1664525)+1013904223)|0;
+    const pan=k===0?0:(k%2===0?1:-1)*(.34+.087*k);
+    const level=k===0?.69:k<3?.41:k<5?.34:.245;
+    const l=level*(1-pan), r=level*(1+pan);
+    const delta=hz*2**(spread[k]/1200)/rate;
+    let phase=k? (seed>>>0)/4294967296:.46;
+    let lfo=phase*SIZE;
+    const modulation=SIZE*(.21+.061*k)/rate;
+    for(let i=0;i<n;i++) {
+      const step=delta*(1+.0013*read(sine,lfo));
+      let v=2*phase-1;
+      if (phase<step) v+=(phase/step-1)**2;
+      else if (phase>1-step) v-=((phase-1)/step+1)**2;
+      x[i]+=v*l; y[i]+=v*r;
+      phase+=step; if(phase>=1)phase-=1;
+      lfo+=modulation; if(lfo>=SIZE)lfo-=SIZE;
+    }
+  }
+  const freq=Math.min(.41*rate,hz*3.9+600+vel*3150);
+  const bright=1-Math.exp(-TAU*freq/rate);
+  const dark=1-Math.exp(-TAU*Math.min(.4*rate,hz*2.9+340+vel*1100)/rate);
+  const damp=Math.exp(-1/(rate*.19));
+  for (const ch of [x,y]) {
+    let a=0,b=0,w=bright;
+    for(let i=0;i<n;i++) {
+      a+=w*(ch[i]-a);b+=w*(a-b);
+      ch[i]=b;
+      w=dark+damp*(w-dark);
+    }
+  }
+}
+
+// Pitched noise control. Below C4 each note swells and falls like surf,
+// C4 and up opens the band until the end of the note. No sampled ambience.
+function air(x,y,n,pitch,vel,rate,held,seed) {
+  const up=pitch>=60;
+  const hp=1-Math.exp(-TAU*(up?640:120)/rate);
+  const limit=Math.min(rate*.415,(up?6400:1960)*2**((pitch-(up?60:45))/30));
+  for(const ch of [x,y]){
+    let low=0,band=0,bloom=0,swell=0,coeff=0;
+    for(let i=0;i<n;i++) {
+      if((i&31)===0) {
+        const t=clamp(i/held);
+        swell=up ? .12+.88*smooth(t) : .1+.9*Math.sin(Math.PI*t)**1.6;
+        const freq=225+limit*(.1+.9*swell*swell)*(.69+.31*vel);
+        coeff=1-Math.exp(-TAU*freq/rate);
+      }
+      seed=(Math.imul(seed,1664525)+1013904223)|0;
+      const sample=seed/2147483648;
+      low+=hp*(sample-low);
+      band+=coeff*(sample-low-band);
+      bloom+=coeff*(band-bloom);
+      ch[i]=bloom*swell;
+    }
+  }
+}
+
 function play(track, notes, output, rate) {
   const preset = track.preset;
   const [level, attack, release] = tuning[preset];
@@ -249,14 +317,20 @@ function play(track, notes, output, rate) {
       y.fill(0, 0, n);
     }
     const seed = seedFor(track.id, note.pitch, start);
-    if (sustained) {
+    if (preset==='horizon_saw') horizon(x,y,n,hz,vel,rate,seed);
+    else if (preset==='tidal_air') air(x,y,n,note.pitch,vel,rate,held,seed);
+    else if (sustained) {
       if (!cache.has(note.pitch)) cache.set(note.pitch, spectra(preset, hz, rate));
       sustain(x, y, n, preset, hz, vel, rate, seed, cache.get(note.pitch));
     } else if (['reese_bass','wah_clav','tide_pluck'].includes(preset)) {
       stringVoice(x,y,n,preset,hz,vel,rate,seed);
     } else strike(x, y, n, preset, hz, vel, rate, seed);
 
-    const amount = level * vel ** (sustained ? 1.13 : 1.36);
+    // The lowest bass fundamentals sit below the meter's weighting knee.
+    // Bring their upper harmonics forward, especially in short gated notes.
+    const lift=preset==='reese_bass'?Math.min(1.58,1+Math.max(0,53-note.pitch)*.026):
+      preset==='tide_pluck'?Math.max(.72,1-Math.max(0,note.pitch-67)*.013):1;
+    const amount = lift * level * vel ** (sustained ? 1.13 : 1.36);
     const attackFrames = Math.max(2, Math.min(held * .8, rate * attack));
     const releaseFrames = Math.max(2, n - held, Math.min(n * .4, rate * .008));
     const tape = preset === 'tape_keys';
@@ -278,6 +352,7 @@ function play(track, notes, output, rate) {
 
 export function renderInstruments(song, timeline, sampleRate = 48000) {
   let stereo = null, scratch;
+  const hall=hallBus(song.reverb,sampleRate);
   for (const track of song.tracks) {
     if (track.engine !== 'studio' || !isTrackAudible(song, track)) continue;
     const lane = timeline.tracks.find(t => t.id === track.id);
@@ -289,7 +364,8 @@ export function renderInstruments(song, timeline, sampleRate = 48000) {
       scratch = [new Float32Array(frames), new Float32Array(frames)];
     } else for (const channel of scratch) channel.fill(0);
     play(track, lane.notes, scratch, sampleRate);
-    mixStereoTrack(scratch, stereo, track, lane, song, timeline, sampleRate);
+    mixStereoTrack(scratch, stereo, track, lane, song, timeline, sampleRate,hall);
   }
+  hall?.finish(stereo);
   return stereo;
 }

@@ -65,19 +65,29 @@ def pronounce(notes):
             parts.append(['-', 'i' if last[1] == 'eui'
                           else last[1].lstrip('wy'), last[2], last[3]])
             last[2] = '-'
+            last[3] = 0
             continue
         b = syllable(text)
-        if i and s-notes[i-1][1] < .095:
+        if i and s-notes[i-1][1] < .105:
             a = parts[-1]
             c = a[3]
             if c and c != 21 and b[0] == '-':
                 onset = CARRY[c]
                 if b[1] == 'i':
                     onset = {'d':'j','t':'ch'}.get(onset,onset)
-                a[2], b[0] = REMAIN.get(c,'-'), onset
+                # Before a vowel, final ㅎ drops out of ㄶ and ㅀ and the
+                # remaining nasal or liquid becomes the next onset (많아, 잃어).
+                if c in (6,15):
+                    a[2], b[0] = '-', 'n' if c==6 else 'r'
+                else:
+                    a[2], b[0] = REMAIN.get(c,'-'), onset
             elif c in (6,15,27) and b[0] in ('g','d','j','s'):
                 a[2] = REMAIN.get(c,'-')
                 b[0] = {'g':'k','d':'t','j':'ch','s':'ss'}[b[0]]
+            elif b[0] == 'h' and c in (5, 9, 11, 12, 13, 14, 18, 22, 23):
+                # 읽히다, 앉히다 and related clusters need the surviving
+                # consonant on the previous note before the aspirated onset.
+                a[2],b[0] = REMAIN.get(c,'-'),{5:'ch',9:'k',11:'p',12:'t',13:'t',14:'p',18:'t',22:'ch',23:'ch'}[c]
             elif b[0] == 'h' and a[2] in ('K','T','P'):
                 b[0] = {'K':'k','T':'t','P':'p'}[a[2]]
                 a[2] = '-'
@@ -206,20 +216,35 @@ class Singer:
             ph_midi=ints([m for ph,m,_,_ in words for l in ph]),spk_embed=self.speaker('dsdur',len(labels)))
         # Anchor vowels on the beat. Never let a predicted consonant steal the
         # preceding vowel, even in rapid passages or around a silence.
-        bounds=[]
+        # Plan incoming consonants before assigning the preceding coda.
+        # Otherwise a following stop can squeeze a final nasal down to 1 frame.
+        groups=[]
+        cursor=0
         for i,(ph,m,k,vi) in enumerate(words):
-            pr=pred[0,len(bounds):len(bounds)+len(ph)]
+            pr=pred[0,cursor:cursor+len(ph)]
+            cursor+=len(ph)
+            starts=[]
             if vi:
                 natural=np.maximum(pr[:vi],1)
-                limits=[8 if l in ('ko/w','ko/y') else 10 if l=='ko/r' else 14 for l in ph[:vi]]
-                weights=np.minimum(natural*.85,limits)
-                allowance=min(14,max(vi,int(wd[i-1]*(.72 if words[i-1][0]==['SP'] else .34))))
+                limits=[6 if l in ('ko/w','ko/y') else 7 if l=='ko/r' else 13 for l in ph[:vi]]
+                weights=np.minimum(natural*.88,limits)
+                silence=words[i-1][0]==['SP']
+                has_coda=len(words[i-1][0])>words[i-1][3]+1
+                portion=.70 if silence else .265 if has_coda else .36
+                allowance=min(14,max(vi,int(wd[i-1]*portion)))
                 ratio=min(1,allowance/weights.sum())
-                bounds.extend([k-max(vi-j,round(weights[j:].sum()*ratio)) for j in range(vi)])
-            bounds.append(k)
+                starts=[k-max(vi-j,round(weights[j:].sum()*ratio)) for j in range(vi)]
+            groups.append((starts+[k],pr))
+        bounds=[]
+        for i,(ph,m,k,vi) in enumerate(words):
+            starts,pr=groups[i]
+            bounds.extend(starts)
             if len(ph)>vi+1:
-                tail=max(2,min(12,round(wd[i]*.31),round(pr[-1]*1.14)))
-                bounds.append(k+max(1,wd[i]-tail))
+                free=(groups[i+1][0][0] if i+1<len(groups) else frames)-k
+                voiced=ph[-1] in ('ko/M','ko/N','ko/NG','ko/L')
+                tail=min(13 if voiced else 8,round(free*(.34 if voiced else .24)),
+                         max(3,round(pr[-1]*(1.28 if voiced else .98))))
+                bounds.append(k+max(1,free-max(2,tail)))
         for i in range(1,len(bounds)):
             bounds[i]=max(bounds[i],bounds[i-1]+1)
         if bounds[-1]>=frames:
@@ -234,18 +259,34 @@ class Singer:
         # Keep the singer's attack and transitions; pull sustained pitch toward the written note.
         target=np.repeat(mid[0],wd)
         ideal=np.convolve(np.pad(target,5,mode='edge'),np.hanning(11)/5,'valid')
-        pitch=ideal+.77*np.clip(curves[0]-ideal,-3.8,3.8)
-
+        trend=np.clip(curves[0]-ideal,-3.1,3.1)
         sec=np.arange(frames)/FPS+first
-        for s,e,m,velocity,text in notes:
-            held=np.clip((sec-s-.18)/.18,0,1)*np.clip((e-sec)/.08,0,1)
-            pitch+=held*(data.get('vibrato',.32)-.17)*.4*np.sin(2*np.pi*5.44*sec)
+        center=np.zeros(frames)
+        ornament=np.zeros(frames)
+        dynamics=np.zeros(frames)
+        air=np.zeros(frames)
+        for j,(s,e,m,velocity,text) in enumerate(notes):
+            span=max(.03,e-s)
+            # Lock only the core of a vowel. Consonants, note boundaries and
+            # slides keep the pitch predictor's approach and release.
+            held=np.clip((sec-s-.044)/.097,0,1)*np.clip((e-sec)/.092,0,1)
+            center=np.maximum(center,held)
+            tied=text=='+'
+            delay=min(.26,.15+span*.1) if not tied else .045
+            window=np.clip((sec-s-delay)/.17,0,1)*np.clip((e-sec)/.085,0,1)
+            phase=2*np.pi*(5.38*sec+.036*np.sin(2*np.pi*1.1*sec))
+            ornament+=window*data.get('vibrato',.32)*.41*np.sin(phase)
+            accent=np.clip((sec-s+.052)/.068,0,1)*np.clip((e+.012-sec)/.085,0,1)
+            dynamics+=accent*np.clip((velocity-.76)*3.6,-.86,.69)
+            if j==len(notes)-1 or notes[j+1][0]-e>.18:
+                air+=np.clip((sec-e+.19)/.17,0,1)*np.clip((e+.04-sec)/.07,0,1)
+        pitch=ideal+(.80-.32*center)*trend+ornament
         pi=floats(pitch)
         x,_=self.run('linguistic-variance',**kw,ph_dur=dur)
         br,tn=self.run('variance',encoder_out=x,ph_dur=dur,pitch=pi,breathiness=z,tension=z,
             retake=np.ones((1,frames,2),bool),spk_embed=self.speaker('dsvariance',frames),steps=np.asarray(40,'int64'))
-        br=np.clip(br+(data.get('breath',.15)-.15)*9,-92,-10)
-        tn=np.clip(tn+(data.get('tone',.48)-.48)*2.6,-9,9)
+        br=np.clip(br+(data.get('breath',.15)-.15)*9+floats(air*1.9-dynamics*.72),-92,-10)
+        tn=np.clip(tn+(data.get('tone',.48)-.48)*2.6+floats(dynamics-air*.26),-9,9)
         f0=(440*2**((pi-69)/12)).astype(np.float32)
         mel,=self.run('acoustic',tokens=ints([self.tokens[l] for l in labels]),languages=langs,durations=dur,
             f0=f0,tension=tn,breathiness=br,gender=z,velocity=one,spk_embed=self.speaker('',frames),
@@ -256,7 +297,15 @@ class Singer:
             raise ValueError('Invalid singer result')
         # Preserve natural transitions, stop leakage in rests and follow note velocity.
         t=np.arange(len(wav))/RATE+first
-        env=np.interp(t,[n[0] for n in notes],[n[3] for n in notes])/.76
+        # Keep velocity stable until just before each new onset. In long
+        # pauses avoid morphing the previous held note into the next dynamic.
+        knots=[]
+        for i,(s,e,p,v,text) in enumerate(notes):
+            if i:
+                prev=notes[i-1]
+                knots.append((max(prev[0]+.007,min(s-.023,prev[1]-.03)),prev[3]))
+            knots.append((s,v))
+        env=np.interp(t,*zip(*knots))/.76
         env*=np.clip((t-notes[0][0]+.244)/.065,0,1)*np.clip((notes[-1][1]+.125-t)/.092,0,1)
         for j,n in enumerate(notes[:-1]):
             rest=notes[j+1][0]-n[1]

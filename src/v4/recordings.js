@@ -1,10 +1,12 @@
 // Instruments with a recorded articulation layer. Preserve the original GM
 // address and routing for MIDI, legacy files, and user-provided SoundFonts.
+import { sessionBank, sessionGain, isSessionDrum, sessionPad, sessionLayer, articulation, amplifier } from './session-bank.js';
+import { hallBus } from './hall.js';
 import {mixStereoTrack} from './vocal-mixer.js';
 
 const base = '/v4/vendor/recordings/';
 const banks = new Map();
-let manifest;
+let manifest, extension;
 async function get(url) {
   const r = await fetch(base + url);
   if (!r.ok) throw Error('녹음 라이브러리를 읽을 수 없습니다. ' + url);
@@ -23,16 +25,26 @@ async function load(layer) {
     return [buf.getChannelData(0),buf.getChannelData(1)];
   })();
   banks.set(layer,p);
-  // At most about 165 MiB decoded between projects.
-  if (banks.size > 5) banks.delete(banks.keys().next().value);
-  try {return await p;} catch (e) {banks.delete(layer);throw e;}
+  try {
+    const result=await p;
+    p.bytes=result[0].byteLength+result[1].byteLength;
+    let total=0;
+    for(const v of banks.values()) total+=v.bytes??0;
+    // Keep the decoded LRU bounded even with long room-mic releases.
+    while(total>165*1024**2 && banks.size>1) {
+      const k=banks.keys().next().value;
+      total-=banks.get(k).bytes??0;
+      banks.delete(k);
+    }
+    return result;
+  } catch (e) {banks.delete(layer);throw e;}
 }
 
 const names = {
   grand_piano:'piano', acoustic_bass:'upright', harp:'harp', vibraphone:'vibes', glockenspiel:'bell',
   violin:'violin', viola:'viola', cello:'cello', strings:'bow', slow_strings:'bow',
   flute:'flute', oboe:'oboe', french_horn:'horn', trumpet:'tpt', trombone:'tbn', tenor_sax:'sax',
-  sf2_drums_standard:'kit', sf2_drums_jazz:'kit',
+  sf2_drums_standard:'kit', sf2_drums_jazz:'kit', ...sessionBank,
 };
 export const recordedPresets = Object.keys(names);
 // Reference phrase at -8 dB, then a second passage with changed pitches,
@@ -43,6 +55,7 @@ export const recordingTrim = Object.freeze({
   violin:5.3, viola:2, cello:1.8, harp:.4, strings:4, slow_strings:4,
   trumpet:1.9, trombone:1, french_horn:.4, tenor_sax:2.6, oboe:4.8, flute:4.6,
   sf2_drums_standard:3, sf2_drums_jazz:3,
+  sf2_drums_room:3, sf2_drums_brush:3, clean_guitar:.5, overdrive_guitar:-3.6, funk_guitar:.7, finger_bass:.1,
 });
 // Corrections on top of the kit trim. Leave transient headroom on the kick.
 const padOffset = {37:1,38:1,42:-1,46:-1,48:1,49:1.5,51:-2,70:4};
@@ -52,6 +65,7 @@ const drums = n => toms.includes(n) ? 48 : drumMap[n];
 const gains = {36:1.32,37:.48,38:.66,42:.33,46:.31,48:.63,49:.31,51:.39,70:.21};
 const levels = {piano:.89,violin:.65,cello:.81,viola:.71,flute:.70,oboe:.60,horn:.78,harp:.90,
   sax:.71,tpt:.59,tbn:.76,saxr:.78,tptr:.66,tbnr:.78,upright:1.48,bell:.45,vibes:.83};
+Object.assign(levels,{green:.85,snap:.94,blue:1.35,pluck:.98,ghost:.73});
 const warm = ['violin','cello','viola','sax','horn','tpt','tbn','oboe','flute'];
 function sound(patch,pitch,duration) {
   if (patch === 'bow') return pitch < 52 ? 'cello' : pitch < 65 ? 'viola' : 'violin';
@@ -70,26 +84,28 @@ export function splitPerformance(song,timeline,custom) {
     if (!recordedPart(song,t,custom)) {tracks.push(t);continue;}
     const index=lanes.findIndex(l=>l.id===t.id), lane=lanes[index];
     const patch=names[t.preset];
-    const notes=patch==='kit'?lane.notes.filter(n=>drums(n.pitch)):lane.notes;
+    const pad=isSessionDrum(patch) ? pitch=>sessionPad(patch,pitch) : drums;
+    const notes=patch==='kit'||isSessionDrum(patch)?lane.notes.filter(n=>pad(n.pitch)):lane.notes;
     if (notes.length) parts.push({track:t,patch,lane:{...lane,notes}});
     if (notes.length!==lane.notes.length || !notes.length) {
       tracks.push(t);
-      lanes[index]={...lane,notes:lane.notes.filter(n=>!drums(n.pitch))};
+      lanes[index]={...lane,notes:lane.notes.filter(n=>!pad(n.pitch))};
     }
   }
   return {parts,rest:{...song,tracks},timeline:{...timeline,tracks:lanes}};
 }
 
 function pick(entries,note,kind,sequence) {
-  const key=kind==='kit'?drums(note.pitch):note.pitch;
+  const kit=isSessionDrum(kind);
+  const key=kind==='kit'?drums(note.pitch):kit?sessionPad(kind,note.pitch):note.pitch;
   const f=note.velocity;
-  const wanted=kind==='piano'?(f<.55?4:f<.825?10:15):
+  const wanted=kit || ['green','snap','blue','pluck','ghost'].includes(kind) ? sessionLayer(kind,key,f) : kind==='piano'?(f<.55?4:f<.825?10:15):
     kind==='kit'?(key===38?(f<.68?3:5):key===42?(f<.58?3:4):1):
     kind==='cello'||kind==='upright'?(f<.68?1:3):f<.67?1:2;
   let best=Infinity, choice;
   for (const entry of entries) {
     const [root,layer,rr]=entry;
-    const cost=Math.abs(root-key)*20+Math.abs(layer-wanted)+(rr===sequence%2+1?0:.1);
+    const cost=Math.abs(root-key)*20+Math.abs(layer-wanted)+(rr===sequence%(kit?3:2)+1?0:.1);
     if (cost<best) {best=cost;choice=entry;}
   }
   return choice;
@@ -97,19 +113,19 @@ function pick(entries,note,kind,sequence) {
 function voice(a,b,left,right,zone,note,kind,rate,order,stop,blend) {
   const [root,,, ,offset,size]=zone;
   if (!a || !b || offset+size>a.length+2) throw Error('손상된 녹음 구간입니다. '+kind);
-  const pitch=note.pitch, kit=kind==='kit';
+  const pitch=note.pitch, liveKit=isSessionDrum(kind), kit=kind==='kit'||liveKit;
   const held=warm.includes(kind), pluck=kind==='piano'||kind==='vibes'||kind==='bell'||kind==='harp';
   const len=note.end.sec-note.sec;
   const jitter=Math.sin(7.293*order+pitch*6.71);
   const v=note.velocity;
-  const isBass=kind==='upright';
-  const gain=(kit?gains[root]:levels[kind]??.8)*v**(kit?1.16:1.26)*blend*(1+jitter*.033);
-  const semis=kit?(root===48?pitch-48:root===36?2:0):pitch-root;
+  const isBass=['upright','blue','pluck','ghost'].includes(kind);
+  const gain = (liveKit?sessionGain(kind,root):kit?gains[root]:levels[kind]??.8)*v**(kit?1.16:1.26)*blend*(1+jitter*.033);
+  const semis=liveKit?(toms.includes(pitch)?pitch-root:0):kit?(root===48?pitch-48:root===36?2:0):pitch-root;
   const speed=2**((semis+jitter*(held?.032:kit?.08:.005))/12)*48000/rate;
-  const leadIn=held?Math.min(.065,len*.24):kit?.006:kind.endsWith('r')?.029:.008;
+  const leadIn=liveKit?.005:held?Math.min(.065,len*.24):kit?.006:kind.endsWith('r')?.029:.008;
   const first=Math.max(0,Math.round((note.sec-leadIn)*rate));
-  const off=(kit ? stop : note.end.sec)*rate-first;
-  const release=kit?.032:kind==='piano'?.39:kind==='harp'?.62:pluck?.36:held?.23:isBass?.117:.165;
+  const off=(kit && !(kind==='brush' && root===40) ? stop : note.end.sec)*rate-first;
+  const release=kind==='snap'?.058:kind==='green'?.11:kit?.032:kind==='piano'?.39:kind==='harp'?.62:pluck?.36:held?.23:isBass?.117:.165;
   const dur=Math.min(left.length-first,Math.ceil(off+release*rate));
   const tail=release*rate;
   // Loop only the sustained portion of a bowed or blown note with a long,
@@ -140,8 +156,15 @@ function voice(a,b,left,right,zone,note,kind,rate,order,stop,blend) {
     const mid=(l+r)*.5,side=(l-r)*(isBass?.09:kit?.34:.43);
     x+=alpha*(mid+side-x);
     y+=alpha*(mid-side-y);
-    left[first+i]+=x*env;
-    right[first+i]+=y*env;
+    if (liveKit && (root===36 || root===38 || root===40)) {
+      // Round only close-mic peaks, before the fader, leaving ghost hits intact.
+      const a=x*env, b=y*env;
+      left[first+i]+=a/Math.sqrt(1+.86*a*a);
+      right[first+i]+=b/Math.sqrt(1+.86*b*b);
+    } else {
+      left[first+i]+=x*env;
+      right[first+i]+=y*env;
+    }
   }
 }
 
@@ -149,22 +172,31 @@ export async function playRecordings(parts,song,timeline,rate,output) {
   if (!parts.length) return output;
   manifest ??= get('index.json').then(r=>r.json()).catch(e=>{manifest=null;throw e;});
   const map=await manifest,frames=Math.ceil(timeline.durationSec*rate);
+  if (parts.some(p=>Object.hasOwn(sessionBank,p.track.preset))) {
+    extension ??= get('session-1.json').then(r=>r.json()).catch(e=>{extension=null;throw e;});
+    Object.assign(map,await extension);
+  }
   const pair=()=>[new Float32Array(frames),new Float32Array(frames)];
   const bus=output??pair(), dry=pair();
+  const hall=hallBus(song.reverb,rate);
 
   for(const {track,patch,lane} of parts) {
-    const busGain=10**((song.master.sf2Gain+(song.master.balance?recordingTrim[track.preset]:0))/20);
+    const busGain=10**(song.master.sf2Gain/20);
+    const trim=song.master.balance?10**(recordingTrim[track.preset]/20):1;
     const jobs=new Map(), counts=new Map();
+    const sampled=Object.hasOwn(sessionBank,track.preset);
     let choke=Infinity;
     for(let i=lane.notes.length-1;i>=0;i--) {
-      const n=lane.notes[i], kind=sound(patch,n.pitch,n.end.sec-n.sec), seq=counts.get(n.pitch)??0;
+      const n=lane.notes[i], kind=sampled ? articulation(patch,n) : sound(patch,n.pitch,n.end.sec-n.sec), seq=counts.get(n.pitch)??0;
       counts.set(n.pitch,seq+1);
       const zone=pick(map[kind],n,kind,seq);
+      // Short bow strokes need extra attack. Keep the long-note calibration.
+      const bow=patch==='bow'?.8+.29*Math.min(1,Math.max(0,(.43-(n.end.sec-n.sec))/.25)):1;
       const key=zone[3];
       if(!jobs.has(key))jobs.set(key,[]);
-      const hat=kind==='kit'&&[42,46].includes(zone[0]);
+      const hat=(kind==='kit'||isSessionDrum(kind))&&[42,44,46].includes(zone[0]);
       const offset=kind==='kit'&&song.master.balance ? (padOffset[zone[0]]??0) : 0;
-      jobs.get(key).push([zone,n,kind,rate,i,hat?choke:Infinity,busGain*(patch==='bow'?.8:1)*10**(offset/20)]);
+      jobs.get(key).push([zone,n,kind,rate,i,hat?choke:Infinity,(patch==='amp'?1:trim)*bow*10**(offset/20)]);
       if(hat)choke=n.sec;
     }
     dry[0].fill(0);dry[1].fill(0);
@@ -172,7 +204,11 @@ export async function playRecordings(parts,song,timeline,rate,output) {
       const src=await load(key);
       for (const args of voices)voice(...src,...dry,...args);
     }
-    mixStereoTrack(dry,bus,track,lane,song,timeline,rate);
+    if (patch==='amp') amplifier(dry,rate);
+    const post=busGain*(patch==='amp'?trim:1);
+    if (post!==1) for(const channel of dry) for(let i=0;i<frames;i++) channel[i]*=post;
+    mixStereoTrack(dry,bus,track,lane,song,timeline,rate,hall);
   }
+  hall?.finish(bus);
   return bus;
 }

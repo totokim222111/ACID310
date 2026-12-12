@@ -1,0 +1,46 @@
+{
+  "537a99f634285ae440a8c60852861a5439ebdd3889f6d358b892594c742f1bd0": {
+    "id": "letters",
+    "hash": "10b9a06c5906ea25bedd8e29bbafc782ff195ef41f4c767b517308dab5c6351d",
+    "frames": 5695281,
+    "lufs": -14.644896960340747,
+    "peak": -1.5500010509306157,
+    "singers": []
+  },
+  "4cc9a68e0a4d41752de371bb953b4468802947297bff1aace94991c10ecc7808": {
+    "id": "shallows",
+    "hash": "06f82c649de0133dc41ea1e7d73914eb6589a94b6fc094a7d32a5ad178d53170",
+    "frames": 5585455,
+    "lufs": -12.99135075978347,
+    "peak": -1.5000012507616982,
+    "singers": [
+      "chiaki-take"
+    ]
+  },
+  "c94e1c08a8740949a520b50ec597c4bf2f6ed0bae6a17f8cc4f8da0d6ccace05": {
+    "id": "pressure",
+    "hash": "05522821809b14f0465314f651b985f9bac5d11da4932390a75a863867191985",
+    "frames": 3727059,
+    "lufs": -12.871881175588095,
+    "peak": -1.4500013076371254,
+    "singers": []
+  },
+  "986d8f55ba6bb1acf9998931a30abcce576dc26879d154a52f1cedbc4f274e60": {
+    "id": "paper-moon",
+    "hash": "73abcf5f91da7b31eb12360a33e30cbcbeaa0d09060306c903525a48cd806603",
+    "frames": 3886266,
+    "lufs": -13.503010578957243,
+    "peak": -1.5000012507616982,
+    "singers": [
+      "chiaki-take"
+    ]
+  },
+  "5b31a50833541a99ad17d9bb66629aa55fbb21d2e38283503e27b0c979c75126": {
+    "id": "carousel",
+    "hash": "2f91806a6197b2b3ceb731aa93d4a6e682ec9ae1c09f167764baf55aca46ffce",
+    "frames": 4646723,
+    "lufs": -13.844566737550005,
+    "peak": -1.4700013432862848,
+    "singers": []
+  }
+}
