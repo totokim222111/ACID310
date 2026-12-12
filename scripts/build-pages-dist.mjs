@@ -79,7 +79,7 @@ fs.writeFileSync(path.join(DIST, '_headers'), [
   '  Cache-Control: public, max-age=31536000, immutable',
   '',
   '/css/*',
-  '  Cache-Control: public, max-age=86400',
+  '  Cache-Control: public, max-age=0, must-revalidate',
   '',
 ].join('\n'));
 

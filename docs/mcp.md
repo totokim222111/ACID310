@@ -1,6 +1,22 @@
 # ACID310 로컬 MCP와 렌더링
 
-작곡 요청문, 악기 검색, 악보 검증, MIDI 가져오기와 MIDI·USTX만 내보내는 작업은 Node.js 22 이상으로 실행할 수 있다. 오디오와 openDAW 프로젝트를 만들 때만 Python 3.10 이상과 Playwright, Chromium이 필요하다. 웹과 같은 소스 트리의 렌더러를 사용한다. 정적 사이트 배포나 온라인 계정은 필요 없다.
+작곡 요청문, 악기 검색, 악보 검증, MIDI 가져오기와 JSON·MIDI·USTX만 내보내는 작업은 Node.js 22 이상으로 실행할 수 있다. 오디오와 openDAW 프로젝트를 만들 때만 Python 3.10 이상과 Playwright, Chromium이 필요하다. 웹과 같은 소스 트리의 렌더러를 사용한다. 정적 사이트 배포나 온라인 계정은 필요 없다.
+
+## 구간 수정
+
+`acid310_spec`의 작곡 요청은 웹과 같은 간결한 악보 형식을 기본으로 쓴다. `compact:false`로 전체 규격을 받을 수 있다. 기존 곡에서 구간만 바꾸는 예를 보자.
+
+```json
+{"name":"acid310_spec","arguments":{"mode":"revise","json_path":"song.json","revision_request":"두 번째 구간의 베이스를 싱코페이션으로 바꿔 줘","section":2}}
+```
+
+1. 응답에 포함된 `acid310.edit`의 `base`와 `section`을 보존하고, 바꿀 트랙의 전체 패턴만 `tracks`에 작성한다. 생략한 트랙은 유지하고 빈 배열은 쉼으로 처리한다.
+2. `acid310_validate`에 같은 `json_path`와 LLM의 답을 담은 문자열 `edit_text`를 전달한다. 요청 이후 원본이 바뀌면 편집이 거절된다. 공유 패턴은 분리된다.
+3. 같은 입력을 `acid310_render`에 보내면서 `formats:["json","midi","mp3"]`를 지정한다. 편집한 곡이 별도 파일로 저장된다. `json`만 요청하면 브라우저를 띄우지 않는다.
+
+새 음표는 `[step,음,len,vel]`, 가창은 `[step,음,len,vel,"가"]`로 써도 된다. 한 마디는 16스텝이다. 화음은 음 자리에 배열을 사용한다. 스트럼·슬라이드 등은 기존 이벤트 객체로 표현한다. 트랙에 `"driveMode":"fuzz","drive":0.65,"punch":0.25`를 넣으면 퍼즈와 어택이 적용된다. `tape`, `overdrive`, `distortion`도 가능하다. 믹스·스템에는 ACID310의 처리가 반영되고 openDAW 단독 프로젝트는 자체 네이티브 이펙트만 담는다.
+
+여러 마디의 반복 반주는 트랙에 `{"loop":1,"events":[[0,36,1,0.9],[8,36,1,0.8]],"last":[[0,36,1,0.92]]}`처럼 적는다. 4마디 패턴이라면 첫 세 마디는 킥을 두 번씩, 마지막 마디에는 한 번 친다. `last`를 생략하면 끝까지 같은 단위를 반복한다. 반복 단위는 패턴 마디 수의 약수여야 한다. 다시 연 악보에서는 각 타격을 개별 편집할 수 있다.
 
 ## 설치
 
@@ -64,7 +80,7 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 | `acid310_render` | 마스터·악보·스템을 파일로 내보낸다. `analyze:true`면 엔진과 곡 구간별 음량·좌우 균형을 측정한다. |
 | `acid310_stems` | `mode:"bus"`로 엔진별 파일, `mode:"track"`으로 트랙별 파일을 만든다. 후자는 `track_ids`로 대상을 좁힐 수 있다. |
 
-엔진은 `opendaw`, `sf2`, `studio`, `vocal`, `audio` 다섯 가지다. `acid310_catalog`에 `{"engine":"studio"}`를 보내면 ACID310 전용 악기 6종을 조회할 수 있다. 예를 들어 `{"id":"felt","engine":"studio","preset":"felt_piano"}`는 펠트 피아노 트랙이다.
+엔진은 `opendaw`, `sf2`, `studio`, `vocal`, `audio` 다섯 가지다. `acid310_catalog`에 `{"engine":"studio"}`를 보내면 ACID310 전용 악기 9종을 조회할 수 있다. 예를 들어 `{"id":"felt","engine":"studio","preset":"felt_piano"}`는 펠트 피아노 트랙이다.
 
 검증·렌더·스템 추출에는 `json_text`, `json_path`, `project_path`, `midi_path`, `preset_id` 중 하나를 넣는다. `json_text`는 마크다운 안의 악보도 인식한다. JSON·MIDI 입력 한도는 파일당 16 MiB다. MIDI 변환 시 `warnings`를 확인한다.
 
@@ -116,7 +132,8 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 
 - `files`는 파일별 절대 경로와 바이트 수를 담는다. 기본 출력 폴더는 `renders`다. 같은 파일이 있으면 번호를 덧붙여 보존한다.
 - `formats`의 기본값은 `["mp3"]`다. MP3는 192·256·320 kbps 중 선택하며 기본값은 192다. `wav`는 16비트 PCM, `wav24`는 24비트 PCM, `wav32`는 32비트 부동소수점이다.
-- `midi`는 표준 MIDI 악보, `ustx`는 보컬이 있는 곡의 OpenUtau 프로젝트, `od`는 활성 openDAW 트랙만 담는 프로젝트다. MIDI·USTX만 요청하면 음원 없이 Node.js에서 즉시 내보낸다. 오디오 클립 파일 자체는 두 악보에 포함되지 않는다.
+- `json`은 음표·가사·편곡·믹서를 모두 보존한 정규화 악보다. 실제 오디오 클립까지 보관할 때는 웹에서 프로젝트 ZIP을 저장한다.
+- `midi`는 표준 MIDI 악보, `ustx`는 보컬이 있는 곡의 OpenUtau 프로젝트, `od`는 활성 openDAW 트랙만 담는 프로젝트다. JSON·MIDI·USTX만 요청하면 음원 없이 Node.js에서 즉시 내보낸다. 오디오 클립 파일 자체는 두 악보에 포함되지 않는다.
 - `stems`와 `tracks`는 모두 곡 시작점부터 같은 길이의 48 kHz 스테레오 32비트 부동소수점 WAV다. 믹서·버스 게인을 거친 신호를 마스터 게인, 전체 음량 보정, 끝 페이드와 리미터 적용 전에 저장한다. 개별 트랙은 킥 사이드체인 타이밍을 유지하며 순서대로 다시 렌더한다. 공유 이펙트, 악기별 난수, 리미터 때문에 파일을 합쳐도 마스터와 완전히 같지 않을 수 있다.
 - `metrics.lufs`는 전체 마스터에서 측정한 통합 라우드니스다. `peakDbfs`는 샘플 피크, `truePeakDbtp`는 4배 오버샘플링으로 추정한 최대 피크다. `gainReductionDb`는 최대 리미터 감쇄량이다. MP3 인코딩 전 값이다.
 - `analyze:true`의 `analysis.buses`는 마스터링 전 엔진별 신호를, `analysis.sections`는 마스터링 후 구간별 신호를 측정한다. `leftRmsDbfs`와 `rightRmsDbfs`로 좌우 편차를 확인한다. `correlation`이 음수인 구간은 모노 합산 시 소리가 줄어드는지 확인한다. 무음처럼 계산할 수 없는 값은 `null`이다.

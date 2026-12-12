@@ -5,7 +5,7 @@ import { $, bindFields, bindMix, changeInstrument, clamp, color, drumName, esc, 
 
 const rowHeight = 17;
 const names = { volume:'음량 (dB)', pan:'팬', reverbSend:'리버브', delaySend:'딜레이', chorusSend:'코러스',
-  drive:'드라이브', sidechain:'사이드체인', filterCutoff:'필터 컷오프', filterResonance:'공진',
+  drive:'드라이브', punch:'어택 강조', sidechain:'사이드체인', filterCutoff:'필터 컷오프', filterResonance:'공진',
   vibrato:'비브라토', breath:'숨소리', tone:'톤', cutoff:'컷오프', resonance:'공진' };
 
 function preview(canvas, notes, start, duration, lo, hi, tint) {
@@ -135,7 +135,7 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
     const patch = instrumentOptions(t.engine + '/' + (t.preset ?? t.instrument));
     const custom = t.preset === 'custom' ? `<div class="row wrap">${field('뱅크','bank',t.bank,0,128,1)}
       ${field('프로그램','program',t.program,0,127,1)}<label><input type="checkbox" data-field="isDrum" ${t.isDrum?'checked':''}> 드럼</label></div>` : '';
-    const controls = ['volume','pan','reverbSend','delaySend','sidechain','drive','filterCutoff','filterResonance'];
+    const controls = ['volume','pan','drive','punch','reverbSend','delaySend','sidechain','filterCutoff','filterResonance'];
     if (t.engine !== 'opendaw') controls.push('chorusSend');
     const params = Object.entries(t.params ?? {}).map(([key,val]) => {
       const spec = OPENDAW_INSTRUMENTS[t.instrument]?.params[key] ?? { min:0,max:1 };
@@ -153,7 +153,11 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
       <h3>채널</h3>
       ${controls.slice(0,2).map(k=>slider(names[k],k,t[k],k==='volume'?-48:-1,k==='volume'?6:1,k==='volume'?.1:.01)).join('')}
       ${params ? `<h3>음색</h3>${params}` : ''}
-      ${controls.length>2 ? `<h3>이펙트</h3>${controls.slice(2).map(k=>slider(names[k],k,t[k],0,1,.01)).join('')}` : ''}
+      <h3>이펙트</h3>
+      <label>드라이브 방식<select data-field="driveMode">${Object.entries({
+        classic:'기본',tape:'테이프',overdrive:'오버드라이브',distortion:'디스토션',fuzz:'퍼즈'
+      }).map(([id,name])=>option(id,name,t.driveMode)).join('')}</select></label>
+      ${controls.slice(2).map(k=>slider(names[k],k,t[k],0,1,.01)).join('')}
       ${t.engine !== 'audio' ? `<h3>연주 편차</h3>
         ${t.instrument!=='acid303' ? slider('타이밍 (ms)','humanize.timingMs',t.humanize?.timingMs??0,0,30,1):''}
         ${slider('세기','humanize.velocity',t.humanize?.velocity??0,0,.2,.005)}

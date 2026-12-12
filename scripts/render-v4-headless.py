@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 BANK = "v4/vendor/soundfonts/GeneralUser-GS.sf2"
 EXTENSIONS = {
-    "mp3": ".mp3", "wav": ".wav", "wav24": ".24.wav", "wav32": ".f32.wav",
+    "json": ".json", "mp3": ".mp3", "wav": ".wav", "wav24": ".24.wav", "wav32": ".f32.wav",
     "midi": ".mid", "od": ".od", "ustx": ".ustx",
 }
 FORMATS = {*EXTENSIONS, "stems", "tracks"}
@@ -240,6 +240,7 @@ RENDER = r"""async opts => {
   globalThis.exportAsset = async ([kind, id, url]) => {
     let data;
     switch (kind) {
+      case 'json': data = JSON.stringify(song, null, 2) + '\n'; break;
       case 'midi': data = engine.exportV4Midi(song); break;
       case 'ustx': data = engine.exportUstx(song); break;
       case 'od': data = full.projectBuffer; break;
@@ -359,7 +360,7 @@ def render(args):
     start = time.perf_counter()
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=find_chromium_executable())
+            browser = pw.chromium.launch(headless=True, executable_path=find_chromium_executable())
             try:
                 context = browser.new_context(service_workers="block")
                 context.route(origin + "input/*", serve)

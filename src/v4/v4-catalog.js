@@ -168,6 +168,7 @@ export const SF2_PRESETS = Object.fromEntries(sf2Groups.flatMap(([category, rang
     [key, { bank, program, ...(category === '드럼' && { drum: true }), category, koName, range: instrumentRange, tips }])));
 
 export const TRACK_PARAMS = {
+  driveMode: oneOf(['classic','tape','overdrive','distortion','fuzz']), punch: unit(0),
   volume: number(-48, 6, -8), mute: oneOf([false, true]), solo: oneOf([false, true]), pan: number(-1, 1, 0), reverbSend: unit(0), delaySend: unit(0),
   chorusSend: unit(0), drive: unit(0), sidechain: unit(0), filterCutoff: unit(1), filterResonance: unit(0),
 };
@@ -175,7 +176,7 @@ export const REVERB_PARAMS = { decay: unit(.62), damping: unit(.36), gain: numbe
 export const DELAY_PARAMS = { beats: { values: [.25, .5, .75, 1, 1.5, 2], default: .75 }, feedback: unit(.36), gain: number(-24, 0, -7) };
 export const VOICE_PARAMS = { vibrato: unit(.32), breath: unit(.15), tone: unit(.48) };
 export const HUMANIZE_PARAMS = { timingMs: number(0, 30, 0), velocity: number(0, .2, 0), seed: number(0, 65535, 1) };
-export const MASTER_PARAMS = { balance: oneOf([true, false]), recordings: oneOf([true, false]), ceilingDb: number(-6, -.5, -1.2),
+export const MASTER_PARAMS = { balance: oneOf([true, false]), recordings: oneOf([true, false]), legacyTone: oneOf([false,true]), ceilingDb: number(-6, -.5, -1.2),
   studioGain: number(-24, 12, 0), vocalGain: number(-24, 12, 0), audioGain: number(-24, 12, 0), opendawGain: number(-24, 12, 0), sf2Gain: number(-24, 12, 0), gain: number(-24, 12, 0) };
 export const AUTOMATION_PARAMS = {
   cutoff: TRACK_PARAMS.filterCutoff, resonance: TRACK_PARAMS.filterResonance, volume: TRACK_PARAMS.volume,

@@ -8,6 +8,7 @@ import {
 import { buildOpenDawProject, compileToTimeline, isTrackAudible, renderSf2Tracks } from './v4-compiler.js';
 import { splitPerformance, playRecordings } from './recordings.js';
 import { mixProfile } from './calibration.js';
+import { hasInsert, processInsert } from './character.js';
 import { renderInstruments } from './studio-instruments.js';
 import { prepareVocals } from './singing.js';
 import { renderVocals } from './vocal.js';
@@ -66,8 +67,7 @@ function getDefaultSoundfont() {
   });
 }
 
-async function renderOpenDaw(song, timeline, sampleRate, report) {
-  if (!song.tracks.some(({ engine }) => engine === 'opendaw')) return { stem: null, projectBuffer: null };
+function encodeProject(song, timeline) {
   const host = new ProjectHost();
   const api = new ApiImpl(host);
   const project = buildOpenDawProject(api, song, timeline, {
@@ -75,7 +75,11 @@ async function renderOpenDaw(song, timeline, sampleRate, report) {
     send: (db) => ValueMapping.DefaultDecibel.x(db),
   });
   project.openInStudio();
-  const projectBuffer = ProjectSkeleton.encode(host.graph);
+  return ProjectSkeleton.encode(host.graph);
+}
+
+async function renderOpenDaw(song, timeline, sampleRate, report) {
+  const projectBuffer = encodeProject(song,timeline);
   const decoded = ProjectSkeleton.decode(projectBuffer);
   const source = {
     boxGraph: decoded.boxGraph,
@@ -93,10 +97,44 @@ async function renderOpenDaw(song, timeline, sampleRate, report) {
     const audio = await OfflineEngineRenderer.renderSection(source, Option.None,
       { start: 0, end: timeline.totalPpqn, passes: 1, tail: false }, progress, undefined, sampleRate);
     report(1);
-    return { stem: [audio.frames[0], audio.frames[1] ?? audio.frames[0]], projectBuffer };
+    return { stem: [audio.frames[0], audio.frames[1] ?? audio.frames[0].slice()], projectBuffer };
   } finally {
     subscription.terminate();
   }
+}
+
+// Both external engines normally render one stereo sum. Split out only
+// channels that requested an insert. Keep ALL kick events and the original
+// timeline, so the same sidechain applies to the master and isolated stems.
+async function renderBank(engine, song, timeline, rate, render) {
+  const all = song.tracks.filter(t => t.engine === engine);
+  if (!all.length) return { stem:null, projectBuffer:null };
+  const ordinary = all.filter(t=>!hasInsert(t));
+  const groups = all.filter(hasInsert).map(t=>[t]);
+  if (ordinary.length) groups.unshift(ordinary);
+  const lanes = new Map(timeline.tracks.map(l=>[l.id,l]));
+  let stem = null, projectBuffer;
+  for (const [i,tracks] of groups.entries()) {
+    const track = tracks[0], lane = lanes.get(track.id);
+    const inserted = hasInsert(track);
+    const custom = inserted && track.driveMode !== 'classic';
+    const routed = custom ? [{ ...track, drive:0,
+      params:track.params?.drive ? { ...track.params,drive:0 } : track.params }] : tracks;
+    const sub = { ...timeline, tracks:custom ? [{...lane,automation:lane.automation.filter(a=>a.param!=='drive')}]
+      : tracks.map(t=>lanes.get(t.id)) };
+    const pass = await render({ ...song, tracks:routed }, sub, i, groups.length);
+    if (inserted) processInsert(pass.stem, track, lane, rate);
+    if (groups.length === 1 && !custom) projectBuffer=pass.projectBuffer;
+    if (!stem) stem=pass.stem;
+    else for (let ch=0;ch<2;ch++) {
+      const a = stem[ch], b = pass.stem[ch];
+      for (let j=0;j<Math.min(a.length,b.length);j++) a[j]+=b[j];
+    }
+  }
+  // OD carries the editable native project. ACID310-only inserts are printed
+  // in WAV/MP3 and stems and fully recallable in JSON/project ZIP.
+  if (engine==='opendaw' && !projectBuffer) projectBuffer=encodeProject(song,timeline);
+  return { stem, projectBuffer };
 }
 
 export async function renderV4Song(input, {
@@ -126,15 +164,19 @@ export async function renderV4Song(input, {
   const performance = splitPerformance(song,timeline,customSoundfont && !customSoundfont.factory);
   const hasSf2 = performance.rest.tracks.some(t => t.engine === 'sf2');
   const bank = hasSf2 && (customSoundfont?.buffer ?? getDefaultSoundfont());
-  const [{ stem, projectBuffer }, sf2] = await Promise.all([
-    renderOpenDaw(song, timeline, sampleRate, v => onProgress?.(.6 * v, 'opendaw')),
-    hasSf2 ? Promise.resolve(bank).then(bytes => renderSf2Tracks(spessaSynth, bytes, performance.rest, performance.timeline, sampleRate)) : null,
+  const [{ stem, projectBuffer }, {stem:sf2}] = await Promise.all([
+    renderBank('opendaw',song,timeline,sampleRate,(group,sub,i,n)=>
+      renderOpenDaw(group,sub,sampleRate,v => onProgress?.(.6*(i+v)/n,'opendaw'))),
+    renderBank('sf2',performance.rest,performance.timeline,sampleRate,async (group,sub)=>{
+      const result=await renderSf2Tracks(spessaSynth,await bank,group,sub,sampleRate);
+      return {stem:[result.left,result.right]};
+    }),
   ]);
   const {pcm,singers} = await prepareVocals(song,timeline,sampleRate,{singer,installed,onProgress,signal});
   onProgress?.(.77, 'vocal');
   const opendawStem = matchFrames(stem, frames, m.opendawGain - 5);
   const sf2Stem = await playRecordings(performance.parts, song, timeline, sampleRate,
-    matchFrames(sf2 && [sf2.left, sf2.right], frames, m.sf2Gain + 8.5));
+    matchFrames(sf2, frames, m.sf2Gain + 8.5));
   const studioStem = matchFrames(renderInstruments(song, timeline, sampleRate), frames, m.studioGain);
   const vocalStem = matchFrames(renderVocals(song, timeline, sampleRate, pcm), frames, m.vocalGain);
   const data = { sampleRate, durationSec: timeline.durationSec, frames,

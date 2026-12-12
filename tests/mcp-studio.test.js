@@ -109,6 +109,23 @@ test('MCP refuses paths outside configured roots, unsafe render options and unkn
   }
 });
 
+test('MCP revision uses the given base, exports lossless JSON and rejects stale replies', t => {
+  const { call, request } = client(t);
+  const spec = args => request('tools/call',{name:'acid310_spec',arguments:args}).content[0].text;
+  assert.match(spec({description:'빅비트',bars:16}),/driveMode/);
+  const prompt = spec({mode:'revise',json_text,section:1,revision_request:'건반을 바꿔줘'});
+  const ref = JSON.parse(prompt.split('\n').find(s=>s.startsWith('{"version":"acid310.edit"')));
+  const edit_text = JSON.stringify({...ref,tracks:{keys:[[1,62,8,0.8]]}});
+  const args = {json_text,edit_text};
+  const check = call('validate',{...args,return_normalized:true});
+  assert.deepEqual(check.song.patterns.a.tracks.keys[0].notes,[62]);
+  assert.equal(check.song.patterns.a.tracks.vox[0].lyric,'달');
+  const file = call('render',{...args,formats:['json'],out_dir:'.'}).files.json.path;
+  assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),check.song);
+  assert.match(call('validate',{json_path:file,edit_text},true).errors[0],/악보가 다릅니다/);
+  assert.equal(call('validate',{json_path:file}).valid,true);
+});
+
 async function saveProject(root) {
   const { packProject } = await import('../src/v4/project-archive.js');
   const mono = Float32Array.from({ length: 24000 }, (_, i) => .16 * Math.sin(2 * Math.PI * i / 110));
@@ -142,7 +159,7 @@ if (process.env.ACID310_RENDER_TEST === '1') test('MCP renders five aligned buse
   const tone = Float32Array.from({ length: 24000 }, (_, i) => .12 * Math.sin(2 * Math.PI * i / 100));
   writeFileSync(path.join(root, 'ambient.wav'), encodeStereoWav(tone, tone, 24000, 16));
   const args = { json_text, audio_clips: { ambience: 'ambient.wav' } };
-  const out = call('render', { ...args, analyze: true, formats: ['wav', 'wav24', 'wav32', 'mp3', 'od', 'midi', 'ustx', 'stems'] });
+  const out = call('render', { ...args, analyze: true, formats: ['wav', 'wav24', 'wav32', 'mp3', 'od', 'midi', 'ustx', 'stems', 'json'] });
   assert.equal(out.mode, 'offline-local');
   assert.equal(out.frames, 192000);
   assert.equal(out.sample_rate, 48000);
@@ -158,6 +175,7 @@ if (process.env.ACID310_RENDER_TEST === '1') test('MCP renders five aligned buse
     assert.equal(data.readUInt16LE(34), bits);
     assert.equal(data.readUInt16LE(20), bits === 32 ? 3 : 1);
   }
+  assert.equal(JSON.parse(readFileSync(out.files.json.path,'utf8')).title,score.title);
   const project = await saveProject(root);
   const subset = call('stems', { ...project, mode: 'track', track_ids: ['vox', 'room', 'felt'] });
   assert.ok(!readdirSync(root).some(name => name.startsWith('acid310-project-')));

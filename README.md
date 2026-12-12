@@ -1,14 +1,22 @@
-# ACID310 1.2
+# ACID310 1.3
 
 **말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
-[시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [검증](docs/engine.md)
+[웹에서 열기](https://acid310.pages.dev/) · [시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [검증](docs/engine.md)
 
 ![ACID310의 AI 작곡 화면. 왼쪽에 곡 설명과 AI 응답, 오른쪽에 파란 신호의 파형과 예제 일곱 곡](docs/create.png)
 
 [화면 설계와 레퍼런스](docs/interface.md) · [현재 곡 수정](docs/revision.png) · [모바일 작곡](docs/mobile-create.png) · [모바일 재생](docs/mobile-player.png) · [세부 편집](docs/studio.png)
 
 **곡 구성**에서 구간 이름을 누르면 해당 부분부터 재생합니다. 하단 플레이어에서 음량을 줄이거나 소리를 꺼도 내보내는 WAV와 MP3의 음량은 그대로입니다.
+
+## 1.3에서 바뀐 작곡 방식
+
+- 요청문이 장르에 맞춰 리듬, 악기, 훅과 편곡을 안내합니다. 음표를 `[step,음,길이,세기]`로 주고받아도 저장할 때는 편집 가능한 이벤트로 풀립니다.
+- 곡 전체를 다시 쓰지 않고 선택한 구간의 일부 트랙만 바꿀 수 있습니다. 같은 패턴을 쓰던 다른 구간은 원래 연주를 유지합니다. [수정 절차와 JSON 저장](docs/mcp.md#구간-수정)
+- 리스 베이스, 글라스 플럭, 와 클라비넷과 트랙별 퍼즈·디스토션·오버드라이브·테이프를 추가했습니다. `acid309.v4` 악보는 이전 필터와 레벨 기준으로 열립니다.
+
+[309 트랜스 악보 호환성 비교](docs/audio/recall-ab.mp3)에서 처음 12초는 1.2, 12.45초부터는 1.3입니다. 같은 악보의 8~20초를 각각 고정 게인으로 −16 LUFS에 맞췄습니다. 전체 곡에서 측정한 최대 리미터 감쇄량은 8.57 dB에서 4.68 dB로 줄었습니다.
 
 ## 먼저 듣기
 
@@ -58,7 +66,7 @@ npm start
 
 ## 음색과 편집
 
-- 피아노·관현악·재즈 리듬 등 **18개 프리셋**에서 [실제 악기 녹음 308개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 6종](docs/instruments.md)도 쓸 수 있습니다.
+- 피아노·관현악·재즈 리듬 등 **18개 프리셋**에서 [실제 악기 녹음 308개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 9종](docs/instruments.md)도 쓸 수 있습니다.
 - **세부 편집**에서 피아노 롤, 믹서, 팬과 이펙트를 조정합니다. MIDI와 JSON은 **프로젝트**에서 엽니다. **내보내기 → 프로젝트 ZIP**으로 악보와 연결한 녹음을 함께 백업합니다. 브라우저 작업 내역은 악보만 저장합니다. 사용자 SF2는 별도로 보관하세요.
 - MIDI, USTX, 48 kHz 32비트 float WAV 스템, WAV 16·24비트 PCM, 32비트 float 마스터와 MP3 192·320 kbps를 내보냅니다. OD에는 활성 openDAW 트랙만 들어갑니다.
 

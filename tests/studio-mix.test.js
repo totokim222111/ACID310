@@ -80,7 +80,7 @@ test('ACID310 HTTP discovery, presets and normalized validation share the same c
   const base = 'http://127.0.0.1:' + server.address().port;
   const get = async path => (await fetch(base + path)).json();
   assert.equal((await get('/api/health')).service,'acid310');
-  assert.equal(Object.keys((await get('/api/310/catalog')).studio).length,6);
+  assert.equal(Object.keys((await get('/api/310/catalog')).studio).length,9);
   const {presets} = await get('/api/310/presets');
   assert.deepEqual(presets[3],await get('/api/310/presets/sample-d'));
   const response = await fetch(base+'/api/310/validate',{ method:'POST',headers:{'content-type':'application/json'},

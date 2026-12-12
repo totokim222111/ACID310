@@ -1,4 +1,5 @@
-// Shared channel strip for generated vocals and user-supplied audio clips.
+import { processInsert } from './character.js';
+// Shared channel strip for vocals, studio instruments, recordings and clips.
 const amp = db => 10 ** (db / 20);
 const mix = (a, b, x) => a + (b - a) * x;
 
@@ -65,6 +66,7 @@ export function mixStereoTrack(source, output, track, lane, song, timeline, samp
   if (a.length !== left.length || left.length !== right.length || (b && b.length !== left.length)) {
     throw new RangeError('트랙과 출력 버스의 프레임 수가 일치하지 않습니다.');
   }
+  processInsert(source,track,lane,sampleRate);
   const pan = track.pan ?? 0;
   const l = pan === 1 ? 0 : Math.cos((b ? Math.max(0, pan) : (1 + pan) / 2) * Math.PI / 2);
   const r = pan === -1 ? 0 : Math.cos((b ? Math.max(0, -pan) : (1 - pan) / 2) * Math.PI / 2);
@@ -99,7 +101,7 @@ export function mixStereoTrack(source, output, track, lane, song, timeline, samp
     }
     const targetG = filtered ? Math.tan(Math.PI * Math.min(.45, 20 * 1000 ** cutoff(sec) / sampleRate)) : 0;
     const targetK = filtered ? Math.SQRT2 * .18 ** resonance(sec) : 0;
-    const targetDrive = drive(sec);
+    const targetDrive = !track.driveMode || track.driveMode==='classic' ? drive(sec) : 0;
     if (!block) {
       gain = target;
       g = targetG;

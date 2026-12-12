@@ -3,6 +3,7 @@ import { SCALES, isDrumTrack } from '/v4-core/v4-catalog.js';
 import { STUDIO_PRESETS } from '/v4-core/v4-presets.js';
 import { compileToTimeline, isTrackAudible } from '/v4-core/v4-compiler.js';
 import { importMidi } from '/v4-core/midi-import.js';
+import { applySectionEdit } from '/v4-core/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
 import { clearAllWorks, deleteWorkRecord, listSavedWorks, loadDraft, saveDraft, saveWorkRecord } from './v4-storage.js';
@@ -71,6 +72,8 @@ const audio = createAudio(state,{
 function songHeader() {
   const { song,timeline } = state;
   home?.info();
+  $('scope').innerHTML=option('','곡 전체','') + song.arrangement.map((part,i)=>
+    option(String(i+1), (i+1)+' · '+part.name+' ('+part.bars+'마디)', '')).join('');
   $('songTitle').textContent = song.title;
   $('songSpecs').textContent = `${timeline.totalBars}마디 · ${song.arrangement.length}구간`;
   $('bpm').value = song.bpm;
@@ -134,7 +137,8 @@ function travel(from,to) {
 }
 function openSong(input, { play=false, render=false, save=false, clips }={}) {
   try {
-    const v = validateAndNormalizeV4Song(typeof input==='string'?extractJsonFromText(input):input);
+    const data=typeof input==='string'?extractJsonFromText(input):input;
+    const v = validateAndNormalizeV4Song(data?.version==='acid310.edit' ? applySectionEdit(state.song,data) : data);
     diagnostics(v,input);
     if (!v.valid) throw Error(v.errors[0]);
     remember();
@@ -236,6 +240,7 @@ function masterSettings() {
   const meters = state.render?.metrics;
   dialog('마스터 설정',`${meters?`<p>음량 보정 ${meters.matchDb.toFixed(1)} dB · 리미터 최대 감쇄 ${meters.gainReductionDb.toFixed(1)} dB</p>`:''}<label><input type="checkbox" id="balance" ${m.balance?'checked':''}> 악기별 기준 음량 보정</label>
     <label><input type="checkbox" id="recordings" ${m.recordings?'checked':''}> 녹음 악기 우선 사용</label>
+    <label><input type="checkbox" id="legacyTone" ${m.legacyTone?'checked':''}> ACID309 신스 음색과 SF2 페이더</label>
     <div class="row wrap">
       ${field('목표 LUFS','targetLufs',m.targetLufs??'',-24,-10,.1)}
       ${field('피크 상한 (dB)','ceilingDb',m.ceilingDb,-6,-.5,.1)}
@@ -250,6 +255,7 @@ function masterSettings() {
     if (edit(song=>{
       song.master.balance=$('balance').checked;
       song.master.recordings=$('recordings').checked;
+      song.master.legacyTone=$('legacyTone').checked;
       for (const el of content.querySelectorAll('[data-field]')) {
         const k = el.dataset.field;
         if (k==='targetLufs'&&!el.value) delete song.master[k];
@@ -515,9 +521,9 @@ function wireComposer() {
       prefs.kind==='song'?'한국어 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
     const description=$('promptDesc').value.trim()||'여유로운 템포로 피아노 선율을 중심에 두고 작곡해 줘.';
     copy(buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
-      description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true}));
+      compact:true,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true}));
   };
-  $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.'));
+  $('btnCopyRevision').onclick = () => copy(buildRevisionPrompt(state.song,$('revisionInput').value.trim()||'곡에 자연스러운 변주를 추가해 줘.',{compact:true,section:Number($('scope').value)||null}));
   for (const [id,action] of [['promptDesc','btnCopyPrompt'],['jsonInput','btnRenderJson'],['revisionInput','btnCopyRevision']]) {
     $(id).onkeydown=e=>{
       if(!e.isComposing && e.key==='Enter' && (e.ctrlKey||e.metaKey)){e.preventDefault();$(action).click();}

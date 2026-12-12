@@ -1,3 +1,4 @@
+import { genreFor } from './genres.js';
 import { STUDIO_INSTRUMENTS } from './studio-instruments.js';
 import { mixProfile } from './calibration.js';
 import {
@@ -89,6 +90,15 @@ export function extractJsonFromText(rawText) {
   if (typeof rawText !== 'string') throw new TypeError('JSON 텍스트를 입력하세요.');
   const raw = rawText.trim();
   try { return JSON.parse(raw); } catch {}
+  // Some assistants include an explanatory JSON example before the answer.
+  // Prefer the last self-contained project/edit block, never execute markdown.
+  const blocks = [...rawText.matchAll(/^`{3}(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*`{3}[ \t]*\r?$/gim)];
+  if (blocks.length > 1) for (const block of blocks.reverse()) {
+    try {
+      const v = JSON.parse(removeTrailingCommas(block[1]));
+      if (v?.version === 'acid310.edit' || (v?.patterns && v?.tracks && v?.arrangement)) return v;
+    } catch { /* Fall through to line-aware diagnostics. */ }
+  }
   const fence = /(?:^|\n)[ \t]*```(?:json)?[ \t]*\r?\n/i.exec(rawText);
   const fencedStart = fence ? fence.index + fence[0].length : 0;
   const closingFence = fence && /\r?\n[ \t]*```/.exec(rawText.slice(fencedStart));
@@ -116,12 +126,20 @@ export function extractJsonFromText(rawText) {
       ? candidate.split('\n').slice(0, Number(location[1]) - 1).reduce((sum, line) => sum + line.length + 1, 0) + Number(location[2]) - 1
       : /end|unterminated/i.test(error.message) ? candidate.length : 0;
     const lines = rawText.slice(0, fencedStart + start + localIndex).split('\n');
-    throw new SyntaxError(`JSON 문법 오류 (${lines.length}행, ${lines.at(-1).length + 1}열). 따옴표, 쉼표, 괄호를 확인하세요.`);
+    const excerpt = candidate.slice(Math.max(0,localIndex-36),localIndex) + '▸' + candidate.slice(localIndex,localIndex+36);
+    throw new SyntaxError(`JSON 문법 오류 (${lines.length}행, ${lines.at(-1).length + 1}열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «${excerpt}»`);
   }
 }
 
 function explicitEvents(input, limit, defaultPitch) {
   return input.map((event, index) => {
+    // A compact interchange form. Saved projects always use explicit objects.
+    if (Array.isArray(event)) {
+      if (event.length < 3 || event.length > 5 || defaultPitch !== undefined)
+        throw new TypeError(`이벤트 ${index + 1}은 [step, 음, len, vel?, 가사?] 순서로 쓰세요.`);
+      const [step, pitch, len, vel, lyric] = event;
+      event = { step, ...(Array.isArray(pitch) ? { notes: pitch } : { note: pitch }), len, vel, lyric };
+    }
     if (!object(event) || !numberIn(event.step, 0, limit - .000001)) throw new RangeError(`이벤트 ${index + 1}의 step 범위가 올바르지 않습니다.`);
     const values = event.notes ?? (event.note === undefined ? [defaultPitch] : [event.note]);
     if (event.notes !== undefined && event.note !== undefined) throw new TypeError('이벤트에 note 또는 notes 하나만 쓰세요.');
@@ -143,6 +161,28 @@ function explicitEvents(input, limit, defaultPitch) {
 
 export function parseStepPattern(input, { bars, drum = false } = {}) {
   const ASCII_LENGTHS = [16, 32];
+  // A loop is an interchange shortcut, never hidden state in the sequencer.
+  // The last repetition may be a fill, a turnaround or explicit silence.
+  if (object(input) && Object.hasOwn(input,'loop')) {
+    const {loop,events,last} = input;
+    if (!integerIn(loop,1,128) || !bars || bars % loop ||
+        !Array.isArray(events) || last !== undefined && !Array.isArray(last) ||
+        Object.keys(input).some(k=>!['loop','events','last'].includes(k)))
+      throw new TypeError('loop는 패턴 마디 수의 약수, events와 선택 항목 last는 음표 배열이어야 합니다.');
+    const body = explicitEvents(events,loop*16);
+    const end = last === undefined ? body : explicitEvents(last,loop*16);
+    const repetitions = bars / loop;
+    const count = notes => notes.reduce((n,event)=>n+event.notes.length,0);
+    if (count(body)*(repetitions-1)+count(end) > 150000)
+      throw new RangeError('반복을 포함한 음표는 150,000개 이하여야 합니다.');
+    const result = [];
+    for (let r=0;r<repetitions;r++) {
+      for (const e of r===repetitions-1 ? end : body) {
+        result.push({...e,step:e.step+r*16*loop,notes:[...e.notes],...(object(e.strum) && {strum:{...e.strum}})});
+      }
+    }
+    return result;
+  }
   if (Array.isArray(input)) return explicitEvents(input, (bars ?? 2) * 16);
   if (typeof input === 'string') {
     const tokens = input.trim().split(/\s+/);
@@ -173,7 +213,7 @@ export function parseStepPattern(input, { bars, drum = false } = {}) {
     if (Array.isArray(hits)) events.push(...explicitEvents(hits, (bars ?? 2) * 16, note));
     else {
       if (typeof hits !== 'string' || !ASCII_LENGTHS.includes(hits.length) || /[^.gxXr]/.test(hits)
-        || (bars && hits.length > bars * 16)) throw new SyntaxError(`${lane} 레인은 .gxXr 문자 16개 또는 32개로 입력하세요.`);
+        || (bars && hits.length > bars * 16)) throw new SyntaxError(`${lane} 레인은 .gxXr 문자 ${bars===1?'16개':'16개 또는 32개'}로 입력하세요. 현재 ${typeof hits==='string'?hits.length+'자':'형식 오류'}.`);
       for (let step = 0; step < hits.length; step++) {
         if (hits[step] === '.') continue;
         if (hits[step] === 'r') events.push({ step, notes: [note], len: .22, vel: .38 });
@@ -189,7 +229,7 @@ export function parseStepPattern(input, { bars, drum = false } = {}) {
 function inferredBars(lane) {
   if (typeof lane === 'string') return lane.trim().split(/\s+/).length > 16 ? 2 : 1;
   if (Array.isArray(lane)) return lane.reduce((bars, event) => {
-    const end = Number(event?.step) + Number(event?.len ?? 1);
+    const end = Array.isArray(event) ? Number(event[0]) + Number(event[2]) : Number(event?.step) + Number(event?.len ?? 1);
     return Number.isFinite(end) ? Math.max(bars, Math.ceil(end / 16)) : bars;
   }, 1);
   if (object(lane)) return Math.max(1, ...Object.values(lane).map((hits) => typeof hits === 'string'
@@ -221,6 +261,15 @@ export function validateAndNormalizeV4Song(input) {
   }
   const version = input.version === undefined ? 'acid310.v1' : input.version;
   if (!['acid309.v4', 'acid310.v1'].includes(version)) errors.push('version은 acid310.v1 또는 acid309.v4입니다.');
+  const metadata = {};
+  if (input.genre !== undefined) {
+    if (typeof input.genre !== 'string' || !input.genre.trim() || input.genre.length > 64) errors.push('genre는 장르 이름 1~64자입니다.');
+    else metadata.genre = input.genre.trim();
+  }
+  if (input.cover !== undefined) {
+    if (!genreFor(input.cover)) errors.push('등록된 장르 표지 ID를 쓰거나 cover를 생략하세요.');
+    else metadata.cover = input.cover;
+  }
   const title = typeof input.title === 'string' ? input.title.trim() : '';
   if (!title || title.length > 160) errors.push('title은 1–160자입니다.');
   const bpm = input.bpm;
@@ -233,7 +282,14 @@ export function validateAndNormalizeV4Song(input) {
   const delay = parameters(input.delay, DELAY_PARAMS, 'delay');
   const master = parameters(input.master, input.master?.targetLufs === undefined ? MASTER_PARAMS
     : { ...MASTER_PARAMS, targetLufs: { min: -24, max: -10 } }, 'master');
-  if (version==='acid309.v4' && input.master?.recordings===undefined) master.recordings=false;
+  if (version === 'acid309.v4') {
+    // Preserve the uncalibrated mixer and instrument voicings of imported
+    // 309 masters across edits, including the first save as acid310.v1.
+    if (input.master?.recordings === undefined) master.recordings = false;
+    if (input.master?.balance === undefined) master.balance = false;
+    if (input.master?.legacyTone === undefined) master.legacyTone = true;
+    if (input.master?.ceilingDb === undefined) master.ceilingDb = -.8;
+  }
   // No loudness target means preserve manual gain. Balancing alone does not override the master fader.
   const trackById = new Map();
   const tracks = [];
@@ -280,6 +336,7 @@ export function validateAndNormalizeV4Song(input) {
     trackById.set(id, track);
   }
   const patterns = Object.create(null);
+  let expanded = 0;
   if (!object(input.patterns) || !Object.keys(input.patterns).length) errors.push('patterns에 이름이 붙은 패턴을 하나 이상 입력하세요.');
   else for (const [id, value] of Object.entries(input.patterns)) {
     if (!idPattern.test(id) || !object(value) || !object(value.tracks)) {
@@ -301,8 +358,10 @@ export function validateAndNormalizeV4Song(input) {
       const track = trackById.get(trackId);
       const drum = isDrumTrack(track);
       try {
-        if (object(lane) && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
+        if (object(lane) && !Object.hasOwn(lane,'loop') && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
         const events = parseStepPattern(lane, { bars, drum });
+        if (object(lane) && Object.hasOwn(lane,'loop') && (expanded+=events.length)>150000)
+          return {valid:false,song:null,errors:['펼친 루프 이벤트는 150,000개 이하여야 합니다.'],warnings,stats};
         if (track.engine === 'audio' && events.length) throw new TypeError('오디오 클립은 startBeat로 배치하세요.');
         if (track.engine === 'vocal') {
           let lastEnd = 0;
@@ -404,7 +463,7 @@ export function validateAndNormalizeV4Song(input) {
     && new Set(arrangement.map(({ pattern }) => pattern)).size === 1 && !arrangement.some(({ automation }) => automation.some(({ from, to }) => from !== to))) {
     warnings.push('8마디 이상 같은 편곡이 반복됩니다. 새 레이어, 패턴 또는 오토메이션을 추가하세요.');
   }
-  const song = { version, title, bpm, key, scale, swing, reverb, delay, master, tracks, patterns, arrangement };
+  const song = { version, title, ...metadata, bpm, key, scale, swing, reverb, delay, master, tracks, patterns, arrangement };
   return { valid: true, song, errors, warnings, stats };
 }
 
@@ -419,6 +478,9 @@ export function buildFeedbackPrompt(rawText, validationResult, audioMetrics) {
   return [
     '다음 ACID310 작곡 JSON을 수정해 주세요. 곡의 의도와 요청 길이를 유지하고 아래 문제를 해결해 주세요.',
     ...issues.map((issue) => `- ${issue}`),
+    ...(issues.some(s=>s.includes('레인은')) ? [
+      '길이가 틀린 드럼 문자열을 세지 말고 해당 드럼 트랙을 통째로 {"loop":1,"events":[[0,36,1,0.96],[4,38,1,0.85],[10,36,1,0.8],[12,38,1,0.9]]} 형태로 바꾸세요. 원래 리듬과 하이햇을 보존하세요. 36 킥, 38 스네어, 42 닫힌 햇, 46 열린 햇. 한 마디 0~15에서 적은 events가 해당 패턴 끝까지 반복됩니다.'
+    ] : []),
     '설명 없이 완성된 JSON 객체 하나를 ```json 코드 블록으로 반환하세요.',
     '', '원본 입력', typeof rawText === 'string' ? rawText : JSON.stringify(rawText ?? null),
   ].join('\n');

@@ -13,6 +13,7 @@ import { recordedPresets, recordingTrim } from '../src/v4/recordings.js';
 import { hasSinger } from '../src/server/singer.js';
 import { mixProfile } from '../src/v4/calibration.js';
 import { STUDIO_PRESETS } from '../src/v4/v4-presets.js';
+import { applySectionEdit } from '../src/v4/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
 import { compileToTimeline, isTrackAudible } from '../src/v4/v4-compiler.js';
@@ -20,7 +21,7 @@ import { exportV4Midi } from '../src/v4/v4-midi.js';
 
 const renderer = fileURLToPath(new URL('../scripts/render-v4-headless.py', import.meta.url));
 const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
-const outputTypes = ['mp3', 'wav', 'wav24', 'wav32', 'midi', 'od', 'ustx', 'stems', 'tracks'];
+const outputTypes = ['json', 'mp3', 'wav', 'wav24', 'wav32', 'midi', 'od', 'ustx', 'stems', 'tracks'];
 const engines = ['opendaw', 'sf2', 'studio', 'vocal', 'audio'];
 const string = (description) => ({ type: 'string', minLength: 1, description });
 const choices = (values) => ({ type: 'string', enum: values });
@@ -33,8 +34,9 @@ const input = {
   midi_path: string('Import a local .mid or .midi file. Check warnings for conversion details.'),
   preset_id: choices(STUDIO_PRESETS.map(p => p.id)),
 };
+const editable = { ...input, edit_text: string('Optional fenced acid310.edit result. Applied against this input, without overwriting the original.') };
 const output = {
-  ...input,
+  ...editable,
   out_dir: string('Destination directory. Defaults to renders. Existing files are preserved.'),
   name: string('Filename stem, without extension. Defaults to the title.'),
   audio_clips: { type: 'object', description: 'Map song clipId to explicit local WAV, MP3, FLAC, Ogg or WebM files.',
@@ -61,12 +63,14 @@ function definitions(legacy) {
       mode: choices(['compose', 'revise', 'preset']), bars: int(1, 256),
       target_seconds: { type: 'number', minimum: 240 / 220, maximum: 720 },
       description: string('Describe instrumentation, structure, lyrics and style.'), include_example: flag,
-      current_json: string('Score for revise.'), revision_request: string('Changes for revise.'), preset_id: input.preset_id,
+      ...input, current_json: string('Alias of json_text for revise.'), revision_request: string('Changes for revise.'),
+      compact: { ...flag, description:'Shorter prompt with tuples (default for ACID310).' },
+      section: { ...int(1,128), description:'One-based section to revise. Returns a prompt for an acid310.edit answer.' },
     }),
     tool('validate', 'Check one project ZIP, score, preset or MIDI. Use return_normalized to retrieve editable JSON and required clip ids.', {
-      ...input, return_normalized: flag,
+      ...editable, return_normalized: flag,
     }),
-    tool('render', 'Export master audio at 48 kHz, MIDI, openDAW project (openDAW tracks only), OpenUtau USTX or float stems. No external service.', legacy
+    tool('render', 'Save editable scores (formats includes json), master audio at 48 kHz, MIDI, openDAW project (openDAW tracks only), OpenUtau USTX or float stems. No external service.', legacy
       ? { ...render, offline: flag, od_vol: int(0, 150), sf2_vol: int(0, 150), od_mute: flag, sf2_mute: flag } : render, false),
   ];
   if (!legacy) defs.push(
@@ -183,6 +187,10 @@ async function readScore(args) {
   let result;
   try {
     result = validateAndNormalizeV4Song(extractJsonFromText(raw));
+    if (args.edit_text && result.valid) {
+      if (Buffer.byteLength(args.edit_text) > 16 * 1048576) throw Error('Edit too large.');
+      result = validateAndNormalizeV4Song(applySectionEdit(result.song, extractJsonFromText(args.edit_text)));
+    }
   } catch (error) {
     result = { valid: false, errors: [error.message], warnings: [], song: null };
   }
@@ -196,13 +204,14 @@ async function readScore(args) {
   } : null;
   if (summary && imported?.files) summary.embedded_clip_ids = [...imported.files.keys()];
   return { song, projectFiles: imported?.files, diagnostics: { valid, errors, warnings: [...(imported?.warnings ?? []), ...warnings],
-    summary, feedback_prompt: valid ? '' : buildFeedbackPrompt(raw.slice(0, 16000), result) } };
+    summary, feedback_prompt: valid ? '' : buildFeedbackPrompt((args.edit_text ?? raw).slice(0, 16000), result) } };
 }
 
 // For score-only jobs no Python installation, audio files or browser are needed.
 async function exportScore(song, outDir, name, formats) {
   const files = {};
   const data = {};
+  if (formats.includes('json')) data.json = JSON.stringify(song, null, 2) + '\n';
   if (formats.includes('midi')) data.midi = exportV4Midi(song);
   if (formats.includes('ustx')) {
     const { exportUstx } = await import('../src/v4/vocal.js');
@@ -298,7 +307,7 @@ function runRenderer(score, args, outDir, formats, signal, staged) {
 }
 
 let rendering = false;
-async function callTool(which, args, signal) {
+async function callTool(which, args, signal, defaultCompact) {
   if (which === 'catalog') return reply(catalog(args));
   if (which === 'spec') {
     if (args.mode === 'preset') {
@@ -306,12 +315,13 @@ async function callTool(which, args, signal) {
       return reply({ id, label: label ?? badge, song });
     }
     if (args.mode === 'revise') {
-      const { song, diagnostics } = await readScore({ json_text: args.current_json ?? '' });
+      if (args.current_json && args.json_text) throw Error('Supply current_json or json_text, not both.');
+      const { song, diagnostics } = await readScore({ ...args, ...(args.current_json && {json_text:args.current_json}) });
       if (!song) return reply(diagnostics, true);
-      return reply(buildRevisionPrompt(song, args.revision_request ?? '전체적으로 더 생동감 있게 다듬어줘.'));
+      return reply(buildRevisionPrompt(song, args.revision_request ?? '전체적으로 더 생동감 있게 다듬어줘.', {compact:args.compact ?? defaultCompact, section:args.section}));
     }
     return reply(buildLlmPrompt({ bars: args.bars, targetSeconds: args.target_seconds,
-      lengthMode: args.target_seconds ? 'seconds' : 'bars', description: args.description, includeExample: args.include_example }));
+      lengthMode: args.target_seconds ? 'seconds' : 'bars', description: args.description, includeExample: args.include_example, compact:args.compact ?? defaultCompact }));
   }
   const { song, diagnostics, projectFiles } = await readScore(args);
   signal.throwIfAborted();
@@ -323,7 +333,7 @@ async function callTool(which, args, signal) {
   const outDir = localPath(args.out_dir ?? 'renders', 'OUTPUT');
   fs.mkdirSync(outDir, { recursive: true });
   let result;
-  if (formats.every(f => f === 'midi' || f === 'ustx')) {
+  if (formats.every(f => f === 'json' || f === 'midi' || f === 'ustx')) {
     result = await exportScore(song, outDir, args.name ?? song.title, formats);
   } else {
     if (rendering) throw new Error('Another render is running. Retry after it finishes.');
@@ -369,7 +379,7 @@ export function startMcp({ legacy = false } = {}) {
     try {
       const args = params.arguments ?? {};
       checkType(args, def.inputSchema, 'arguments');
-      const result = await callTool(def.name.slice(serverInfo.name.length + 1), args, controller.signal);
+      const result = await callTool(def.name.slice(serverInfo.name.length + 1), args, controller.signal, !legacy);
       if (!controller.signal.aborted) send(id, { result });
     } catch (error) {
       if (!controller.signal.aborted) send(id, { result: reply({ error: error.message }, true) });

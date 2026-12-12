@@ -23,8 +23,8 @@ function score(preset, mode, extra = {}) {
 }
 const render = (song, rate = 48000) => renderInstruments(song, compileToTimeline(song), rate);
 
-test('six native instruments meet the same solo and phrase calibration targets without mastering', (t) => {
-  assert.equal(sounds.length, 6);
+test('nine native instruments meet the same solo and phrase calibration targets without mastering', (t) => {
+  assert.equal(sounds.length, 9);
   for (const preset of sounds) {
     const values = [];
     for (const mode of ['solo', 'phrase']) {

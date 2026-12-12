@@ -4,6 +4,9 @@ import { mixStereoTrack } from './vocal-mixer.js';
 import { isTrackAudible } from './v4-compiler.js';
 
 export const STUDIO_INSTRUMENTS = {
+  reese_bass: { koName:'리스 베이스', program:38, range:[28,64], tips:'저음은 모노로 유지하고 중역의 디튠을 퍼즈와 함께 사용' },
+  tide_pluck: { koName:'글라스 플럭', program:98, range:[48,91], tips:'트랜스 엇박 분산화음에 점8분 딜레이를 얹어 사용' },
+  wah_clav: { koName:'와 클라비넷', program:7, range:[40,84], tips:'강세에 따라 밝아지는 뮤트 커팅과 짧은 싱코페이션' },
   felt_piano: { koName: '펠트 피아노', program: 0, range: [33, 96], tips: '약한 터치로 여린 반주, 강한 터치로 선명한 해머 소리' },
   prism_pad: { koName: '프리즘 패드', program: 89, range: [43, 84], tips: '한 마디 이상 이어지는 넓은 보이싱에 적합' },
   velvet_sub: { koName: '벨벳 서브', program: 38, range: [28, 55], tips: '중앙에 두고 킥과 교대로 짧게 연주' },
@@ -16,6 +19,7 @@ const TAU = 2 * Math.PI;
 const clamp = x => Math.min(1, Math.max(0, x));
 const smooth = x => x * x * (3 - 2 * x);
 const tuning = {
+  reese_bass:[.177,.003,.086], tide_pluck:[.252,.0016,.29], wah_clav:[.192,.001,.09],
   // gain, attack in seconds, release length in seconds
   felt_piano: [.25, .004, .28], prism_pad: [.191, .29, 1.25],
   velvet_sub: [.23, .007, .085], air_choir: [.189, .155, .78],
@@ -176,6 +180,49 @@ function sustain(x, y, n, preset, hz, velocity, rate, seed, tables) {
   }
 }
 
+// Detuned upper partials beat above a centered fundamental. Clav pickups
+// cancel selected harmonics. The pluck's faster treble decay follows touch.
+function stringVoice(x,y,n,preset,hz,vel,rate,seed) {
+  const bass=preset==='reese_bass', clav=preset==='wah_clav';
+  const partials=Math.min(bass?30:18, Math.floor(.43*rate/hz));
+  for (let h=1; h<=partials; h++) {
+    const split=(bass ? h*hz>135 && h>1 : h<5);
+    const ratio=clav ? 1 : bass ? 1 : Math.sqrt(1+.00029*h*h);
+    const lifetime=bass ? 7/(1+h*.12) : (clav ? 3.4 : 2.15)*(1+.52*vel)/h**.85;
+    const pickup=clav ? Math.sin(h*.37)*Math.sin(h*1.17)*2.08 : 1;
+    const level=pickup*(h===1?1:Math.pow(vel,.55)*(bass?.9:1.1)/h**(clav?.74:.94));
+    for (const dir of (split ? [-1,1] : [0])) {
+      const w=TAU*hz*h*ratio*(1+dir*(bass?.0085:.0024))/rate;
+      const damp=Math.exp(-1/(lifetime*rate)), a=2*Math.cos(w)*damp, b=damp*damp;
+      const phase=h*(clav?1.18:.22)+dir*(.29+(seed&15)*.013);
+      const gain=level*(split?.54:1);
+      const pan=dir*(bass?.37:.25);
+      let prev=Math.sin(phase-w)*gain/damp, cur=Math.sin(phase)*gain;
+      const end=Math.min(n,Math.ceil(7*lifetime*rate));
+      for (let i=0;i<end;i++) {
+        x[i]+=cur*(1-pan);
+        y[i]+=cur*(1+pan);
+        const next=a*cur-b*prev;
+        prev=cur; cur=next;
+      }
+    }
+  }
+  if (clav) for (const ch of [x,y]) {
+    let low=0,band=0;
+    const open=Math.min(.31,(470+2800*vel*vel)/rate);
+    const stop=Math.min(.1,440/rate);
+    const decay=Math.exp(-1/(rate*.124));
+    let g=open;
+    for(let i=0;i<n;i++){
+      const f=Math.tan(Math.PI*g);
+      const v=(band+f*(ch[i]-low))/(1+f*(f+.64));
+      band=2*v-band; low+=2*f*v;
+      ch[i]=.84*ch[i]+.42*v;
+      g=stop+(g-stop)*decay;
+    }
+  }
+}
+
 function play(track, notes, output, rate) {
   const preset = track.preset;
   const [level, attack, release] = tuning[preset];
@@ -205,6 +252,8 @@ function play(track, notes, output, rate) {
     if (sustained) {
       if (!cache.has(note.pitch)) cache.set(note.pitch, spectra(preset, hz, rate));
       sustain(x, y, n, preset, hz, vel, rate, seed, cache.get(note.pitch));
+    } else if (['reese_bass','wah_clav','tide_pluck'].includes(preset)) {
+      stringVoice(x,y,n,preset,hz,vel,rate,seed);
     } else strike(x, y, n, preset, hz, vel, rate, seed);
 
     const amount = level * vel ** (sustained ? 1.13 : 1.36);

@@ -208,7 +208,7 @@ const korpusPresets = {
 };
 const delayIndices = new Map([[.25, 8], [.5, 11], [.75, 13], [1, 14], [1.5, 17], [2, 19]]);
 
-function openDawVoice(track, lane) {
+function openDawVoice(track, lane, legacy) {
   const p = track.params;
   const slide = lane.notes.some((note) => note.slide);
   switch (track.instrument) {
@@ -220,17 +220,19 @@ function openDawVoice(track, lane) {
       const mono = p.role === 'bass' || p.glide > 0 || slide && p.role === 'lead';
       return {
         voicingMode: mono ? 0 : 1, unisonCount: p.unison, unisonDetune: p.detune, unisonStereo: p.role === 'bass' ? .24 : .95,
-        cutoff: cutoffHz(Math.min(p.cutoff, track.filterCutoff)), resonance: resonanceQ(.59 + .18 * Math.max(p.resonance, track.filterResonance)),
-        filterOrder: 1, filterEnvelope: p.role === 'stab' ? .55 : p.role === 'pluck' ? .66 : .12,
+        cutoff: cutoffHz(Math.min(p.cutoff, track.filterCutoff)), resonance: resonanceQ(legacy ?
+          Math.max(p.resonance, track.filterResonance) : .59 + .18 * Math.max(p.resonance, track.filterResonance)),
+        filterOrder: legacy ? 4 : 1, filterEnvelope: p.role === 'stab' ? .55 : p.role === 'pluck' ? .66 : .12,
         attack: p.attack, decay: p.decay, sustain: p.sustain, release: p.release,
         glideTime: p.glide || (slide ? .11 : 0),
       };
     }
     case 'fm': {
       const { algorithm, ratios, levels, sustain } = fmPresets[p.preset];
-      return { algorithm, oscKeySync: 1, volume: 1, operators: ratios.toReversed().map((coarse, i) => ({
-        coarse, mode: 0, enabled: 1, fine: 0, detune: 7, velocitySens: 2,
-        outputLevel: Math.min(99, Math.round(levels[5 - i] * (p.preset === 'organ' || i % 2 === 0 ? 1 : .76 + p.brightness * .4))),
+      return { algorithm, oscKeySync: 1, volume: legacy ? .86 : 1, operators: (legacy ? ratios : ratios.toReversed()).map((coarse, i) => ({
+        coarse, mode: 0, enabled: 1, fine: 0, detune: 7, velocitySens: legacy ? 3 : 2,
+        outputLevel: Math.min(99, Math.round(legacy ? levels[i] * (i === 5 ? 1 : .66 + p.brightness * .46) :
+          levels[5 - i] * (p.preset === 'organ' || i % 2 === 0 ? 1 : .76 + p.brightness * .4))),
         rate1: 96, rate2: Math.round(85 - 59 * p.decay), rate3: 49, rate4: 51,
         level1: 99, level2: sustain, level3: sustain, level4: 0,
       })) };
@@ -238,7 +240,7 @@ function openDawVoice(track, lane) {
     case 'phase': {
       const { wave, lines, rate, depth } = phasePresets[p.preset];
       const dcw = { rate1: 98, level1: Math.round(depth * (.45 + p.brightness * .55)), rate2: rate, level2: 24, rate3: 74, level3: 0, sustain: 2, end: 3 };
-      const dca = { rate1: p.preset === 'brassPad' ? 61 : 98, level1: 99, rate2: p.preset === 'pluck' ? 64 : rate, level2: p.preset === 'pluck' ? 12 : 78,
+      const dca = { rate1: p.preset === 'brassPad' ? 61 : 98, level1: 99, rate2: !legacy && p.preset === 'pluck' ? 64 : rate, level2: p.preset === 'pluck' ? 12 : 78,
         rate3: 65, level3: 0, sustain: 2, end: 3 };
       return { lineSelect: lines, detune: lines ? 9 : 0, glideTime: slide ? .1 : 0, voicingMode: slide ? 0 : 1,
         lines: [{ wave1: wave }, { wave1: wave }], envelopes: [{}, dcw, dca, {}, dcw, dca] };
@@ -284,9 +286,9 @@ function addAutomation(unit, target, property, points, duration) {
   region.addEvents(points);
 }
 
-function addUnit(project, track, lane, timeline, aux, bank, mapping) {
+function addUnit(project, track, lane, timeline, aux, bank, mapping, legacy) {
   const device = OPENDAW_INSTRUMENTS[track.instrument].device;
-  const unit = project.addInstrumentUnit(device, { label: track.label, volume: track.volume, panning: track.pan }, openDawVoice(track, lane));
+  const unit = project.addInstrumentUnit(device, { label: track.label, volume: track.volume, panning: track.pan }, openDawVoice(track, lane, legacy));
   if (track.instrument === 'drumkit') {
     const kit = DRUM_KITS[track.params.kitStyle];
     for (const [id, pad] of Object.entries(DRUMS)) {
@@ -340,7 +342,7 @@ function addUnit(project, track, lane, timeline, aux, bank, mapping) {
   const bindings = {
     volume: [unit, 'volume', volumeCurve],
     cutoff: [filter ?? unit.instrument, filter ? 'lowPass.frequency' : 'cutoff', (value) => value],
-    resonance: [filter ?? unit.instrument, filter ? 'lowPass.q' : 'resonance', (v) => track.instrument === 'supersaw' ? .59 + .18 * v : v],
+    resonance: [filter ?? unit.instrument, filter ? 'lowPass.q' : 'resonance', (v) => !legacy && track.instrument === 'supersaw' ? .59 + .18 * v : v],
     reverbSend: [reverb, 'amount', (value) => sendCurve(sendDb(value))],
     delaySend: [delay, 'amount', (value) => sendCurve(sendDb(value))],
     drive: [shaper, 'mix', (value) => value],
@@ -367,8 +369,9 @@ function addUnit(project, track, lane, timeline, aux, bank, mapping) {
   }
   if (track.sidechain && (timeline.kicks.length || automation.has('volume'))) {
     const controls = trackControls(track, lane, timeline).filter(({ param, ppqn }) => param === 'volume' && ppqn < timeline.totalPpqn);
-    const points = new Map(controls.map(({ ppqn, linear }) => [ppqn,
-      { position: ppqn, value: volumeCurve(linear ? 20 * Math.log10(linear) : -96) }]));
+    const points = new Map(controls.map(({ ppqn, linear, value }) => [ppqn,
+      { position: ppqn, value: volumeCurve(legacy ? (value ? 6 + 20 * Math.log10(value / 127) : -96)
+        : (linear ? 20 * Math.log10(linear) : -96)) }]));
     for (const kick of timeline.kicks) if (kick.ppqn > 0 && points.has(kick.ppqn)) {
       points.set(kick.ppqn - 1, { position: kick.ppqn - 1, value: volumeCurve(parameterAt(lane, 'volume', kick.beat, track.volume)), interpolation: hold });
     }
@@ -393,7 +396,7 @@ export function buildOpenDawProject(api, song, timeline, mapping) {
     if (track.engine !== 'opendaw') continue;
     const lane = timeline.tracks[i];
     const banks = track.instrument === 'acid303' ? cubedBanks(lane, timeline) : [null];
-    for (const bank of banks) addUnit(project, track, lane, timeline, { reverb, delay }, bank, mapping);
+    for (const bank of banks) addUnit(project, track, lane, timeline, { reverb, delay }, bank, mapping, song.master?.legacyTone);
   }
   project.output.volume = 0;
   return project;
@@ -463,7 +466,8 @@ export async function renderSf2Tracks(spessaSynthModule, sf2ArrayBuffer, song, t
       // calibrated -8 dB reference, use a floating gain for the actual fader.
       const part = synth.midiChannels[channel];
       const referenceGain = dbGain(6 + 8 + (track.trimDb ?? 0));
-      synth.controllerChange(channel, 7, 25);
+      if (song.master?.legacyTone) part.setSystemParameter('gain',dbGain(6 + (track.trimDb ?? 0)));
+      else synth.controllerChange(channel, 7, 25);
       for (const [pitch, db] of Object.entries(track.padDb ?? {})) {
         const pad = part.drumParams[pitch];
         if (pad) pad.level = 120 * dbGain(db / 2);
@@ -476,7 +480,7 @@ export async function renderSf2Tracks(spessaSynthModule, sf2ArrayBuffer, song, t
       for (const entry of trackControls(track, lane, timeline)) {
         events.push({ position: toFrame(entry), order: 0, run: entry.param === 'drive'
           ? () => { drive[channel] = entry.value / 127; }
-          : entry.param === 'volume' ? () => part.setSystemParameter('gain', referenceGain * entry.linear)
+          : entry.param === 'volume' && !song.master?.legacyTone ? () => part.setSystemParameter('gain', referenceGain * entry.linear)
           : () => synth.controllerChange(channel, entry.cc, entry.value) });
       }
       for (const { position, note, on } of withNoteOffs(lane.notes, toFrame)) {
