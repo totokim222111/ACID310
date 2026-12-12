@@ -13,6 +13,8 @@ description: Compose and edit original scores, songs, BGM, loops and Korean sing
 - 한 마디는 16스텝이다. 리듬·악센트·화성·쉼표로 기억나는 동기를 만들고 구간에 따라 밀도와 음역, 응답 악기를 바꾼다. 고정 반주에는 `loop`와 `last`, 화성을 공유하는 성부에는 `harmony`를 고려한다. 왜곡이 중요한 곡은 트랙에 `driveMode`와 `drive`를 함께 쓴다.
 - 한국어 노래는 한 음에 한 음절을 배치하고, 이어 부를 음과 숨을 들이킬 지점을 구분한다. `singer:"chiaki"`로 로컬 합성을 요청하고 실제 결과의 `singers`를 확인한다. CHiAKi 가창 공개 시 **Vocal: CHiAKi (DiffSinger)** 를 표기한다. 캐릭터 대사에는 쓰지 않는다.
 - 정해진 가사는 `acid310_spec`과 `acid310_validate`의 `lyrics`에 원문 그대로 보낸다. `review.lyrics.match`로 반복을 포함한 전곡을 대조한다. 3~6초의 뜻 단위로 노래한 뒤 0.3~0.5초를 비워 둔다. `review.breaths`에서 단어 중간의 숨을 점검한다. `+`로 이은 음 앞에는 숨을 넣지 않는다. 기본 `breathMode:"auto"`를 우선하고 필요할 때만 해당 음에 `inhale:"none"` 또는 `"quick"`, `"normal"`, `"deep"`을 쓴다.
+- 구간을 한 번씩 쓰는 곡은 `sections`에 [이름, 마디 수, 마디별 harmony 또는 null, 트랙별 악보] 순서로 쓴다. 각 구간은 step 0부터 시작하며 기존 patterns·arrangement와 혼용하지 않는다. 한글 가창은 `{"lines":[[0,"달69/3 을69/3 따74/5 라72/8"]]}`처럼 한 글자마다 MIDI/길이를 적는다. 4마디에 두 행이면 0과 32에 시작하고 각각 26~28스텝을 활용한다. 영어·일본어는 음표 객체에 `lyric`과 `phonemes`를 함께 쓴다.
+- 관현악은 트랙의 preset과 음역을 먼저 확인하고 음표의 `articulation`에 legato, tenuto, staccato, accent, fall을 필요한 곳만 지정한다. 금관 응답은 brass_section, 저음은 baritone_sax, 짧은 현은 pizzicato도 쓸 수 있다. 트랙의 highpassHz, eqLow, eqMid, midHz, eqHigh, compression, deEss, width는 전체 믹스 수정에도 쓸 수 있다.
 - `acid310_validate`에 `json_path` 또는 `json_text`를 보내 `valid`, 경고, `review.hints`를 확인한다. 반복, 어색한 음역, 마지막 음, 호흡을 의도와 대조한다.
 - `acid310_render`에 같은 악보와 `out_dir`, `formats:["json","midi","wav24","mp3"]`, `bitrate:320`, `analyze:true`를 용도에 맞게 지정한다. 가창은 `ustx`, 분리 믹싱은 `acid310_stems`의 `mode:"track"`이 유용하다. `.od`에는 openDAW 트랙만 담긴다. 공유할 때 절대 경로 링크를 제공한다.
 - 청취 가능한 환경에서는 주제, 밀집 구간, 전환과 엔딩을 들어본다. 킥·저역 충돌, 보컬 명료도, 플랫한 전개와 반복을 다듬고 수정한 구간을 다시 듣는다. 측정값과 청취 결과는 구분한다.

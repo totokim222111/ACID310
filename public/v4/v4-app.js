@@ -1,5 +1,6 @@
 import { discardMedia, lastSession, rememberSession, mediaFor, keepMedia } from './local-media.js';
 import { genreOf, artFor } from './covers.js';
+import { vocalLanguage } from '/v4-core/diction.js';
 import { compareLyrics } from '/v4-core/lyrics.js';
 import { reviewScore } from '/v4-core/score-review.js';
 import { createHome, toast } from './create.js';
@@ -11,7 +12,7 @@ import { ideas, changes } from './ideas.js';
 import { genres } from '/v4-core/genres.js';
 import { applyScoreEdit, compactScore } from '/v4-core/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '/v4-core/v4-prompt.js';
-import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
+import { buildFeedbackPrompt, extractJsonFromText, suggestBracketRepair, validateAndNormalizeV4Song } from '/v4-core/v4-schema.js';
 import { clearAllWorks, deleteWorkRecord, listSavedWorks, loadDraft, saveDraft, saveWorkRecord } from './v4-storage.js';
 import { $, changeInstrument, color, esc, field, icon, instrumentOptions, option, time } from './studio-ui.js';
 import { createEditor } from './studio-editor.js';
@@ -32,6 +33,7 @@ function pinSession(){
     if(url.searchParams.has('trial')||url.searchParams.has('song')){
       url.searchParams.delete('trial');
       url.searchParams.delete('song');
+      url.searchParams.delete('release');
       window.history.replaceState(null,'',url.href);
     }
   }
@@ -77,6 +79,22 @@ function diagnostics(v, source, metrics) {
   $('diagText').textContent = errors.length ? '악보를 불러오지 못했습니다.' :
     '악보를 확인하세요.';
   $('diagList').innerHTML = errors.concat(warnings).map(m=>`<li>${esc(m)}</li>`).join('');
+  const offer=$('fixBracket');
+  const repair=errors.length&&typeof source==='string'&&source===$('jsonInput').value&&suggestBracketRepair(source);
+  offer.hidden=!repair;
+  offer.onclick=null;
+  if(repair){
+    $('diagText').textContent=repair.fixes.map(f=>f.before).join(' · ')+' 앞에 닫는 중괄호가 '+(repair.fixes.length===1?'하나':'하나씩')+' 더 있습니다.';
+    $('diagList').replaceChildren();
+    offer.textContent='괄호 '+repair.fixes.length+'개 빼고 열기';
+    offer.title=repair.fixes.map(f=>f.before).join(' · ')+' 앞의 }만 뺍니다. 입력한 원문은 그대로 남습니다.';
+    offer.onclick=()=>{
+      const expectedLyrics=$('revise').hidden&&prefs.kind!=='music'?$('lyrics').value.trim():null;
+      if($('jsonInput').value!==source){offer.hidden=true;return;}
+      if(openSong(repair.text,{save:true,expectedLyrics}))
+        toast('괄호만 고쳐 열었습니다. 입력 칸에는 원문이 남아 있습니다.');
+    };
+  }
   feedback = buildFeedbackPrompt(source,v,metrics);
   if(v.lyricSpacing)feedback+='\n가사와 반주는 유지하고, 각 줄 끝에 숨 쉴 틈을 남겨 주세요.\n'+v.lyricSpacing;
   if(v.expectedLyrics)feedback+='\n주선율에서 아래 가사를 입력 순서와 횟수 그대로 부르도록 보컬 패턴만 고치세요. 반주와 곡 길이는 유지하세요.\n'+v.expectedLyrics;
@@ -197,7 +215,10 @@ function openSong(input, { play=false, render=false, save=false, clips, demoId=n
       }
     }
     diagnostics(v,input);
-    if (!v.valid) throw Error(v.errors[0]);
+    if (!v.valid) {
+      if(panel.open||document.body.dataset.page!=='create')warn(v.errors[0]);
+      return false;
+    }
     remember();
     // Keep an undo step pointing at the correct audio even if this project
     // uses the same clipId as a different take in the current session.
@@ -232,7 +253,7 @@ function openSong(input, { play=false, render=false, save=false, clips, demoId=n
     return true;
   } catch (err) {
     diagnostics({valid:false,errors:[err.message],warnings:[]},input);
-    warn(err);
+    if(panel.open||document.body.dataset.page!=='create')warn(err);
     return false;
   }
 }
@@ -539,9 +560,10 @@ function buildRequest(revise=!$('revise').hidden) {
       {compact:true,mixOnly:scope==='mix',section:Number(scope)||null});
   }
   const lyrics=$('lyrics').value.trim();
+  const language=vocalLanguage($('promptDesc').value,lyrics);
   const voice=prefs.kind==='music'?'보컬 없이 연주곡으로 만들어 줘.':
     lyrics?'':
-    prefs.kind==='song'?'한국어 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
+    prefs.kind==='song'?({ko:'한국어',en:'영어',ja:'일본어'})[language]+' 가사를 쓰고 보컬 멜로디와 함께 넣어 줘.':'';
   const description=$('promptDesc').value.trim()||'여유로운 템포로 피아노 선율을 중심에 두고 작곡해 줘.';
   return buildLlmPrompt({lengthMode:prefs.lengthMode,bars:prefs.bars,targetSeconds:prefs.seconds,
     compact:true,lyrics:prefs.kind==='music'?'':lyrics,description:[description,voice].filter(Boolean).join('\n곡 유형은 다음 지시를 우선해 줘.\n'),includeExample:true});
@@ -750,6 +772,7 @@ function wireComposer() {
     input.focus();
     input.setSelectionRange(0,0);
   });
+  input.addEventListener('input',()=>{if($('diagStrip').classList.contains('error'))$('diagStrip').hidden=true;});
   $('btnCopyFeedback').onclick=()=>copy(feedback);
   $('btnRenderJson').hidden=!input.value.trim();
   $('applyJson').disabled=!input.value.trim();
@@ -823,7 +846,7 @@ async function init() {
   if(state.song)return;
   const params=new URLSearchParams(location.search);
   const trial=params.get('trial');
-  if(['park','harbor','breaks','moon','floor','park-before','harbor-before','drop','band'].includes(trial)){
+  if(['park','harbor','breaks','moon','floor','park-before','harbor-before','drop','band','carousel-band'].includes(trial)||/^(floor-(sol|luna)-[56]|moon-(sol|luna)-[5-8])$/.test(trial)){
     try {
       const file=await fetch('/v4/trials/'+trial+'.json');
       if(file.ok && openSong(await file.text(),{render:true,temporary:true})){
@@ -834,6 +857,19 @@ async function init() {
     toast('실험 악보를 불러오지 못했습니다.');
   }
   const name = params.get('song');
+  const release=params.get('release');
+  if(release==='1.6'&&['letters','shallows','pressure','carousel','paper-moon'].includes(name)||
+     release==='1.8'&&['moon','floor'].includes(name)){
+    try{
+      const file=await fetch('/blind/releases/'+release+'/'+name+'.json');
+      if(file.ok&&openSong(await file.text(),{render:true,temporary:true})){
+        if(matchMedia('(max-width:860px)').matches)home.showPane('listen');
+        toast(release+' 녹음입니다. 편집과 내보내기에는 현재 엔진을 씁니다.');
+        return;
+      }
+    }catch{ /* Keep local work when the archive is unavailable. */ }
+    toast('이전 악보를 열지 못했습니다.');
+  }
   if(!name){
     const previous=rows?.find(w=>w.id===last?.workId)??rows?.[0];
     if(last?.song&&!last.workId&&!last.song.tracks?.some(t=>t.engine==='audio')&&

@@ -1,12 +1,13 @@
 // Instruments with a recorded articulation layer. Preserve the original GM
 // address and routing for MIDI, legacy files, and user-provided SoundFonts.
 import { sessionBank, sessionGain, isSessionDrum, sessionPad, sessionLayer, articulation, amplifier } from './session-bank.js';
+import { ensembleBank, ensemblePatch, combinedIndex, ensembleVoices, playEnsemble } from './ensemble.js';
 import { hallBus } from './hall.js';
 import {mixStereoTrack} from './vocal-mixer.js';
 
 const base = '/v4/vendor/recordings/';
 const banks = new Map();
-let manifest, extension;
+let manifest, extension, orchestra;
 async function get(url) {
   const r = await fetch(base + url);
   if (!r.ok) throw Error('녹음 라이브러리를 읽을 수 없습니다. ' + url);
@@ -44,7 +45,7 @@ const names = {
   grand_piano:'piano', acoustic_bass:'upright', harp:'harp', vibraphone:'vibes', glockenspiel:'bell',
   violin:'violin', viola:'viola', cello:'cello', strings:'bow', slow_strings:'bow',
   flute:'flute', oboe:'oboe', french_horn:'horn', trumpet:'tpt', trombone:'tbn', tenor_sax:'sax',
-  sf2_drums_standard:'kit', sf2_drums_jazz:'kit', ...sessionBank,
+  sf2_drums_standard:'kit', sf2_drums_jazz:'kit', ...sessionBank, ...ensembleBank,
 };
 export const recordedPresets = Object.keys(names);
 // Reference phrase at -8 dB, then a second passage with changed pitches,
@@ -52,8 +53,9 @@ export const recordedPresets = Object.keys(names);
 // in place of GM calibration, never in series with it.
 export const recordingTrim = Object.freeze({
   grand_piano:1.6, glockenspiel:3.2, vibraphone:-2.9, acoustic_bass:1.7,
-  violin:5.3, viola:2, cello:1.8, harp:.4, strings:4, slow_strings:4,
-  trumpet:1.9, trombone:1, french_horn:.4, tenor_sax:2.6, oboe:4.8, flute:4.6,
+  violin:5.5, viola:1.65, cello:1.4, harp:.4, strings:3.2, slow_strings:3.05,
+  trumpet:1.6, trombone:.25, french_horn:.4, tenor_sax:2.65, oboe:4.8, flute:4.35,
+  muted_trumpet:2.2, baritone_sax:2.15, brass_section:2.75, pizzicato:4.9, tremolo_strings:3.2,
   sf2_drums_standard:3, sf2_drums_jazz:3,
   sf2_drums_room:3, sf2_drums_brush:3, clean_guitar:.5, overdrive_guitar:-3.6, funk_guitar:.7, finger_bass:.1,
 });
@@ -67,10 +69,6 @@ const levels = {piano:.89,violin:.65,cello:.81,viola:.71,flute:.70,oboe:.60,horn
   sax:.71,tpt:.59,tbn:.76,saxr:.78,tptr:.66,tbnr:.78,upright:1.48,bell:.45,vibes:.83};
 Object.assign(levels,{green:.85,snap:.94,blue:1.35,pluck:.98,ghost:.73});
 const warm = ['violin','cello','viola','sax','horn','tpt','tbn','oboe','flute'];
-function sound(patch,pitch,duration) {
-  if (patch === 'bow') return pitch < 52 ? 'cello' : pitch < 65 ? 'viola' : 'violin';
-  return duration < .235 && ['sax','tpt','tbn'].includes(patch) ? patch+'r' : patch;
-}
 
 export function recordedPart(song, track, custom=false) {
   return !custom && song.master.recordings && track.engine === 'sf2' && Object.hasOwn(names,track.preset);
@@ -171,10 +169,15 @@ function voice(a,b,left,right,zone,note,kind,rate,order,stop,blend) {
 export async function playRecordings(parts,song,timeline,rate,output) {
   if (!parts.length) return output;
   manifest ??= get('index.json').then(r=>r.json()).catch(e=>{manifest=null;throw e;});
-  const map=await manifest,frames=Math.ceil(timeline.durationSec*rate);
+  let map=await manifest;
+  const frames=Math.ceil(timeline.durationSec*rate);
   if (parts.some(p=>Object.hasOwn(sessionBank,p.track.preset))) {
     extension ??= get('session-1.json').then(r=>r.json()).catch(e=>{extension=null;throw e;});
-    Object.assign(map,await extension);
+    map={...map,...await extension};
+  }
+  if(parts.some(p=>ensemblePatch(p.patch))){
+    orchestra??=get('ensemble-1.json').then(r=>r.json()).catch(e=>{orchestra=null;throw e;});
+    map=combinedIndex(map,await orchestra);
   }
   const pair=()=>[new Float32Array(frames),new Float32Array(frames)];
   const bus=output??pair(), dry=pair();
@@ -185,10 +188,19 @@ export async function playRecordings(parts,song,timeline,rate,output) {
     const trim=song.master.balance?10**(recordingTrim[track.preset]/20):1;
     const jobs=new Map(), counts=new Map();
     const sampled=Object.hasOwn(sessionBank,track.preset);
+    const live=ensemblePatch(patch);
     let choke=Infinity;
     for(let i=lane.notes.length-1;i>=0;i--) {
-      const n=lane.notes[i], kind=sampled ? articulation(patch,n) : sound(patch,n.pitch,n.end.sec-n.sec), seq=counts.get(n.pitch)??0;
+      const n=lane.notes[i], kind=sampled ? articulation(patch,n) : patch, seq=counts.get(n.pitch)??0;
       counts.set(n.pitch,seq+1);
+      if(live){
+        for(const {kind,zone,amp,player} of ensembleVoices(map,patch,n,seq,lane.notes[i-1],lane.notes[i+1],track.preset==='slow_strings')){
+          const key=zone[3];
+          if(!jobs.has(key))jobs.set(key,[]);
+          jobs.get(key).push([zone,n,kind,rate,i,trim*amp,player]);
+        }
+        continue;
+      }
       const zone=pick(map[kind],n,kind,seq);
       // Short bow strokes need extra attack. Keep the long-note calibration.
       const bow=patch==='bow'?.8+.29*Math.min(1,Math.max(0,(.43-(n.end.sec-n.sec))/.25)):1;
@@ -202,7 +214,8 @@ export async function playRecordings(parts,song,timeline,rate,output) {
     dry[0].fill(0);dry[1].fill(0);
     for(const [key,voices] of jobs) {
       const src=await load(key);
-      for (const args of voices)voice(...src,...dry,...args);
+      const perform=live?playEnsemble:voice;
+      for (const args of voices)perform(...src,...dry,...args);
     }
     if (patch==='amp') amplifier(dry,rate);
     const post=busGain*(patch==='amp'?trim:1);

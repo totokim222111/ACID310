@@ -90,7 +90,7 @@ test('long legato lines get a single useful warning, no artificial note cuts',()
 });
 
 test('frozen performances allow edits only to the gain of existing breaths',async()=>{
-  for (const id of ['sample-d','paper-moon','shallows']){
+  for (const id of ['sample-d','paper-moon','shallows','carousel']){
     const song=validate(STUDIO_PRESETS.find(p=>p.id===id).song).song;
     const timeline=compileToTimeline(song);
     for(const t of song.tracks.filter(t=>t.engine==='vocal')){

@@ -1,3 +1,4 @@
+import {singDisco,discoChoir} from './disco-refrain.js';
 // Original studies for ACID310. No rendered loops. Every hit, voicing and
 // syllable expands to the same public score that the editor and MCP export.
 const sf=(id,label,preset,volume,opts={})=>({id,label,engine:'sf2',preset,volume,...opts});
@@ -473,174 +474,237 @@ export function shallows() {
   });
 }
 
-// Bright four-to-the-floor strings over a minor-key bass. The horn section
-// finishes the violin's phrase, leaving a gap for the guitar and clav.
-export function carousel() {
-  const minor=[
-    [31,[58,62,65,67]],[31,[58,62,65,67]],[36,[58,60,63,67]],[36,[58,60,63,67]],
-    [41,[57,60,63,65]],[34,[58,62,65,69]],[39,[58,62,63,67]],[38,[57,60,66,69]],
+// A four-on-the-floor band for three singers. The two riff sections return
+// in different registers. The last chorus drops to handclaps for four beats.
+export function carousel(){
+  const harmony={
+    g:[31,[55,58,62,65]], f:[29,[58,62,65,69]], e:[39,[55,58,62,63]],
+    d:[38,[54,57,60,62]], c:[36,[55,58,60,63]], b:[34,[53,58,62,65]],
+    a:[33,[55,57,60,63]], s:[41,[57,60,63,65]], t:[38,[55,57,60,62]],
+    h:[35,[56,59,62,65]], u:[43,[55,58,62,67]],
+  };
+  // The muted trumpet phrases leave the end of the bar for a low answer.
+  const mutedLine=[
+    [[2,67,1.39,.74],[4,70,1.74,.81],[6,74,4.7,.9],[12,72,1.85,.74],[14,70,1.62,.65]],
+    [[0,69,3,.81],[3.13,65,2.56,.67],[6.09,62,4.8,.84]],
+    [[1.85,67,1.09,.7],[3,70,1.22,.77],[4.52,72,1.26,.75],[6,75,4.15,.91],[11,74,1.8,.71],[13,70,2.7,.78]],
+    [[0,69,2.6,.77],[3,67,1.85,.7],[5,66,5.75,.83,{articulation:'fall'}]],
+    [[0,70,4.23,.87],[5,72,1.54,.72],[7,74,3.71,.79],[11,70,2,.7],[14,67,1.83,.65]],
+    [[0,63,2.78,.74],[3,67,1.47,.72],[5,70,2.45,.85],[8,72,4.7,.9]],
+    [[0,75,2.1,.81],[3,74,1.47,.77],[5,72,3.78,.76],[10,69,1.53,.71],[12,66,1.56,.7],[14,69,1.91,.76]],
+    [[0,67,4.67,.88]],
   ];
-  const turn=[
-    [39,[58,62,63,67]],[41,[57,60,65,69]],[38,[57,60,62,65]],[31,[58,62,65,67]],
-    [36,[58,60,63,67]],[31,[58,62,65,67]],[33,[57,60,63,67]],[38,[57,60,66,69]],
+  const bows=[
+    [[0,79,4.47,.92],[6,77,3.31,.85],[10.95,74,3,.87],[14,72,1.79,.71]],
+    [[0,70,3,.85],[3,72,2.95,.75],[6,74,6.37,.93],[13,77,1.48,.76],[15,79,.98,.7]],
+    [[0,82,4.86,.92],[5,81,1.7,.7],[7,79,5.61,.89],[13,75,2.64,.7]],
+    [[0,74,4.54,.85],[5,72,1.82,.76],[7,69,1.77,.72],[9,66,3.37,.79]],
+    [[0,79,4.65,.94],[6,77,3.5,.88],[11,74,3,.79],[14,72,1.9,.67]],
+    [[0,75,3.03,.81],[3.05,74,2.83,.73],[6,72,6.12,.93],[13,70,1.52,.68],[15,67,.94,.7]],
+    [[0,69,3,.76],[3,72,2.88,.8],[6,78,3.87,.86],[10,81,2.63,.9],[13,84,2.71,.92]],
+    [[0,82,3.09,.91],[3.1,81,2.79,.81],[6,79,4.84,.93]],
   ];
-  const hook=[
-    [[0,79,3.2,.86],[4,77,1.36,.62],[6,74,3.61,.79],[11,70,1.28,.67],[13,74,2.63,.74]],
-    [[0,77,3.49,.83],[4,79,4.83,.86]],
-    [[0,79,2.7,.88],[3,80,2.54,.81],[6,79,3.6,.79],[10,75,1.68,.72],[12,72,3.44,.76]],
-    [[0,75,2.18,.77],[3,74,1.63,.64],[5,72,3.62,.71]],
-    [[0,77,3.14,.83],[4,75,1.88,.64],[6,72,3.78,.76],[11,69,1.44,.6],[13,72,2.46,.68]],
-    [[0,74,5.69,.86],[6,72,1.8,.62],[8,70,5.85,.76]],
-    [[0,67,2.68,.78],[3,70,2.27,.74],[6,75,3.57,.82],[10,79,2.73,.86],[13,82,2.8,.8]],
-    [[0,81,5.69,.89],[6,78,1.78,.71],[8,74,2.79,.81]],
+  const steps=[
+    [[0,0,2.57,.96],[3.06,0,.56,.32],[4.13,12,1.3,.79],[6,7,1.12,.74],[8,0,2.75,.91],[11,7,.74,.58],[12.08,12,1.65,.83]],
+    [[0,0,1.8,.92],[2,12,1.35,.77],[4,0,1.74,.83],[6,12,.75,.73],[7.11,12,.54,.32],[8,0,2.21,.94],[10.93,12,1.46,.86],[13,7,.78,.63]],
+    [[0,0,2.81,.96],[3,7,1.23,.69],[5,10,1.12,.7],[6.48,12,1.35,.82],[8,0,1.64,.89],[10,12,1.23,.75],[12,7,1.56,.8]],
+    [[0,0,1.68,.94],[2,12,.86,.77],[4,0,2.53,.85],[7,7,.65,.53],[8,12,2.46,.91],[11,7,.81,.68],[12,0,1.79,.77]],
   ];
-  const brass=[
-    [[0,67,2.7],[3,70,.9],[4,69,1.49],[6,67,4.09],[12,62,1.55],[14,65,1.41]],
-    [[0,67,2.6],[3,70,1.25],[6,74,1.73],[8,72,3.57],[12,70,2.8]],
-    [[0,67,2.1],[3,63,2.15],[6,60,4.32],[12,63,1.63],[14,65,1.6]],
-    [[0,67,4.14],[6,70,2.33],[9,72,3.7]],
-    [[0,69,2.15],[3,72,1.89],[6,69,1.38],[8,65,3.45],[12,63,1.51],[14,60,1.73]],
-    [[0,62,3.5],[4,65,1.51],[6,70,3.59],[11,69,1.75],[13,65,2.78]],
-    [[0,67,3.1],[4,63,1.49],[6,62,3.37],[10,60,1.85],[12,58,3.35]],
-    [[0,57,3.34],[4,60,1.68],[6,62,3.9],[10,66,1.23],[12,69,2.92]],
-  ];
+  const guitar={strum:{seconds:.007}},shell={strum:{seconds:.013}};
+  const songMap={curtain:'gfed',step:'gfedgcdg',round:'gfedgcdg',conga:'gcad',orbit:'ebcsbhed',
+    lift:'gfedgcdg',floor:'cetd',last:'gfedgcdg',ride:'cedg'};
   return song({
-    title:'금요일 회전목마',genre:'disco',bpm:119,key:'G',scale:'minor',swing:.514,
-    master:{targetLufs:-13.6,ceilingDb:-1.47},
-    reverb:{decay:.42,damping:.42,gain:-6},delay:{beats:.5,feedback:.23,gain:-9},
+    title:'금요일 회전목마',genre:'disco',bpm:119,key:'G',scale:'minor',swing:.508,
+    master:{targetLufs:-13.28,ceilingDb:-1.5},
+    reverb:{decay:.45,damping:.54,gain:-5.6},delay:{beats:.75,feedback:.22,gain:-8.7},
     tracks:[
-      sf('kit','플로어 킷','sf2_drums_room',-10.3,{...fx('tape',.21,.07),...feel(3,18,.027),reverbSend:.13}),
-      sf('floor','댄스 킥','sf2_drums_standard',-12.6,{...fx('tape',.26),filterCutoff:.84}),
-      sf('latin','탬버린과 콩가','sf2_drums_jazz',-12.7,{pan:.29,...feel(6,12,.065),reverbSend:.22}),
-      sf('low','옥타브 베이스','finger_bass',-10.1,{...feel(4,48,.03),...fx('tape',.18),filterCutoff:.746}),
-      sf('cut','기타 커팅','funk_guitar',-11.65,{pan:-.55,...feel(4),...fx('tape',.19),filterCutoff:.85,reverbSend:.14}),
-      synth('wah','와 클라비넷','wah_clav',-12.6,{pan:.49,...feel(5),reverbSend:.13,delaySend:.06}),
-      sf('keys','로즈','rhodes',-14.3,{pan:.11,...feel(6),reverbSend:.22}),
-      sf('high','스트링 선율','strings',-4.6,{pan:-.18,...feel(6),reverbSend:.41,chorusSend:.56}),
-      sf('lowBow','안쪽 현','slow_strings',-13.2,{pan:.34,...feel(11),reverbSend:.39,chorusSend:.59}),
-      sf('horn','트럼펫','trumpet',-8.5,{pan:.16,...feel(7,91,.036),reverbSend:.27}),
-      sf('bone','트롬본','trombone',-11.1,{pan:-.22,...feel(5,72),reverbSend:.23}),
-      sf('sax','테너','tenor_sax',-6.35,{pan:.04,...feel(8),reverbSend:.24,delaySend:.18}),
+      ...discoChoir,
+      sf('kit','플로어 킷','sf2_drums_room',-9.65,{...feel(3,22,.026),...fx('tape',.18,.22),compression:.28,reverbSend:.09,eqHigh:1.5,eqLow:1.2}),
+      sf('floor','킥과 손뼉','sf2_drums_standard',-12.15,{...fx('tape',.21,.11),filterCutoff:.96,eqLow:.74}),
+      sf('latin','탬버린과 콩가','sf2_drums_jazz',-13.85,{...feel(6,44,.06),pan:.21,reverbSend:.21,highpassHz:113,eqHigh:1.83}),
+      sf('low','댄스 베이스','finger_bass',-9.65,{...feel(4,47,.022),...fx('tape',.18,.06),highpassHz:36,eqLow:.65,midHz:720,eqMid:.9,compression:.55,filterCutoff:.84}),
+      sf('cut','업스트로크','funk_guitar',-14.4,{...feel(5,12),pan:-.57,reverbSend:.13,highpassHz:210,...fx('tape',.17),compression:.38,eqHigh:1}),
+      synth('wah','와 클라비넷','wah_clav',-13.35,{pan:.56,...feel(4,59),reverbSend:.14,delaySend:.04,highpassHz:225}),
+      sf('keys','일렉트릭 피아노','rhodes',-15.3,{pan:.09,...feel(7,158),highpassHz:150,reverbSend:.23}),
+      sf('high','제1 바이올린','strings',-5.45,{pan:-.25,...feel(6,47),reverbSend:.32,chorusSend:.55,highpassHz:195,midHz:2550,eqMid:-1.32,eqHigh:1.1}),
+      sf('hold','저음 현악','slow_strings',-10.4,{pan:.32,reverbSend:.33,chorusSend:.47,...feel(9,87),highpassHz:96}),
+      sf('brass','호른 섹션','brass_section',-10.5,{...feel(6,345,.033),...fx('tape',.16,.04),pan:.14,reverbSend:.27,compression:.29}),
+      sf('bari','바리톤','baritone_sax',-10.9,{pan:-.13,...feel(4,98),reverbSend:.18,compression:.33}),
+      sf('solo','뮤트 트럼펫','muted_trumpet',-7.2,{pan:.06,...feel(5,45,.027),reverbSend:.31,delaySend:.12,midHz:2750,eqMid:-1.7,compression:.27}),
+      sf('pizz','피치카토','pizzicato',-11.7,{pan:.31,...feel(4,13),reverbSend:.27}),
     ]
   },[
-    ['curtain','입장',4,[cut('kit',.72,.91),cut('low',.55,.74)]],
-    ['step','플로어',8,[cut('kit',.91,1),fade('wah',-14,-11.9)]],
-    ['chorus','회전목마',8,[fade('high',-4.25,-3.6)]],
-    ['conga','퍼커션',4,[fade('latin',-10.4,-8.2),cut('cut',.6,.94)]],
-    ['bridge','샹들리에',8,[fade('low',-10.7,-9.8),fade('high',-8,-4.7),fade('latin',-13,-12)]],
-    ['lift','다시 한 바퀴',8,[fade('high',-3.7,-4.1),fade('lowBow',-12,-10.5)]],
-    ['sign','브라스',4,[fade('horn',-8.5,-7.9)]],
-    ['last','막차',4,[fade('kit',-10.3,-12.3),fade('wah',-12.4,-16)]],
-  ],({section:s,i,j,last,add,hit,seq})=>{
-    const intro=s==='curtain',verse=s==='step',head=s==='chorus'||s==='lift', part=s==='conga',bridge=s==='bridge', up=s==='lift',horns=s==='sign',end=s==='last';
-    const progression=bridge?turn:minor;
-    const idx=end&&j<3?j+5:part?[2,2,0,7][j]:j;
-    const [root,chord]=progression[idx], next=progression[(idx+1)%8][0];
-    const odd=j%2, lift=bridge&&j>=4;
-    const stop=last&&(intro||head||bridge||part||horns), gate=stop?(part||bridge?12:11):16;
-    const walk=!(part&&j<2)&&!(intro&&j===0);
-    function tutti(x,m,l=1.24,v=.82) {
-      add('horn',x,m,l,v);
-      add('bone',x+.041,m-12,l*.91,v*.97);
+    ['curtain','첫 회전',4,[cut('low',.66,.85),fade('kit',-12,-9.7)]],
+    ['step','금요일 밤',8,[fade('keys',-14.1,-16.1),fade('cut',-13.2,-12.7)]],
+    ['round','회전목마',8,[fade('cut',-13.6,-12.98),fade('high',-9.3,-6.9)]],
+    ['conga','손뼉',4,[fade('latin',-11.2,-9.3),cut('low',.65,.86)]],
+    ['orbit','샹들리에',8,[fade('high',-4.5,-5.2),fade('latin',-14.2,-13.3)]],
+    ['lift','마지막 종',8,[fade('high',-9.9,-6.6),fade('top',-7.3,-6.9)]],
+    ['floor','두 사람',4,[fade('kit',-15,-9.5),fade('low',-12.5,-9.65)]],
+    ['last','한 번 더',8,[fade('top',-6.7,-7),fade('high',-9.7,-6.35)]],
+    ['ride','새벽 한 시',4,[fade('high',-5.5,-4.5),fade('cut',-14.3,-16.5)]],
+  ],({section:s,j,last,i,add,seq,hit})=>{
+    const intro=s==='curtain',verse=s==='step',percussion=s==='conga',bridge=s==='orbit',
+      rest=s==='floor',end=s==='ride',lift=s==='lift',final=s==='last';
+    const chorus=lift||final||s==='round',odd=j%2;
+    const map=songMap[s], [root,chord]=harmony[map[j]],next=harmony[map[j+1]??'g'][0];
+    const stop=last&&!chorus,gate=stop?(percussion||rest?10:12):16;
+    const bare=final&&!j||rest&&j<2||percussion&&j===0;
+    const walk=!bare&&!(intro&&j===0);
+    function section(x,notes,len,v=.85,mode='accent'){
+      add('brass',x,notes,len,v,{articulation:mode});
+      add('bari',x+.066,(Array.isArray(notes)?notes[0]:notes)-12,len*.92,v*.91,{articulation:mode});
     }
-    if(end&&last) {
-      for(const x of [0,3,6]){
-        const length=x===6?4.7:1.22;
-        hit(x,x===6?49:40,.92);
-        add('floor',x,36,.8,.99);
-        add('low',x,x===6?31:43,length,.89);
-        add('keys',x,[55,58,62,67],length,.82);
-        tutti(x,67,length,.87);
-        add('high',x,[70,79],length,.92);
+    if(end&&last){
+      for(const [k,t] of [0,3,6].entries()){
+        const len=k===2?4.4:1.24;
+        section(t,[62,70],len,.88,k===2?'fall':'accent');
+        add('low',t,31,len,.94);
+        add('keys',t,[55,58,62,67],len,.82);
+        add('high',t,[74,79],len,.87);
+        add('floor',t,36,.75,.96);
+        hit(t,k===2?49:40,.95);
       }
       return;
     }
-    for(let x=0;x<gate;x+=4) {
-      if(walk||part&&j===1) {
-        hit(x,36,x===0?.91:.81);
-        add('floor',x,36,.95,x===0?.97:.89);
+    if(chorus)singDisco(add,j,final?2:lift?1:0);
+    // A single bass drum carries the sub. The room mic supplies the attack.
+    for(let q=0;q<gate;q+=4){
+      if(walk||rest&&j===1){
+        add('floor',q,36,1.21,q===0?.98:q===8?.92:.87);
+        hit(q+.026,36,q===0?.77:.66);
       }
-      if((x===4||x===12)&&!(bridge&&j<2)&&(!intro||j>=1)&&(!part||j>0)) {
-        hit(x+.065,38,x===4?.82:.93);
-        add('floor',x+.11,39,.65,head||verse?.85:.66);
+      if((q===4||q===12)&&!(intro&&!j||rest&&j===0)){
+        if(!bare)hit(q+.077,38,q===12?.94:.86);
+        add('floor',q+.13,39,.81,bare?.61:chorus?.76:.68);
+        if(final||lift||percussion)add('latin',q+.19,54,1,.88);
       }
-      if(walk) {
-        hit(x+.052,42,.46);
-        hit(x+1.024,42,.36);
-        if(x+2<gate)hit(x+2,46,.68+.08*(x===6));
-        if(odd||head)hit(x+3.4,44,.37);
-      }
-      if(head||lift||part||horns) {
-        add('latin',x+.04,54,.8,.48);
-        if(x+2<gate)add('latin',x+2.035,54,.82,.71);
-      }
-    }
-    if((j===0&&(!part&&!verse&&!bridge)||up&&j===4)&&!end)hit(0,49,.74);
-    if(j%4===3&&!stop)for(const [x,n] of [[10.08,48],[11,50],[12,38],[13.5,45],[14,43],[15,41]])hit(x,n,x===12?.86:.67);
-    if(stop)for(const x of [6,8,10]){hit(x,40,.78);if(x!==8)hit(x,36,.92);}
-    if(part||j%4===2||horns||head&&odd) {
-      seq('latin',[[0,64,1,.66],[2.08,63,1,.53],[3,62,.72,.72],[5,64,1,.7],[6,63,.7,.6],[7,62,.66,.37],[9.09,64,.57,.67],[10,63,.8,.77],[11.2,64,.72,.52],[13,62,.71,.73],[14.4,64,.8,.76],[15.2,63,.7,.58]].filter(([x])=>x<gate),0,part?1.16:.92);
-    }
-    if(walk) {
-      const movement=odd?[[0,0,1.61,.88],[2,12,1.35,.81],[4,0,1.47,.93],[6,12,.8,.79],[7,12,.6,.3],[8,0,1.68,.89],[10,7,1.57,.77],[12,12,1.43,.79]]:
-        [[0,0,1.71,.93],[2,12,1.45,.8],[3.5,0,.39,.32],[4,0,1.46,.88],[6,12,1.59,.79],[8,0,1.74,.94],[10,12,.81,.83],[11,7,.7,.68],[12,0,1.81,.85]];
-      const walkup=[[0,0,2.03,.91],[3,7,1.28,.8],[5,10,1.17,.75],[6.5,12,1.19,.81],[8,0,1.65,.86],[10,7,1.43,.77],[12,12,1.3,.81]];
-      const answer=[[0,0,1.88,.95],[2,12,.9,.76],[4,0,2.59,.9],[7,0,.54,.29],[8,12,1.37,.8],[9.58,12,.95,.73],[11,7,.86,.66],[12,0,1.37,.79]];
-      const low=(j%4===2&&(verse||head))?walkup:up&&odd||bridge&&j>2?answer:movement;
-      seq('low',low.filter(([x])=>x<gate),root);
-      if(!stop) {
-        add('low',14,odd?next+2:root+7,.84,.74);
-        add('low',15,next>root?next-1:next+1,.89,.78);
-      }
-      const strum={strum:{seconds:.006}};
-      for(const x of (odd?[1,3,6.15,7,10,13,14.11]:[1,2.15,5,7,9.13,11,14,15]))
-        if(x<gate&&!(head&&odd&&x>8)&&!(bridge&&x<8)&&!(verse&&j===0&&x>6)) add('cut',x,chord.slice(1),x%2===0?.84:.51,x===1||x===7||x===14?.8:.55,strum);
-      for (const x of odd?[.1,4.11,9,11.25,14]:[0,3,6.07,10,12.12])if(x<gate)
-        add('wah',x,[chord[0]-12,chord[2]-12],x===0?1.7:.9,x===6.07||x===9?.84:.68);
-      if(!(part||intro&&j===1)) {
-        add('keys',.12,chord.map(p=>p-12),5.8,.64,strum);
-        if(!stop)add('keys',odd?9:10.15,chord.slice(1),3.5,.56,strum);
+      if(walk&&q+2<gate){
+        hit(q+.048,42,.41);
+        if(j===2||j===6||bridge)hit(q+1.08,42,.31);
+        hit(q+2,46,(q===6?.83:.73));
+        if(odd||q===12)hit(q+3.29,44,.47);
+        if(chorus||bridge||end)add('latin',q+2.033,54,.63,.62);
       }
     }
-    if(intro||head||horns||end){
-      const melody=hook[idx];
-      if(!horns)seq('high',melody.filter(([x])=>x<gate),0,up?1.06:.98);
-      if(head||intro&&j>0||end) {
-        add('lowBow',.08,chord.slice(0,2),gate-1.38,.69);
-        if(head||intro)seq('lowBow',melody.slice(0,up?4:2),-12,up?.89:.81);
+    if(!j&&!rest&&!percussion&&!final||j===4&&chorus||j===1&&final){
+      hit(0,49,.78);add('latin',.12,54,.81,.57);
+    }
+    if((!last&&j%4===3||last&&chorus)&&!bare){
+      for(const [x,p,v] of [[9.12,38,.39],[11,48,.7],[13.49,45,.76],[14.1,43,.74],[15.09,41,.89]])hit(x,p,v);
+    }
+    if(stop){
+      hit(6,40,.83);hit(8,40,.89);
+      if(!rest)hit(9.13,45,.65);
+      if(gate>10)hit(10,40,.91);
+    }
+    if(percussion||odd&&!bare||bridge&&j>1){
+      const fill=percussion&&odd?[[0,64,.76],[1,63,.55],[2,62,.9],[4,63,.86],[5.2,63,.59],[6,64,.89],[8,62,.68],[9,64,.67],[10,63,.77],[11,62,.66],[12,64,.8],[13.25,63,.54],[14,64,.91],[15,62,.76]]:
+        [[1,64,.58],[3.06,62,.73],[6.14,63,.75],[7.15,62,.41],[10.1,64,.67],[11,63,.48],[13,62,.76],[15.15,64,.72]];
+      for(const [x,p,v] of fill)if(x<gate)add('latin',x,p,.6,v);
+    }
+    if(walk){
+      const figure=(bridge?(j+1):chorus?j%4===0?1:j%4===1?0:j:j)%4;
+      const movement=steps[figure];
+      for(const [x,m,l,v] of movement)if(x<gate){
+        const note=root+(m===10&&[39,34].includes(root)?9:m);
+        add('low',x+.039,note,Math.min(l,gate-x),v);
       }
-      if(odd||horns||end) {
-        if(stop){for(const [x,n] of [[0,74],[3,72],[6,69],[8,66],[10,62]])tutti(x,n,1.24,.87);}
-        else if(horns) {
-          seq('horn',brass[j],0,.95);
-          seq('bone',brass[j],-12,.91);
-        }
-        else {
-          const answer=idx===1?[67,70,74]:idx===3?[63,67,72]:idx===5?[65,70,74]:[62,66,69];
-          for(const [k,x] of [9.18,11,14].entries())tutti(x,answer[k],k===2?1.42:.91,.77+.037*k);
+      if(!stop){
+        if((verse||chorus)&&j===3){
+          add('low',14.07,36,.74,.71);add('low',15.04,34,.81,.83);
+        }else{
+          const toward=next+(next>root?-1:1);
+          add('low',14.02,odd?root+12:root+7,.84,.77);
+          add('low',15.03,toward,.82,.81);
         }
       }
-      if(up&&j===5)seq('horn',[[0,74,2.33,.75],[3,77,2,.78],[6,74,1.67,.68]]);
-      if(up&&!odd)seq('sax',brass[j].slice(-2),0,.86);
-      if(intro&&j===0){for(const x of [0,4,6,11,13])tutti(x,x===4?65:x===11?62:67,1.27,.81);}
+      const chop=chord.slice(1);
+      if(!percussion||j===2){
+        for(const [q,v] of (odd?[[1,.62],[3,.77],[5,.37],[6.02,.83],[9,.56],[13,.76],[14.15,.56]]:
+          [[2.09,.81],[3,.42],[5.08,.64],[7,.53],[10,.84],[11,.48],[14.01,.78]])){
+          if(q>=gate||bridge&&j<2&&q<8||verse&&odd&&q>10||chorus&&j===6&&q>=8)continue;
+          add('cut',q,chop,v>.74?.86:.45,v,guitar);
+        }
+      }
+      // The clav plays the rests of the rhythm guitar.
+      if(!intro&&!rest&&(!chorus||lift||j>3)){
+        const answers=odd?[[0,0],[4.08,1],[7,2],[10,1],[11,0]]:[[.04,2],[6,1],[9.08,0],[12.02,2],[15,1]];
+        for(const [x,k] of answers)if(x<gate&&(!percussion||x>=6))
+          add('wah',x,chord[k]-(k===1?0:12),k===1?1.56:.82,k===1?.81:.69);
+      }
+    }
+    if(!percussion&&(!bare||rest)){
+      add('keys',.086,chord,rest?12.34:odd?5.47:7.2,rest?.74:.59,shell);
+      if(!stop&&!rest&&!chorus)add('keys',10.05,chord.slice(0,3),3.24,.53,guitar);
     }
     if(verse){
-      seq('sax',brass[j]);
-      if(odd) {
-        add('high',0,chord.slice(1,3).map(n=>n+12),6.12,.57);
-        for(const [q,x] of [10.08,12,14].entries())add('high',x,chord[q]+12,1.61,.62+.09*q);
-      }else if(j>0)tutti(11,brass[j][0][1],1.32,.76);
+      seq('solo',mutedLine[j],0,.95);
+      if(odd){
+        add('hold',0,chord.slice(0,2),6.17,.56);
+        if(!last){
+          seq('bari',j===1?[[10.2,46,1.04,.83],[12,50,1.54,.77],[14,53,1.6,.9]]:
+              j===3?[[11,54,1.33,.77],[13,50,2.06,.88]]:[[12,48,1.46,.75],[14,55,1.58,.83]]);
+        }else{
+          for(const x of [6,8,10])section(x,[62,70],1.35,.84);
+        }
+      }else if(j>0){
+        for(const [k,x] of [1,3.12,6.06,10].entries())add('pizz',x,chord[k]+12,1.1,.68);
+      }
     }
-    if(bridge) {
-      add('lowBow',0,chord.slice(0,3),gate-.89,.62);
-      seq('high',[[0,chord[1]+12,3.6,.74],[4,chord[2]+12,3.8,.77],[8,chord[3]+12,stop?2.3:6.1,.82]]);
-      if(!odd||lift) {
-        for(const x of [1.04,3,6.04,10,13.1,14])if(x<gate)tutti(x,chord[x<4?1:x<10?2:3],x===6.04?2.14:.86,.78);
-      }else seq('sax',brass[j].slice(1));
+    if(intro||bridge||end){
+      const melody=bridge?[[0,79,3.3,.86],[3.6,82,2.1,.84],[6,79,4.85,.91],[12,75,3,.78]]:bows[j];
+      const bridgeLine=[
+        melody,[[0,77,2.63,.85],[3,74,2.44,.83],[6,70,6.51,.91]],
+        [[0,75,2.8,.88],[3,79,2.64,.84],[6,82,5.42,.93],[12,79,2.87,.79]],
+        [[0,81,3,.88],[3,79,2.61,.79],[6,77,6.24,.93]],
+        [[0,74,4.3,.85],[5,77,2.73,.78],[8,82,4.56,.91],[13,81,2.8,.8]],
+        [[0,80,2.75,.87],[3,77,2.83,.79],[6,74,5.9,.88],[13,71,2.78,.81]],
+        [[0,70,2.78,.8],[3,75,2.34,.83],[6,79,3.74,.91],[10,82,2.65,.82],[13,86,2.86,.9]],
+        [[0,81,3,.88],[3,78,2.85,.85],[6,74,4.82,.93]]
+      ];
+      const air=bridge?bridgeLine[j]:end?[bows[5],bows[2],bows[6]][j]:melody;
+      seq('high',air.filter(([x])=>x<gate));
+      seq('hold',air.filter(([x])=>x<gate),-12,.85);
+      if(intro&&!j){
+        for(const x of [0,6])section(x,[62,70],x?1.25:2.15,.81);
+        add('low',0,31,5.64,.95);
+      } else if(odd&&!stop){
+        section(10.18,[chord[1],chord[3]],1.25,.8);
+        section(13.06,[chord[2],chord[3]+5],1.83,.81,'fall');
+      } else if(stop)for(const x of [0,3,6,8,10])section(x,x<6?[60,66]:[62,69],1.23,.81);
+      else if(bridge)for(const x of [3,7.03,11,14.02])add('bari',x,root+12,1.45,.81);
     }
-    if(part&&j>=2) {
-      if(j===2) seq('sax',brass[0]);
-      else for (const x of [0,3,6,9.1,10.15])tutti(x,62+(x>8?4:0),.89,.88);
+    if(chorus){
+      if(!bare){
+        if((j%2===0||final)&&j!==7)add('hold',.14,chord.slice(0,2),11.76,.62);
+        if(odd&&j<7){
+          // Answer a held syllable, never bury its consonant.
+          const tones=j===1?[65,70,74]:j===3?[66,69,74]:[63,67,72];
+          section(10.88,tones[0],1.25,.82);
+          section(12.97,tones[1],.99,.8);
+          section(14.16,[tones[0],tones[2]],1.64,.91,j===3?'fall':'accent');
+        }else if(j<7){
+          const response=j===2?[75,79,82]:j===6?[72,78,81]:[74,77,79];
+          if(lift||final||j===6)for(const [k,x] of [7.06,10.09,12.9].entries())add('high',x,response[k],2.86,.71+.06*k);
+        }
+      }
+      if(final&&j===0)for(const x of [2,6.05,10,14.1])add('pizz',x,[62,70],1.24,.82);
+      if(last){
+        add('high',1.8,[74,79],9.43,.84);
+        if(final)section(12.1,[62,70],2.92,.81,'fall');
+      }
+    }
+    if(percussion&&j){
+      const fill= j===1?[[1.02,48,1.39,.86],[3,55,1.16,.77],[6,58,2.49,.92],[10,55,1.77,.79],[13,51,2.1,.86]]:
+        [[0,50,1.68,.83],[3,54,1.7,.81],[6,57,1.35,.88],[8,60,1.23,.87]];
+      seq('bari',fill);
+      if(last)for(const [k,x] of [0,3,6,8].entries())section(x,[57,60,62,66][k],1.32,.8+.044*k);
+    }
+    if(rest){
+      for(const [k,x] of [0,3,6,8.04,10,13,14].entries())if(x<gate)add('pizz',x,chord[[0,1,2,3,2,0,1][k]]+12,k===2?1.6:.98,k%2?.71:.81);
+      add('hold',0,chord.slice(0,2),gate-1.34,.71);
+      if(last)section(6,[62,66],2.19,.9,'fall');
     }
   });
 }
@@ -648,37 +712,39 @@ export function carousel() {
 // Lyrics remain in their original spelling. '+' is a sung continuation,
 // with the consonant delayed to the last vowel in a melisma.
 export function paperMoon() {
+  // The opening jump from F to A starts both halves of the chorus.
+  // The second syllable is usually weaker. The two-line phrases share a breath.
   const verse=[
-    ['잠든연못',[62,65,69,67],[0,3,6,9],14],
-    ['바람이일어',[64,67,69,67,64],[0,2,4,7,10],14],
-    ['하얀달이',[65,67,69,72],[0,2,5,8],13],
-    ['잘게부서져',[69,67,65,64,62],[0,3,5,8,10],12.15],
-    ['물결마다',[67,70,69,67],[0,2,6,9],14],
-    ['너를그리다',[65,64,65,69,72],[0,2,5,8,11],15],
-    ['젖은소매에',[70,69,67,65,62],[0,3,6,8,11],14],
-    ['별이고였어',[64,65,67,69,64],[0,2,4,7,10],12.2],
+    ['잠든연못',[62,65,64,62],[1.8,4.65,8.02,10.37],14.6],
+    ['바람이일어+',[64,67,69,67,64,62],[.15,2.72,4.95,7.19,9.27,12.26],15.27],
+    ['하얀달이',[65,67,69,72],[1.21,3.64,6.94,11.2],14.91],
+    ['잘게부서져',[69,67,65,64,62],[0,2,4.77,6.94,9.01],12.08],
+    ['물결마다',[62,67,70,69],[0,3.12,5.67,9.26],14.68],
+    ['너를그리다',[67,65,64,65,69],[.34,2.82,6.43,8.68,11.06],14.23],
+    ['젖은소매에',[70,69,67,65,62],[.1,2.4,4.97,8.69,11.42],15.53],
+    ['별이고였어',[64,65,67,69,73],[0,2.21,4.62,7.01,9.29],12.18],
   ];
   const climb=[
-    ['한걸음더',[67,69,70,74],[0,3,6,8],14],
-    ['손을내밀면',[72,69,67,65,64],[0,2,5,8,11],15],
-    ['흩어진빛이',[67,69,70,72,70],[0,3,6,8,11],15],
-    ['모여+',[69,73,76],[0,4,8],12],
+    ['한걸음더+',[67,69,70,74,72],[0,2.53,4.8,7.14,12],15.49],
+    ['손을내밀면',[72,69,67,65,64],[.25,2.59,5.03,7.86,10.66],14.15],
+    ['흩어진빛이',[67,69,70,72,74],[.18,2.58,5.02,7.56,10.77],15.14],
+    ['모여+',[69,73,76],[0,4.03,7.81],10.99],
   ];
   const chorus=[
-    ['달을접어+',[74,72,69,70,69],[0,3,6,9,12],15],
-    ['날개를달아',[67,69,72,70,67],[0,2,4,7,10],14],
-    ['너의창문에',[69,67,64,65,67],[0,3,6,9,12],15],
-    ['띄워보낼게',[65,64,62,65,69],[0,2,5,8,10],12.28],
-    ['밤이깊어도',[70,69,67,69,70],[0,2.75,6,8.75,11],14.2],
-    ['비가내려도',[69,65,62,65,69],[0,2.5,5.5,7.95,10.85],14.25],
-    ['이노래를+',[70,72,74,72,70],[0,3,6,9,12],16],
-    ['따라와+',[69,73,74,69],[0,3,6,11],14],
+    ['달을접어+',[65,69,70,74,72],[0,2.04,4.92,7.55,12.27],15.47],
+    ['보낼게+',[67,69,72,67],[.2,3.07,6.09,10.16],13.4],
+    ['네창문에',[69,72,74,72],[1.26,3.84,6.15,10.88],15.7],
+    ['닿을때까지',[69,67,65,64,62],[.11,2.54,4.83,7.05,9.36],12.18],
+    ['달을접어+',[65,69,70,74,72],[0,2.04,4.92,7.55,12.27],15.47],
+    ['보낼게+',[69,72,74,69],[.15,3.06,6.05,9.76],13.22],
+    ['이노래를+',[70,72,74,77,74],[1.36,4.01,6.15,9.92,13.17],16],
+    ['따라와+',[76,73,74,69],[0,3,6,11],14],
   ];
   const quiet=[
-    ['소리없는',[65,67,70,69],[0,3,6,9],14],
-    ['저편의너도',[67,69,72,74,72],[0,2,5,8,11],15],
-    ['같은달을',[69,65,64,62],[0,3,6,10],14],
-    ['보고있을까',[64,65,67,69,73],[0,2,4,7,10],13],
+    ['소리없는',[65,67,70,69],[1.02,4.05,6.33,9.88],14.7],
+    ['저편의너도',[67,69,72,74,72],[.02,2.51,5.37,8.08,10.91],14.54],
+    ['같은달을',[69,65,64,62],[1.77,4.2,6.63,11.29],14.47],
+    ['보고있을까',[64,65,67,69,73],[0,2.21,4.61,7.07,9.53],12.07],
   ];
   const roots={
     d:[38,[53,57,62,64]],c:[36,[52,55,60,64]],b:[34,[53,58,62,65]],a:[33,[52,57,61,67]],
@@ -698,10 +764,12 @@ export function paperMoon() {
     if(words.length!==pitches.length||times.length!==pitches.length)throw Error(words);
     for(let k=0;k<words.length;k++) {
       const x=times[k], tied=words[k+1]==='+';
-      const harmony=lower?([0,5,7,10].includes(pitches[k]%12)?-3:-4):0;
+      const below={62:58,64:60,65:62,67:64,69:65,70:67,72:69,73:69,74:70,76:73,77:74};
+        const harmony=lower?(below[pitches[k]]??(pitches[k]-3))-pitches[k]:0;
       const note=pitches[k]+shift+harmony;
-      const v=(.76+(k===0?.11:k===words.length-1?.048:(k%2===0?.035:-.048)))*quiet;
-      const pause=k===1&&(words==='밤이깊어도'||words==='비가내려도')?.64:.08;
+      const sustained=(times[k+1]??end)-x>=3.84;
+        const v=(.742+(k===0?.126:sustained?.113:k%2===0?.022:-.063)+(tied?.024:0))*(words[k]==='+'?.89:1)*quiet;
+      const pause=(words==='달을접어+'&&k===1||words==='보낼게+'&&k===0)?.36:.063;
       add(id,x,note,(times[k+1]??end)-x-(tied?0:pause),v,{lyric:words[k]});
     }
   }
@@ -710,30 +778,36 @@ export function paperMoon() {
     master:{targetLufs:-13.3,ceilingDb:-1.5},
     reverb:{space:'hall',decay:.44,damping:.46,gain:-6.3},delay:{beats:.75,feedback:.3,gain:-7.8},
     tracks:[
-      voice('lead','노래',-5.1,{vibrato:.36,tone:.56,breath:.17},{reverbSend:.38,delaySend:.16}),
-      voice('double','아래 화음',-13.1,{vibrato:.27,tone:.39,breath:.25,inhaleLevel:.14},{pan:.24,reverbSend:.51,delaySend:.19}),
-      sf('kit','록 킷','sf2_drums_room',-9.8,{...fx('tape',.3,.19),...feel(2,36,.029),reverbSend:.12}),
-      sf('floor','킥과 라이드','sf2_drums_standard',-13.6,{filterCutoff:.89}),
-      sf('low','베이스','finger_bass',-10.1,{...fx('overdrive',.22),filterCutoff:.77}),
-      sf('key','질주 피아노','grand_piano',-9.7,{pan:-.23,...feel(5,62,.047),reverbSend:.21}),
-      sf('bow','현악 대선율','strings',-12,{pan:.27,...feel(9,21),reverbSend:.3}),
-      sf('horn','트럼펫','trumpet',-6.7,{pan:.09,...feel(4,82,.036),reverbSend:.37,delaySend:.18}),
-      sf('second','화음 금관','brass_section',-15.1,{pan:-.21,reverbSend:.23}),
-      sf('edge','파워 코드','overdrive_guitar',-12.7,{pan:.34,...fx('overdrive',.39),reverbSend:.13}),
+      voice('lead','노래',-5.1,{vibrato:.43,tone:.52,breath:.18,formant:-.13,enunciation:1.02,inhaleLevel:.41},
+        {reverbSend:.344,delaySend:.124,highpassHz:132,eqLow:-.9,midHz:3180,eqMid:-1.96,eqHigh:.76,deEss:.57,compression:.34}),
+      voice('double','아래 화음',-13.1,{vibrato:.25,tone:.46,breath:.28,inhaleLevel:.12,formant:.19,enunciation:.88},
+        {pan:.16,reverbSend:.43,delaySend:.19,chorusSend:.19,highpassHz:152,deEss:.55,compression:.27}),
+      sf('kit','록 킷','sf2_drums_room',-9.74,{...fx('tape',.3,.26),...feel(2,36,.029),reverbSend:.13,eqHigh:1.34,eqLow:1.2,compression:.47}),
+      sf('floor','킥과 라이드','sf2_drums_standard',-12.47,{filterCutoff:.94,eqLow:1.4,midHz:340,eqMid:-2,compression:.33}),
+      sf('low','베이스','finger_bass',-9.35,{...fx('overdrive',.31),filterCutoff:.82,compression:.47,highpassHz:37,midHz:780,eqMid:.93}),
+      sf('key','질주 피아노','grand_piano',-9.7,{pan:-.25,...feel(4,62,.053),reverbSend:.24,highpassHz:137,midHz:2460,eqMid:-1,compression:.31}),
+      sf('bow','현악 대선율','strings',-11.2,{pan:.28,...feel(7,21),reverbSend:.36,highpassHz:158,chorusSend:.46}),
+      sf('horn','트럼펫','trumpet',-7.9,{pan:.11,...feel(4,82,.036),reverbSend:.36,delaySend:.16,midHz:3000,eqMid:-1.73,compression:.36,highpassHz:172}),
+      sf('second','화음 금관','brass_section',-12.47,{pan:-.21,reverbSend:.23}),
+      sf('edge','리듬 기타 L','overdrive_guitar',-5.68,{pan:-.74,...fx('overdrive',.54,.18),reverbSend:.073,compression:.35,highpassHz:93,midHz:2460,eqMid:-1.33}),
+      sf('other','리듬 기타 R','overdrive_guitar',-6.42,{pan:.74,...fx('distortion',.36,.15),reverbSend:.1,...feel(5,312),highpassHz:135,midHz:1550,eqMid:-1.25}),
+      sf('flute','바람 소리','flute',-9.42,{pan:.29,...feel(6,888),reverbSend:.57,delaySend:.21,highpassHz:226}),
+      sf('shiver','활 트레몰로','tremolo_strings',-14.3,{pan:-.36,reverbSend:.48,...feel(6,136)}),
+      synth('ray','빛의 궤적','horizon_saw',-12.2,{pan:-.12,highpassHz:230,reverbSend:.34,delaySend:.24,filterCutoff:.83}),
       synth('bell','달빛','clock_celesta',-11.6,{pan:-.29,reverbSend:.4,delaySend:.31}),
       synth('riser','바람','tidal_air',-16.6,{reverbSend:.32}),
     ],
   },[
     ['intro','접힌 달',4,[cut('edge',.52,.9),fade('key',-7.8,-9.7)]],
-    ['verse','연못',8,[fade('lead',-5.1,-4.7),fade('key',-9.5,-11.6)]],
+    ['verse','연못',8,[fade('lead',-5.2,-4.5),fade('key',-9.5,-11.6)]],
     ['pre','한 걸음',4,[fade('bow',-14,-10.4),cut('edge',.61,.86)]],
-    ['chorus','달을 접어',8,[fade('lead',-4.1,-4.4),fade('key',-10.5,-9.9)]],
-    ['solo','금빛 날개',8,[fade('horn',-6.7,-5.6),fade('bow',-13,-11)]],
+    ['chorus','달을 접어',8,[fade('lead',-3.59,-3.63),fade('key',-10.5,-9.9)]],
+    ['solo','금빛 날개',8,[fade('horn',-7.1,-5.63),fade('bow',-11.6,-10.32)]],
     ['quiet','너의 창',4,[fade('lead',-6,-4.8),cut('key',.71,.96)]],
     ['move','달의 뒷면',4,[fade('key',-8.4,-7.9),cut('edge',.58,.85),fade('bow',-15,-11)]],
-    ['final','편지를 띄워',8,[fade('lead',-4.1,-3.8),fade('double',-14.4,-12.8),fade('key',-11.6,-10.4)]],
-    ['echo','따라와',4,[fade('lead',-4.3,-5.1),fade('double',-12.8,-14.3)]],
-    ['outro','여명',4,[fade('horn',-5.9,-7.2),fade('bow',-11,-13.2)]],
+    ['final','편지를 띄워',8,[fade('lead',-3.64,-3.48),fade('double',-12.2,-11.3),fade('key',-11.6,-10.4)]],
+    ['echo','따라와',4,[fade('lead',-3.86,-4.62),fade('double',-12.8,-14.3)]],
+    ['outro','여명',4,[fade('horn',-7.6,-8.5),fade('bow',-11,-13.2)]],
   ],({section:s,j,last,add,hit,seq})=>{
     const start=s==='intro',a=s==='verse',pre=s==='pre',h=s==='chorus',solo=s==='solo',q=s==='quiet',lastHook=s==='final',end=s==='outro',change=s==='move',echo=s==='echo';
     const full=h||solo||lastHook||end||echo, odd=j%2, up=lastHook||end||echo?2:0;
@@ -741,11 +815,13 @@ export function paperMoon() {
     const [r,voicing]=roots[key[j]];
     const root=r+up, chord=voicing.map(k=>k+up);
     const gate=last&&(pre||q||start||solo||change||echo)?12:16;
-    const ringing=q||change&&j<2||start&&j<2;
+    const ringing=q||change&&j<2||start&&j<2||lastHook&&!j;
     if(end&&last) {
       hit(0,49,.85); hit(0,36,.93);
       add('low',0,40,6,.84);
       add('edge',0,[40,47,52],5.5,.77);
+      add('other',.11,[47,52,59],5.42,.74);
+      add('ray',0,76,5,.75);
       add('bow',0,[64,67,71],8,.71);
       add('horn',0,76,5.15,.84);
       seq('key',[[0,52,3.8,.73],[1,59,3.8,.7],[2,64,4,.72],[3,67,4,.65],[4,71,4,.68],[5,76,4.1,.7],[6,83,4,.73]]);
@@ -753,11 +829,11 @@ export function paperMoon() {
     }
     if(a||pre||h||q||lastHook) {
       let lyric=(a?verse:pre?climb:q?quiet:chorus)[j];
-      if(lastHook&&j===0)lyric=['달을접어+',[70,72,69,70,74],[0,3.7,6.2,8.9,12],15.4];
-      if(lastHook&&j===5)lyric=['비가내려도',[69,65,64,67,69],[0,2.5,5.45,7.91,10.8],14.75];
+      if(lastHook&&j===0)lyric=['달을접어+',[65,69,70,74,77],[0,2.15,4.62,7.66,12.29],15.56];
+      if(lastHook&&j===5)lyric=['보낼게+',[69,72,74,77],[.32,3.32,6.14,9.69],13.08];
       if(lastHook&&j===7)lyric=['따라와+',[69,73,74,73],[0,3,6,9],13];
       line(add,'lead',lyric,up,q?.94:1);
-      if(lastHook&&(j!==2&&j!==5))line(add,'double',lyric,up,.94,true);
+      if(lastHook&&j!==2||h&&[0,4,5,7].includes(j))line(add,'double',lyric,up,.9,true);
       if(h&&j===7)add('bell',14,76,1.37,.68);
     }
     if(echo) {
@@ -771,6 +847,17 @@ export function paperMoon() {
       const turn=[[74,77,76,74],[79,77,74,70],[72,76,79,84],[83,78,75,71]][j];
       for(const [k,p] of turn.entries())if(k*4<gate)add('key',k*4,p,2.54,.89);
       if(j===3)add('riser',0,78,10,.84);
+    }
+    if(a&&[1,3,5,7].includes(j)||pre&&j===1||q&&j===1){
+      const cur=pre?[74,72,69]:q?[76,74,72]:[[76,74,72],[69,65,67],[72,69,67],[76,73,69]][(j-1)/2];
+      seq('flute',[[10.78,cur[0],1.55,.69],[12.32,cur[1],1.45,.57],[13.77,cur[2],2.15,.71]]);
+    }
+    if(pre||change||solo&&j>=4||start&&j===1||lastHook&&!j)
+      add('shiver',.04,[chord[0],chord[2]],gate-1.35,odd?.71:.59);
+    if(lastHook&&!j){
+      add('bell',.06,79,6.57,.88);
+      add('low',.02,root,6.57,.73);
+      for(const [i,t] of [8,9.05,10.1,11,12,13,14,14.52,15].entries())hit(t,i<6?38:48,.4+.058*i);
     }
     if(!ringing){
       const kicks=q?[0,8]:pre&&j<2?[0,6,10]:a&&j<4?[0,7,10]:odd?[0,3,6,8,11,14]:[0,2,6,8,10,14];
@@ -796,7 +883,7 @@ export function paperMoon() {
     }
     const keys=chord.concat(chord.slice(1).map(n=>n+12));
     const arpeggio=odd?[3,2,1,0,1,2,3,4,5,4,3,2,1,2,0,1]:[0,1,2,3,4,2,3,1,0,2,4,5,4,3,2,1];
-    const slow=q||(a&&j<4);
+    const slow=q||(a&&j<4)||lastHook&&!j;
     for(let x=0;x<gate;x+=slow?2:1) {
       if(!slow&&((x===7&&!solo)||(pre&&x===13)))continue;
       const pitch=keys[arpeggio[x]];
@@ -814,14 +901,38 @@ export function paperMoon() {
       if((h||lastHook)&&odd&&!last&&j!==5)for(const [k,x] of [10,12,14].entries())
         add('bow',x,chord[k]+12,1.86,.65+.037*k);
     }
-    if((full||pre&&j>=2||start&&j>=2||change&&j>=2)&&!q) {
-      for(const x of (odd?[0,3,6,8,11,14]:[0,2,6,8,10,12,14]))if(x<gate)
-        add('edge',x,[root+12,root+19],x%4===0?1.88:1.14,x%4===0?.79:.59,{strum:{seconds:.005}});
+    if((full||pre&&j>=2||start&&j>=2||change&&j>=2)&&!ringing) {
+      const pattern=odd?[[0,2.71],[3,1.61],[6,4.52],[11,1.35],[14,1.81]]:
+          (h||lastHook)&&j%4===0?[[0,4.53],[5,1.6],[8,5.61],[14,1.57]]:
+          [[0,1.86],[2,1.19],[5,2.97],[8,1.48],[10,1.59],[12,3.52]];
+      for(const [x,l] of pattern)if(x<gate){
+        const open=l>2.1;
+        add('edge',x,open?[root+12,root+19,root+24]:root+12,Math.min(gate-x,l),open?.86:.72,{strum:{seconds:.004}});
+        if((open||lastHook||solo)&&x+.12<gate)
+          add('other',x+.12,open?[root+19,root+24]:[root+12,root+19],Math.min(gate-x-.12,l*.91),open?.82:.64,{strum:{seconds:.008}});
+      }
     }
     if(start||solo||end){
       const idx=end&&j===2?7:j;
-      seq('horn',fanfare[idx].filter(([x])=>x<gate),up,start&&j<2?.84:1);
-      if(solo&&j>=4||end||start&&j>1) seq('second',fanfare[idx].filter(([x])=>x<gate&&x%2===0),up-12,.86);
+      const lead=fanfare[idx].filter(([x])=>x<gate);
+      const phrase=lead.map(([x,p,l,v],k)=>[x,p,l,v,{articulation:k===0?'accent':l>=2.29?'legato':l<1.5?'staccato':'tenuto'}]);
+      if(start&&j<2||solo&&(j===2||j===3)){
+        seq('flute',phrase,up,.99);
+        seq('key',lead,up+12,.93);
+      }else seq('horn',phrase,up,.95);
+      if(solo&&j>=4||end||start&&j>1){
+        seq('second',lead.filter(([x])=>x%2===0),up-12,.72);
+        seq('ray',lead,up,.87);
+      }
+      if(solo&&j>=4)seq('key',lead,up+12,.88);
+      if(solo&&j===3)seq('horn',[[7,74,4.7,.79,{articulation:'tenuto'}],[12,76,2,.75],[14,77,1.94,.9]]);
+    }
+    if((h||lastHook)&&[1,3,5].includes(j)){
+      const jump=j===1?[76,79,76]:j===3?[77,76,74]:[77,81,77];
+      for(const [i,t] of [11.11,12.85,14.59].entries()){
+        add('key',t,jump[i]+up,1.4,.88);
+        if(lastHook)add('ray',t,jump[i]+up,1.36,.68);
+      }
     }
     if((pre||start||solo||h)&&last)add('riser',0,68,gate-1,.81);
     if(h&&j===0||lastHook&&j===0)add('riser',0,44,13,.68);

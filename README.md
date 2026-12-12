@@ -1,4 +1,4 @@
-# ACID310 1.7.0
+# ACID310 1.8.0
 
 **말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
@@ -9,6 +9,16 @@
 [작곡 화면 사용법](docs/interface.md) · [현재 곡 수정](docs/revision.png) · [모바일 작곡](docs/mobile-create.png) · [모바일 재생](docs/mobile-player.png) · [세부 편집](docs/studio.png)
 
 **곡 구성**에서 구간 이름을 누르면 해당 부분부터 재생합니다. 하단 플레이어에서 음량을 줄이거나 소리를 꺼도 내보내는 WAV와 MP3의 음량은 그대로입니다.
+
+## 1.8 디스코와 한국어 보컬
+
+[새 편곡 블라인드 청취](https://acid310.pages.dev/blind/?set=rematch) · [같은 악보의 엔진 비교](https://acid310.pages.dev/blind/?set=ensemble) · [같은 엔진으로 요청문 비교](https://acid310.pages.dev/blind/?set=rewrite) · [두 작곡가의 12곡과 첫 답변](docs/returns/)
+
+〈금요일 회전목마〉는 세 성부와 악기의 문답을, 〈달을 접어〉는 절과 후렴의 음역 차이, 새 가사와 긴 끝음을 중심으로 다시 편곡했습니다. 두 곡 모두 16트랙입니다. [디스코 연주곡](https://acid310.pages.dev/?trial=carousel-band)도 별도로 열 수 있습니다.
+
+- [관현악 녹음](docs/recordings.md) 556개를 더했습니다. 각 음표에서 주법을 고르고 트랙별로 EQ와 컴프레서, 치찰음 감소를 설정할 수 있습니다.
+- [가창과 발음](docs/vocals.md)에서 한글 음절에 음높이와 길이를 붙이는 법, 영어와 일본어 발음을 지정하는 법을 설명합니다. [구간별 입력](docs/mcp.md)도 일반 음표로 펼쳐 저장합니다.
+- 닫는 중괄호를 빼면 전체 악보가 검증되는 경우에만 수정 버튼을 보여 줍니다. 선택해 열어도 붙여 넣은 원문을 보존합니다.
 
 ## 1.7 가창과 가사
 
@@ -26,7 +36,7 @@
 
 1.5에서 반복 반주에 명시적인 마디별 코드 진행을 쓸 수 있습니다. [`harmony`의 표기와 사용법](docs/composition.md#마디마다-화음-바꾸기)을 참고하세요. 음표와 가사를 보내지 않고 믹스만 조절하거나, 한 구간에서 한 마디 루프를 더 긴 선율로 바꿀 수 있습니다. 검증 결과에는 같은 마디가 얼마나 반복되는지, 마지막 음 뒤에 여백이 있는지도 나옵니다.
 
-## 1.4 세션
+## 다섯 곡의 세션
 
 제목을 누르면 같은 악보가 편집기에 열립니다. 각 곡은 48 kHz로 연주하고 MP3는 320 kbps로 인코딩했습니다. 반주, 선율, 가사와 믹서를 직접 고칠 수 있습니다.
 
@@ -35,10 +45,10 @@
 | [강 건너 편지](https://acid310.pages.dev/?song=letters) | 재즈 힙합 | 44 | 0:43에 플루트가 건반에 답하고 0:54에 비트가 멎습니다. | [듣기](https://acid310.pages.dev/v4/listen/letters.mp3) · [JSON](public/v4/listen/letters.json) · [MIDI](public/v4/listen/letters.mid) |
 | [물빛이 걷힐 때](https://acid310.pages.dev/?song=shallows) | 발레아릭 트랜스 | 64 | 1:08부터 롤과 한 박 쉼, 일곱 겹의 리드가 들어옵니다. | [듣기](https://acid310.pages.dev/v4/listen/shallows.mp3) · [JSON](public/v4/listen/shallows.json) · [MIDI](public/v4/listen/shallows.mid) · [USTX](public/v4/listen/shallows.ustx) |
 | [과부하](https://acid310.pages.dev/?song=pressure) | 빅비트 | 44 | 0:28의 퍼즈 기타와 0:56의 끊어 치는 브레이크를 들어보세요. | [듣기](https://acid310.pages.dev/v4/listen/pressure.mp3) · [JSON](public/v4/listen/pressure.json) · [MIDI](public/v4/listen/pressure.mid) |
-| [달을 접어](https://acid310.pages.dev/?song=paper-moon) | 보컬 신스 | 56 | 0:46에 보컬과 피아노만 남고 0:58에 조를 올려 두 성부가 합류합니다. | [듣기](https://acid310.pages.dev/v4/listen/paper-moon.mp3) · [JSON](public/v4/listen/paper-moon.json) · [MIDI](public/v4/listen/paper-moon.mid) · [USTX](public/v4/listen/paper-moon.ustx) |
-| [금요일 회전목마](https://acid310.pages.dev/?song=carousel) | 유로 디스코 | 48 | 기타와 클라비넷이 주고받고 1:05의 쉼 뒤에 현악이 돌아옵니다. | [듣기](https://acid310.pages.dev/v4/listen/carousel.mp3) · [JSON](public/v4/listen/carousel.json) · [MIDI](public/v4/listen/carousel.mid) |
+| [달을 접어](https://acid310.pages.dev/?song=paper-moon) | 보컬 신스 | 56 | 0:23에 제목을 부르고 0:35에 금관과 피아노가 답합니다. 0:58에 조가 올라갑니다. | [듣기](https://acid310.pages.dev/v4/listen/paper-moon.mp3) · [JSON](public/v4/listen/paper-moon.json) · [MIDI](public/v4/listen/paper-moon.mid) · [USTX](public/v4/listen/paper-moon.ustx) |
+| [금요일 회전목마](https://acid310.pages.dev/?song=carousel) | 유로 디스코 | 56 | 0:24에 세 성부가 합류하고, 1:28에 손뼉과 목소리로 후렴을 엽니다. | [듣기](https://acid310.pages.dev/v4/listen/carousel.mp3) · [JSON](public/v4/listen/carousel.json) · [MIDI](public/v4/listen/carousel.mid) · [USTX](public/v4/listen/carousel.ustx) |
 
-**Vocal: CHiAKi (DiffSinger)** · 〈물빛이 걷힐 때〉와 〈달을 접어〉
+**Vocal: CHiAKi (DiffSinger)** · 〈물빛이 걷힐 때〉, 〈달을 접어〉, 〈금요일 회전목마〉
 
 악보와 믹스가 일치할 때만 미리 준비한 MP3로 재생합니다. 미리듣기 파일의 해시가 일치하지 않거나 악보를 수정하면 엔진이 다시 연주합니다. 녹음 파일을 붙인 프로젝트, 외부 사운드폰트, 보컬 독주와 오디오 내보내기도 새로 렌더합니다.
 
@@ -102,7 +112,7 @@ npm start
 
 ## 음색과 편집
 
-- 피아노·관현악·재즈 리듬 등 **24개 프리셋**에서 [실제 악기 녹음 976개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 11종](docs/instruments.md)도 쓸 수 있습니다.
+- 피아노·관현악·재즈 리듬 등 **29개 프리셋**에서 [녹음 소스 1,532개와 재생 구간 1,406개](docs/recordings.md)를 사용합니다. 원본 SF2는 보존했습니다. [내장 악기 193개와 드럼 레벨](docs/calibration.md), [라이브 909](docs/live-calibration.md), [자체 합성 음색 11종](docs/instruments.md)도 쓸 수 있습니다.
 - **트랙 편집**에서 피아노 롤, 믹서, 팬과 이펙트를 조정합니다. MIDI와 JSON은 **프로젝트**에서 엽니다. **내보내기 → 프로젝트 ZIP**으로 악보와 연결한 녹음을 함께 백업합니다. 브라우저에는 최근 악보 50개와 연결한 녹음을 저장합니다. 저장 공간이 부족하거나 브라우저 데이터를 지우면 특히 녹음을 잃을 수 있습니다. 사용자 SF2는 별도로 보관하세요.
 - MIDI, USTX, 48 kHz 32비트 float WAV 스템, WAV 16·24비트 PCM, 32비트 float 마스터와 MP3 192·320 kbps를 내보냅니다. OD에는 활성 openDAW 트랙만 들어갑니다.
 

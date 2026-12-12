@@ -1,0 +1,557 @@
+group	patch	root	layer	variation	detune_cents	git_blob_sha1	owner_repository_revision	upstream_path
+brass-short	tbnr	34	1	1	0	8937a788f22f3abd6c8b3d17d3924b47ae08d32f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v1_rr1.wav
+brass-short	tbnr	34	1	2	0	626b72a06c8f16e7b405c05c4d9d5f525d631b65	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v1_rr2.wav
+brass-short	tbnr	34	2	1	0	8fd5f3092b2d9d88e51a1e3e423525ee4c0d6ede	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v2_rr1.wav
+brass-short	tbnr	34	2	2	0	cee76883dd41d147ac4de73b5d38758029dd8ccc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v2_rr2.wav
+brass-short	tbnr	34	3	1	0	95673324beff9f3303d5ae3fe16b73e6e5501c2b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v3_rr1.wav
+brass-short	tbnr	34	3	2	0	72ff8d0ebff690c764e6ef355c5036ae0acce5ab	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#0_v3_rr2.wav
+brass-short	tbnr	46	1	1	0	be9d933594ffc7e8883c613b527413682a8440f1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v1_rr1.wav
+brass-short	tbnr	46	1	2	0	69e3c0348d2520f20fd25c7ca361021f78a29dcb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v1_rr2.wav
+brass-short	tbnr	46	3	1	0	79b0f7b1417faddc46890bb92508e52021d5da03	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v3_rr1.wav
+brass-short	tbnr	46	3	2	0	0c049f2b38424f1e7cddd1bb2773b7923efff2fb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v3_rr2.wav
+brass-short	tbnr	58	1	1	0	14fe341ff5e398a3230f76fe91ab6d9f6dbc8211	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v1_rr1.wav
+brass-short	tbnr	58	1	2	8.6	22bebbb1d39a81e3d753912ebe2f936ef9768038	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v1_rr2.wav
+brass-short	tbnr	58	3	1	0	ce149164e8a227ffbe3adfbed37181223dbe05d2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v3_rr1.wav
+brass-short	tbnr	58	3	2	0	56fd03961972f3b2a8c894cbe9256b376ca1eb0c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v3_rr2.wav
+brass-short	tbnr	62	1	1	0	b40fe1e2b7bf70663fd7435e6b4e9634a66a955a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_D3_v1_rr1.wav
+brass-short	tbnr	62	1	2	0	a09f2b65aaaa0a3a1af410dc990f2e8376ccaa8a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_D3_v1_rr2.wav
+brass-short	tbnr	62	3	1	0	edeb1555e4d30c6e981c03a982a7d9149c3d79fb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_D3_v3_rr1.wav
+brass-short	tbnr	62	3	2	0	f321ddf3d08d458faeef57da0c445ea3f8674bbd	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_D3_v3_rr2.wav
+brass-short	tbnr	41	1	1	6.6	609aad6d7ef959889bc778c49cb76e257fbc9d86	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F1_v1_rr1.wav
+brass-short	tbnr	41	1	2	0	76f9d9b968070f008fc44d8708c9495fcb811f23	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F1_v1_rr2.wav
+brass-short	tbnr	41	2	1	0	93aec9029a704da43e0ad75a97fe25692f567094	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F1_v2_rr1.wav
+brass-short	tbnr	41	2	2	0	f214d71c40e7a392015d88349c24d3e7709585cd	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F1_v2_rr2.wav
+brass-short	tbnr	41	3	1	0	f103568b26e144a4a284f76e1902bd4a5ed754bb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F1_v3_rr1.wav
+brass-short	tbnr	41	3	2	0	b79bb400b9d39638fdbdfff4771bc1ec6ca83b51	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F1_v3_rr2.wav
+brass-short	tbnr	53	1	1	0	9286c22ff7fa3cea82617611f83189a170930d8d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F2_v1_rr1.wav
+brass-short	tbnr	53	1	2	0	e04d0180b6758368018cdac8de3c8884a0359b54	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F2_v1_rr2.wav
+brass-short	tbnr	53	3	1	0	15d871a42884a9a6c8300021790e94a38a9c297b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F2_v3_rr1.wav
+brass-short	tbnr	53	3	2	0	00a9f623324538a93e90e2bdfc5c24b8b27cb06d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F2_v3_rr2.wav
+brass-short	tbnr	65	1	1	0	7117430dfa725072c048ffab44998e685d81bd91	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F3_v1_rr1.wav
+brass-short	tbnr	65	1	2	0	1adac947367a59bc188842e8b645a805f03f1e4e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F3_v1_rr2.wav
+brass-short	tbnr	65	3	1	0	a1257ab3aa44b2e2464d82624087b3eb36783838	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F3_v3_rr1.wav
+brass-short	tbnr	65	3	2	0	019eb003bcf58fa164cfdcf47316748b72cdaa7a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/stac/tenortbn_stac_F3_v3_rr2.wav
+trombone	tbn	34	1	1	0	adf430c94439820bb8876f7208b8f1756eb101c4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_A#0_v1_1.wav
+trombone	tbn	34	2	1	0	e81b27ce12cc7921533136f7c822ad66bde17b48	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_A#0_v2_1.wav
+trombone	tbn	46	1	1	0	bebc48d3e9e0a15c375bfb331d8c0034d2bf3d52	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v1_1.wav
+trombone	tbn	46	3	1	0	52f58161c3944d30fb5598144697650b29224947	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v3_1.wav
+trombone	tbn	37	1	1	0	ecf7830fd218e877e6c761ba755e57c3cad81ac5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v1_1.wav
+trombone	tbn	37	2	1	0	232b246c39891a738c246a41685a2ed5a7c7470d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_C#1_v2_1.wav
+trombone	tbn	61	1	1	0	4388462bb1234613e754ad798404cc6b3e0fa792	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v1_1.wav
+trombone	tbn	61	3	1	0	dfb869ad2e91b4fca51c017c7517c1bbf9958ce6	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v3_1.wav
+trombone	tbn	60	1	1	0	b61096af88a303b6acc983e8a6aa22c83f3a8233	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_C3_v1_1.wav
+trombone	tbn	60	3	1	0	a91b32be153b69d65c46f5be1e38310c70353661	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav
+trombone	tbn	39	1	1	0	3ada83e7586270bb31bd388a0c8236adcc4aa5a4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v1_1.wav
+trombone	tbn	39	2	1	0	1ed2a84fb7bb34ab7cb80dd9e60adedf3e544a2b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v2_1.wav
+trombone	tbn	39	3	1	0	f40c52cd3f82d755429815e79e1541554ea5b48d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D#1_v3_1.wav
+trombone	tbn	63	1	1	0	a40cbae87dab599f03cce9319cfcdac5b90293d7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v1_1.wav
+trombone	tbn	63	3	1	0	cb97ac413666687d63624c704e832b4196e0ddd6	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v3_1.wav
+trombone	tbn	50	1	1	0	2721e50862bd57ada8245162917fc048e03b061a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D2_v1_1.wav
+trombone	tbn	50	3	1	0	eef36ce79c6497eacde16aca18edbfbd0418e837	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav
+trombone	tbn	41	1	1	0	c9214a98d0743da8a396db3fdfa3c9cbdd07b5ce	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F1_v1_1.wav
+trombone	tbn	41	2	1	0	baabbbd2f72b8e34259cef60bde4b6c2f1fd554c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav
+trombone	tbn	41	3	1	0	81a07a374fad649fb6d2589cea8756b0af3fc8f2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F1_v3_1.wav
+trombone	tbn	53	1	1	0	7f98be760c0092deabe3026562d783b6473772bf	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F2_v1_1.wav
+trombone	tbn	53	3	1	0	f6c1025383f62db27083c3cb78d5046d748ada4c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F2_v3_1.wav
+trombone	tbn	65	1	1	0	4c6cd39dc8a64bf7517308616a6390cce1e190e5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F3_v1_1.wav
+trombone	tbn	65	3	1	0	c6164474bad88e9d7718358a669ba076d825fff7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Tenor Trombone/sus/tenortbn_sus_F3_v3_1.wav
+mute	harmon	58	1	1	0	8c07d36b12377e768b3a4e8d03de8f4d913239c9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A#2_v1_rr1.wav
+mute	harmon	58	3	1	-7.7	f56faa2b68ad2d8423b051820ce6104afaa1526c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A#2_v3_rr1.wav
+mute	harmon	70	1	1	0	c315e277948b8305d5acbb9c0555a546d30c4525	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A#3_v1_rr1.wav
+mute	harmon	70	3	1	0	501b6c74ec9dd3d76c01bab747b12117ccc54e2c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A#3_v3_rr1.wav
+mute	harmon	81	1	1	0	c4e1f6cf2081af12dbd2f57c85b1882b5575a0d4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A4_v1_rr1.wav
+mute	harmon	81	3	1	6.8	9391555a51d531dd298e7afb0ae8b6026043cf0e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A4_v3_rr1.wav
+mute	harmon	60	1	1	-7.5	03bbd1cd153bf117a93d5d49b0c8eaa1f05476bc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_C3_v1_rr1.wav
+mute	harmon	60	3	1	8.0	3a9526c98636a9b629c99493fc9f493ad1ab27a4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_C3_v3_rr1.wav
+mute	harmon	63	1	1	0	153fb63335248e4aaaf69f4f8a5ee1153f2bcfc8	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D#3_v1_rr1.wav
+mute	harmon	63	3	1	0	1327865c91e16194188b70ab794076649e44b80b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D#3_v3_rr1.wav
+mute	harmon	74	1	1	0	678536700d07c4f1f641e59560620be20afb045a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v1_rr1.wav
+mute	harmon	74	3	1	0	4f7d4d7e3464a930b79e976676e305deba4eb55b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v3_rr1.wav
+mute	harmon	77	1	1	0	9d0e7c7cdbddd5030e0086d377e5782bc693fa85	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_F4_v1_rr1.wav
+mute	harmon	77	3	1	0	566757e99d7aa371cec3c4f8081dc1378c43f056	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_F4_v3_rr1.wav
+mute	harmon	68	1	1	0	3f2579627d5bc4d2411d40ce5e210ada07fc46a2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_G#3_v1_rr1.wav
+mute	harmon	68	3	1	0	f7820867c8299e237d3fd423c7febcc49c604cb8	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_G#3_v3_rr1.wav
+brass-short	tptr	70	1	1	0	bf0e95a8fd3e63f12d208a946bfcd659b407e1bc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v1_rr1.wav
+brass-short	tptr	70	1	2	0	199c5ac074304d2a3b0dc95a3b10cae790913396	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v1_rr2.wav
+brass-short	tptr	70	3	1	0	b7f76652558f4b2bc8065424e9e8b119859deb8d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v3_rr1.wav
+brass-short	tptr	70	3	2	0	df3b1287a88e26172ef1c5d83f0b12a08cf30e07	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v3_rr2.wav
+brass-short	tptr	57	1	1	-7.7	f37fbc8a9bec8ac95a28b359ae13f2db9d1259e5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v1_rr1.wav
+brass-short	tptr	57	1	2	0	1958d00def0a6e62ae72f959c1dd7773591e167d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v1_rr2.wav
+brass-short	tptr	57	3	1	0	3096788299a4fdbef104a517b885d0105b7cf9ac	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v3_rr1.wav
+brass-short	tptr	57	3	2	0	7411f2aa7ddf090f97d7477e737b70f7a8bbea9a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A2_v3_rr2.wav
+brass-short	tptr	81	1	1	0	4a7e8e27138b468aa8c4bdff2d14d29a73a4fdcc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v1_rr1.wav
+brass-short	tptr	81	1	2	0	33e4fb87dff994f4c98c5a49ecc06e91e1591cbf	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v1_rr2.wav
+brass-short	tptr	81	3	1	0	756e786aeabfe7b27f1b66c212ce824d5608de4e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v3_rr1.wav
+brass-short	tptr	81	3	2	0	816cb43dc8f09ad900246dd00a4880a3d62c310c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v3_rr2.wav
+brass-short	tptr	60	1	1	0	73bc75a68458df9dac5946665c206be58e4f4899	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v1_rr1.wav
+brass-short	tptr	60	1	2	0	c326617e07521b04cb6df3c4cdbc040e48fcfc74	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v1_rr2.wav
+brass-short	tptr	60	3	1	14.3	2f50c4afc81b078ba9d67d75212d398b5115bfe6	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v3_rr1.wav
+brass-short	tptr	60	3	2	0	a1aaf39ce40739defd53021d08e00f8f3540bd2a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v3_rr2.wav
+brass-short	tptr	84	1	1	0	234aa7a8f29ad31675b83baaff1c135fa190c04c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v1_rr1.wav
+brass-short	tptr	84	1	2	0	4277f766095fe63c2348352ef9d61f83b9165366	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v1_rr2.wav
+brass-short	tptr	84	3	1	0	059a10515dc4ed409dfea126cff0e0a1b46cd3a7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v3_rr1.wav
+brass-short	tptr	84	3	2	0	371b3c89b59fa63405e0e1e8909ae473104a3049	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v3_rr2.wav
+brass-short	tptr	63	1	1	-12.4	0daa5f3026acbb9d2e71d1e93ce7af262e211875	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v1_rr1.wav
+brass-short	tptr	63	1	2	0	e54f1ee5338150b5ae9eb23f21adb28b1f13f427	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v1_rr2.wav
+brass-short	tptr	63	3	1	0	77d17d832af6f646de8b2cb2e2793f87e939076f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v3_rr1.wav
+brass-short	tptr	63	3	2	0	427677a8e7fe48b551ef171c64cfb1414a49550b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v3_rr2.wav
+brass-short	tptr	74	1	1	0	9362f406faf92752f69f81a3e64924850f4cb829	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v1_rr1.wav
+brass-short	tptr	74	1	2	0	7e804b845c8db49962a83a30a30f971270f9fd3f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v1_rr2.wav
+brass-short	tptr	74	3	1	0	f1fe8074459f0c37f6212f296f299ff4416da09c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v3_rr1.wav
+brass-short	tptr	74	3	2	0	87e437363c9893fbbe10a70cf9edec17bce2907f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v3_rr2.wav
+brass-short	tptr	65	1	1	0	5265c95f043605ea4ade1d1d87f21382567519e4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v1_rr1.wav
+brass-short	tptr	65	1	2	-6.7	b84b438a07e076a04fa239405afb4a0a3551da3b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v1_rr2.wav
+brass-short	tptr	65	3	1	0	5b5082d93eade6e6b4307b6e0ab75fe4e27501e4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v3_rr1.wav
+brass-short	tptr	65	3	2	0	3e1d8c464a54b7a070d0ef7380a408fd06c5e0c9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v3_rr2.wav
+brass-short	tptr	77	1	1	0	53a406f4412eccb96f537ad3ade778aec190af3f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v1_rr1.wav
+brass-short	tptr	77	1	2	6.6	7f646ed719647ffd08b30bf20d5a84fce8910ca6	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v1_rr2.wav
+brass-short	tptr	77	3	1	0	0c64406f6cfacac35e83670215fe84988eb2862d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v3_rr1.wav
+brass-short	tptr	77	3	2	0	e8363c0ab182b9eae55c3d79f855f67ca585b08f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v3_rr2.wav
+brass-short	tptr	67	1	1	0	daadc87e3855aed3fd479ab3bd998a9ac144670a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v1_rr1.wav
+brass-short	tptr	67	1	2	0	166a4fab909fc5def73d35f5c2c90e8243fa6e16	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v1_rr2.wav
+brass-short	tptr	67	3	1	0	53ef5d48ac2c8263da2f6e70f73302e84e520227	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v3_rr1.wav
+brass-short	tptr	67	3	2	0	3e581ffda8f01a633c045f7181474368f100d11f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v3_rr2.wav
+trumpet	tpt	70	1	1	0	685f2d59ac73190c90384112d889083bc37a33c0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v1_rr1.wav
+trumpet	tpt	70	3	1	0	f6b2753da2ae19e4748a91b0ed412decf3973fda	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v3_rr1.wav
+trumpet	tpt	57	1	1	0	59f4b5eadb7907b9656c5251869efa435a485c15	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v1_rr1.wav
+trumpet	tpt	57	3	1	0	85310d01faf50dbd83ed4a65ac7bed50d97904e1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v3_rr1.wav
+trumpet	tpt	81	1	1	0	544285c24f712f098254f0f4677cb96e9c272081	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v1_rr1.wav
+trumpet	tpt	81	3	1	9.3	bbdc0773c636c611b953ed1383f8cf1eb6b53b38	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav
+trumpet	tpt	60	1	1	-12.8	efc0c148e06d6cf1b2c5e65efc568635e4fac38f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v1_rr1.wav
+trumpet	tpt	60	3	1	0	d5490467cf68db010843924b975fd71edfc41273	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v3_rr1.wav
+trumpet	tpt	84	1	1	0	bff7f04cb34938be10dca3793e3bdae722f88aa2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_C5_v1_rr1.wav
+trumpet	tpt	84	3	1	0	9e43868b7c7e47a8ee107c68c6072756ef0f6bc1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_C5_v3_rr1.wav
+trumpet	tpt	63	1	1	0	939984455c785033eaef8d951bb3888666ce29cb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v1_rr1.wav
+trumpet	tpt	63	3	1	0	0b2c29a0d8744377dd839065be025a47b7bde77e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v3_rr1.wav
+trumpet	tpt	74	1	1	0	5270a6927aa41b90f804df59b9888449aa01a2bb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v1_rr1.wav
+trumpet	tpt	74	3	1	0	815560ece9f2e8d0ad6a33ba24a014345ea59814	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav
+trumpet	tpt	77	1	1	0	c14125cf6f506ed3a5d495fee4130381d050b109	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v1_rr1.wav
+trumpet	tpt	77	3	1	0	cb508c5bf2e3c21dc3441194499fc6d0e7344f4b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v3_rr1.wav
+trumpet	tpt	67	1	1	0	129e67aa9df78209517b461e38d8d1176a0e2861	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v1_rr1.wav
+trumpet	tpt	67	3	1	8.4	a301819024fe8d1fb8cdf86f9b5d0d8121c8c073	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav
+trumpet	tpt	57	2	1	-7.9	c1426b74117537c0d900ee0f1a50abe9f80b826d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A2_v2_rr1.wav
+trumpet	tpt	60	2	1	0	316ddd83d62f71464691f55e695c9911baa74fde	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C3_v2_rr1.wav
+pizz	pizz	47	1	1	0	a77d940699042d211e6e329d2331d95ca76842c8	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_B1_v1_RR1.wav
+pizz	pizz	47	1	2	0	2ac3786f8de7fa92086cf2620d4acf0be60c0ae9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_B1_v1_RR2.wav
+pizz	pizz	47	2	1	0	4a241c20bb2cb76be13837019363537e85851f40	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_B1_v2_RR1.wav
+pizz	pizz	47	2	2	0	7792131afbc5bdc2e2e85ca070954a72239ef523	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_B1_v2_RR2.wav
+pizz	pizz	36	1	1	0	c075a85b166054bbb9d1f900393a76f05f10a8b1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_C1_v1_RR1.wav
+pizz	pizz	36	1	2	0	ab41bf7563e84434f5babc50dda270e92fdb89d2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_C1_v1_RR2.wav
+pizz	pizz	36	2	1	0	e863415fcc1daf43bb56c7ad2990774f66c1cb98	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_C1_v2_RR1.wav
+pizz	pizz	36	2	2	0	a6030389c8d46bdbfdcb9954de2db56972743873	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_C1_v2_RR2.wav
+pizz	pizz	50	1	1	0	602ef076ef3e60774a7a9d99450fbceaa7f4d24b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_D2_v1_RR1.wav
+pizz	pizz	50	1	2	0	896b65e4cff10b895f49ecf50d3eb12bde14f341	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_D2_v1_RR2.wav
+pizz	pizz	50	2	1	0	55891f1ec98c1742b27e0b7565c0ef2f027e9bbc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_D2_v2_RR1.wav
+pizz	pizz	50	2	2	0	15d9901c6962456d98fa7e435e485df07bd39e3e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_D2_v2_RR2.wav
+pizz	pizz	40	1	1	0	9678586affff8ef2973ef9da03259ba0132d1b67	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_E1_v1_RR1.wav
+pizz	pizz	40	1	2	0	9a4a5b9bd741c22fbd2646eed0bf48f839c8445d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_E1_v1_RR2.wav
+pizz	pizz	40	2	1	0	7e8f2ebee318b74e00763e877c7da474511e3341	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_E1_v2_RR1.wav
+pizz	pizz	40	2	2	0	0031262b33fb7a612eab5f7e42b7737600275eca	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_E1_v2_RR2.wav
+pizz	pizz	43	1	1	0	7a2e62d4053cf9d0260ededbe1b97b1963cdd1e0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_G1_v1_RR1.wav
+pizz	pizz	43	1	2	0	1f424612f211f3360db750f4f1cbd5c7c25b6812	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_G1_v1_RR2.wav
+pizz	pizz	43	2	1	0	9e6b7510899020e0deffdf7cd84ebc207057ec27	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_G1_v2_RR1.wav
+pizz	pizz	43	2	2	0	dc1935483eda7148f8db4cc3b62d0f6dce23a4d6	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/pizzT/pizzT_G1_v2_RR2.wav
+spic	spic	47	1	1	0	fdecb0155c8203ab685159463ed1bd64f853e98f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_B1_v1_RR1.wav
+spic	spic	47	1	2	0	6e4aec99a9c0d7ae0304e9074f9892fd038c28e1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_B1_v1_RR2.wav
+spic	spic	47	2	1	0	7ea6d7230a2c6c29cd6750c9ff3357edb6621ee5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_B1_v2_RR1.wav
+spic	spic	47	2	2	0	3e68292dfe615f66e42cb2da40486beec4675e80	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_B1_v2_RR2.wav
+spic	spic	36	1	1	0	6a4fa67a26dd26715083cfd79967695edac31e06	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_C1_v1_RR1.wav
+spic	spic	36	1	2	0	4a586d8c0a6238a46b5d349316add9f2a02c03e9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_C1_v1_RR2.wav
+spic	spic	36	2	1	0	a8bd5d4e51a6c38c7ce1949cd1b50850eecb51e6	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_C1_v2_RR1.wav
+spic	spic	36	2	2	0	4ac53906d49989bb98b5c0deb549e1f2c33c9dea	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_C1_v2_RR2.wav
+spic	spic	50	1	1	0	d5424a07cdfa0213020f9d9b042baf25adca8e93	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_D2_v1_RR1.wav
+spic	spic	50	1	2	0	2257d013d9bef0761c28418069e69a95b7601486	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_D2_v1_RR2.wav
+spic	spic	50	2	1	0	feaa6ecee38e4b5dd478aaf88c2cb1264cc45c4c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_D2_v2_RR1.wav
+spic	spic	50	2	2	0	7566f8e267570edcdcf2e1b8069b4e30baaef610	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_D2_v2_RR2.wav
+spic	spic	40	1	1	0	3f0d96a12f2113b45e8d0233f6b46cb8a6990098	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_E1_v1_RR1.wav
+spic	spic	40	1	2	0	f03bd7f7287388076a058a48db359dc527c94497	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_E1_v1_RR2.wav
+spic	spic	40	2	1	0	9d40bd22e27a51218e404019a2b5920529cb2015	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_E1_v2_RR1.wav
+spic	spic	40	2	2	0	aa826bae797c1c9b5a4191859fd65321c93949c0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_E1_v2_RR2.wav
+spic	spic	43	1	1	0	48331d770d78700e7681f681e99876531a07ce99	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_G1_v1_RR1.wav
+spic	spic	43	1	2	0	dc77aef2b1562bbf2e7cbf7ce886fe94b32647d3	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_G1_v1_RR2.wav
+spic	spic	43	2	1	0	373cf1dd9138334460fe9c108e31a3a257d22497	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_G1_v2_RR1.wav
+spic	spic	43	2	2	0	e09e531c9a46ac44547c6c040dc7073c12e8c3d3	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/spic/spic_G1_v2_RR2.wav
+trem	trem	47	1	1	0	2db14b5e140812631f237e00a0bd4aacdcff43b1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_B1_v1_1.wav
+trem	trem	36	2	1	0	8141e6a8454370af624f9de17168e212e9437a45	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_C1_v2_1.wav
+trem	trem	50	1	1	0	5ea16cf0e585b17de9a6091ecd10cbc3ef30f63a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_D2_v1_1.wav
+trem	trem	50	2	1	0	6ecbe9a4436e2e523dd33a17417370c3d4aee1c4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_D2_v2_1.wav
+trem	trem	40	1	1	0	4f0b0e37586cc963551ba7184f52e7167a349bf5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_E1_v1_1.wav
+trem	trem	40	2	1	0	40a2d21fe4b129d4418e9311a09111e3521406d1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_E1_v2_1.wav
+trem	trem	43	1	1	0	d55c7811f86d14a9413837861a805ddebbc00d88	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_G1_v1_1.wav
+trem	trem	43	2	1	0	134d8cc1208f874ddf4e92e38da5eceff00fad76	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Cello Section/trem/trem_G1_v2_1.wav
+pizz	pizz	59	1	1	0	cb78e06a28de6cef9418c397ad888c9c0c08d44e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_B2_v1_rr1.wav
+pizz	pizz	59	1	2	0	e5e9fc90bf58f608705e7946e2421ba3b9e78338	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_B2_v1_rr2.wav
+pizz	pizz	59	2	1	0	f173ceb40736998973ab4337bbdd465eca7f56c7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_B2_v2_rr1.wav
+pizz	pizz	59	2	2	0	250c435360d6a963254fd57b01dbce0ba760ab2d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_B2_v2_rr2.wav
+pizz	pizz	62	1	1	0	215c51dec2a5a182f19c652e82a5f7214f964f0d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_D3_v1_rr1.wav
+pizz	pizz	62	1	2	0	b601b3f8cd8082bb32325a6eb0319019c6d0d8b2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_D3_v1_rr2.wav
+pizz	pizz	62	2	1	0	d9f9a65a0bb7bea7a24b493277224189c88bd66d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_D3_v2_rr1.wav
+pizz	pizz	62	2	2	0	8d1b5d42631c2a617717b8a61b5a7411c83165b0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_D3_v2_rr2.wav
+pizz	pizz	52	1	1	0	0e6395ddd69d3181dc79d4e0d8892d5f87e25c60	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_E2_v1_rr1.wav
+pizz	pizz	52	1	2	0	fb8666c37d082e544aff209c312d6dd0ce64d155	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_E2_v1_rr2.wav
+pizz	pizz	52	2	1	0	44c2457a6e282d7c0e2a8599d82ad98d7a369c89	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_E2_v2_rr1.wav
+pizz	pizz	52	2	2	0	a5772b8121c095a178ee24f404dcceea9ce147fb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_E2_v2_rr2.wav
+pizz	pizz	55	1	1	0	c6f1fcf03c6e58a8271de5241f9ebba587fde53f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_G2_v1_rr1.wav
+pizz	pizz	55	1	2	0	363365ee2f9dbab59db11e75bf354a1b5d9df4bd	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_G2_v1_rr2.wav
+pizz	pizz	55	2	1	0	848f66b586381b00db427ee53af6812c736ab633	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_G2_v2_rr1.wav
+pizz	pizz	55	2	2	0	7f03df3f840615771554d49f43af240c3ab2f1a8	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/pizz/ViolaEns_pizz_G2_v2_rr2.wav
+spic	spic	59	1	1	0	00b1eb7ef0e9bda09f47a722bf516cfa313a944a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_B2_v1_rr1.wav
+spic	spic	59	1	2	0	b5dafc0c0e8b185dbe682f73fff781d1df0fbc6e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_B2_v1_rr2.wav
+spic	spic	59	2	1	0	0ca70c1a4810a6b40e2a3724aa36b94e2fd661b1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_B2_v2_rr1.wav
+spic	spic	59	2	2	0	284597f40065c6ed8816d1007d22abe362d19169	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_B2_v2_rr2.wav
+spic	spic	62	1	1	0	c805f017e5c979e5c75deac8395f7ec02c02afc4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_D3_v1_rr1.wav
+spic	spic	62	1	2	0	90be2e3ad0eb2bb667235cd1607db0018f9fdf26	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_D3_v1_rr2.wav
+spic	spic	62	2	1	0	c9a87c2769b0d900c8dcbc1f9bd4f9bd521eed53	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_D3_v2_rr1.wav
+spic	spic	62	2	2	0	02632aa236013435dbd9485a7eaf0f9f05312d04	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_D3_v2_rr2.wav
+spic	spic	52	1	1	0	3c273e443cec4eaab0087d572c7c991b163c5e64	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_E2_v1_rr1.wav
+spic	spic	52	1	2	0	fed0ed515a247ef69543639d3768db59a42e9fe3	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_E2_v1_rr2.wav
+spic	spic	52	2	1	0	6223e41ace2a4c3d1008d20793c6cbdb23e5f157	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_E2_v2_rr1.wav
+spic	spic	52	2	2	0	222008100682dbed82f52e914c5e8da38639c90b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_E2_v2_rr2.wav
+spic	spic	55	1	1	0	0abf00c92f84da56264333829fe382b9935850a9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_G2_v1_rr1.wav
+spic	spic	55	1	2	0	d02d3ee8a41945ae40687f9850c4c00a81a8c6af	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_G2_v1_rr2.wav
+spic	spic	55	2	1	0	93129efe05ce1337fde24d013057fa44a0ea831d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_G2_v2_rr1.wav
+spic	spic	55	2	2	0	af42459a70f5b51345d79a6c4520add841c23c2c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/spic/Violas_spic_G2_v2_rr2.wav
+trem	trem	59	1	1	0	3fe73c927a2a963ba0da6666b937548e5981ace5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_B2_v1_rr1.wav
+trem	trem	59	2	1	0	d1635ae9f437b1d3e5038738340cd17f4e85c069	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_B2_v2_rr1.wav
+trem	trem	62	1	1	0	8fa3369368b2ca7d7af6514090834794864ab2af	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_D3_v1_rr1.wav
+trem	trem	62	2	1	0	77b862bb6b6f888ce3f0f2008ef458317c04f182	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_D3_v2_rr1.wav
+trem	trem	52	1	1	0	e0da8dd1efbfe34fbec2baa041f070496ff2cccd	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_E2_v1_rr1.wav
+trem	trem	52	2	1	0	a8c4d999c6c3ba4c540fe37d579d3fb0ebd0a58f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_E2_v2_rr1.wav
+trem	trem	55	1	1	0	755e30e9eda3d4be101a1f8af2f09a352bfb54cb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_G2_v1_rr1.wav
+trem	trem	55	2	1	0	9db44006222aa0ed88b4e3bc334775145e0e7fc0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Viola Section/trem/Violas_trem_G2_v2_rr1.wav
+pizz	pizz	69	1	1	0	06793268b9279f7cac16e997732515851e619173	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_A3_v1_rr1.wav
+pizz	pizz	69	1	2	0	e9e5a1ce6277be3cee527230e50923ec043d1bdc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_A3_v1_rr2.wav
+pizz	pizz	69	2	1	0	251db5f874e4d431601a5f76b7a780cc1e5ef489	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_A3_v2_rr1.wav
+pizz	pizz	69	2	2	0	9e489802b42cd46908eb4244fa8383c287a29bc0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_A3_v2_rr2.wav
+pizz	pizz	83	1	1	0	a05d57ce0a3cf310aed9d9349c122a89e5394a0f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_B4_v1_rr1.wav
+pizz	pizz	83	1	2	0	0fd7442a37efe97c44185386554bd03a9a980b03	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_B4_v1_rr2.wav
+pizz	pizz	83	2	1	0	521e295e499f4b578c6f31f5a26968b03beb77d5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_B4_v2_rr1.wav
+pizz	pizz	83	2	2	0	27fcda44d85a84c72ceb69e29260457b6c19bee0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_B4_v2_rr2.wav
+pizz	pizz	72	1	1	0	435b07a8821b1ce9bc2c3347faa2304e0075b4c7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v1_rr1.wav
+pizz	pizz	72	1	2	0	9c30ba07f8c7f032ffe9b385fa4f6c15a2f9338a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v1_rr2.wav
+pizz	pizz	72	2	1	0	2321eac4b4d5b26823a89e56a98e232fc143e121	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v2_rr1.wav
+pizz	pizz	72	2	2	0	f5123c18b79f336e52489f57edf792768598d70d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v2_rr2.wav
+pizz	pizz	86	1	1	0	c5757bfbc85366ee0fb73137a51f36bedbdb3503	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_D5_v1_rr1.wav
+pizz	pizz	86	1	2	0	fd683dfdf89fb6ba82366ebf7758a8164b9bd8fe	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_D5_v1_rr2.wav
+pizz	pizz	86	2	1	0	85833b67611f3bb3e1c082721d62269f305e0afa	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_D5_v2_rr1.wav
+pizz	pizz	86	2	2	0	e39ebc0f6a7a69115a1ebd1e123766ae1addb2d7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_D5_v2_rr2.wav
+pizz	pizz	76	1	1	0	c365d0d634fe675af05e97a90f427c8ed2152d26	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_E4_v1_rr1.wav
+pizz	pizz	76	1	2	0	158eb24a6e312d10ba81a15de1b8c5e71277aa72	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_E4_v1_rr2.wav
+pizz	pizz	76	2	1	0	34adeb666686974d1a7c2eab5ff6109014b96908	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_E4_v2_rr1.wav
+pizz	pizz	76	2	2	0	466e0a071c8a3e00baabda9db655447b30dab2aa	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_E4_v2_rr2.wav
+pizz	pizz	66	1	1	0	d8da392b5c5b778897eb9bc4e1e3ccb9cef06941	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v1_rr1.wav
+pizz	pizz	66	1	2	0	b8876db06c7edbbbb828247458e79cb3e659e870	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v1_rr2.wav
+pizz	pizz	66	2	1	0	db2ec270d423f9c4ef156bb11ad96c9d23a36883	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v2_rr1.wav
+pizz	pizz	66	2	2	0	13050c58147c0ade173a32e1167d5c85cef1e082	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_F#3_v2_rr2.wav
+pizz	pizz	79	1	1	0	6854ee3feb04c2ad33290768f4704dee8d73edc1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_G4_v1_rr1.wav
+pizz	pizz	79	1	2	0	99ac3b68d02d9fec1d569132977d5954bca20b5c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_G4_v1_rr2.wav
+pizz	pizz	79	2	1	0	9a723d81746d3241c1adcea38fc925fed558c735	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_G4_v2_rr1.wav
+pizz	pizz	79	2	2	0	bb9a2169ec4e0aae4645ca6009f94d16503ba1a0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Pizz/VlnEns_Pizz_G4_v2_rr2.wav
+spic	spic	69	1	1	0	073f359ff4708b93240798353c79b98c7ba92833	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_A3_v1_rr1.wav
+spic	spic	69	1	2	0	4cd283726571e71438974e88361f6b0bc3c05746	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_A3_v1_rr2.wav
+spic	spic	69	2	1	0	fb4ac5e085c3d9e4a0623247a74004cbd8881f9b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_A3_v2_rr1.wav
+spic	spic	69	2	2	0	c93c24bab8ebc7573a91f8763a665876f81febe0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_A3_v2_rr2.wav
+spic	spic	83	1	1	0	47b96870f42bcba7ce40bf38d330f5a9a04ca580	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_B4_v1_rr1.wav
+spic	spic	83	1	2	0	f7d7acb3ee6c33acd24cf0712507a14cc33beecb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_B4_v1_rr2.wav
+spic	spic	83	2	1	0	d91c54ffcecbef31708a0a9439907945f9843a08	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr1.wav
+spic	spic	83	2	2	0	3e8898b02d05583d87fdd634266f034ddb583acd	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr2.wav
+spic	spic	72	1	1	0	70a464d3dd61d21e36b209573475345f4e36b46b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_C4_v1_rr1.wav
+spic	spic	72	1	2	0	6b6d5f9f694f94f6023e85d295d6fff6837373a7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_C4_v1_rr2.wav
+spic	spic	72	2	1	0	ae3b8629fbbdb12ca1c6627ecdc5c0228ecb9ed0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr1.wav
+spic	spic	72	2	2	0	8ce6ba371c35d70704829e8923a0aab4621b1aa1	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr2.wav
+spic	spic	86	1	1	0	c54eb32ceef868f25e37af20d9c22c2ee9017443	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_D5_v1_rr1.wav
+spic	spic	86	1	2	0	f186358c67a144532926b5c3c44ca559436b14dd	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_D5_v1_rr2.wav
+spic	spic	86	2	1	0	8eb20bdd3d40ecfc18e2e9c3e59a299710e86d60	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr1.wav
+spic	spic	86	2	2	0	828f82b17a84757411474bcd781897b2d42353a9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr2.wav
+spic	spic	76	1	1	0	2449f9d5cd6337530ae52c06b92c0f99b5f81a7d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_E4_v1_rr1.wav
+spic	spic	76	1	2	0	31306b62cd518bbe0d4e793c2c9eb598c06e9e73	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_E4_v1_rr2.wav
+spic	spic	76	2	1	0	f95512f43f61703daa2c436071627ef6b7bb6a9d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_E4_v2_rr1.wav
+spic	spic	76	2	2	0	c9b02904df2283cf50b765e9b16c6ccfb4c78042	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_E4_v2_rr2.wav
+spic	spic	66	1	1	0	a1440411347da6c7ea3e2ea5e23d4ed5c65b5b98	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_F#3_v1_rr1.wav
+spic	spic	66	1	2	0	48ae2a53909309538a65e40184f4d0885b3dbe53	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_F#3_v1_rr2.wav
+spic	spic	66	2	1	0	f08c57a675190d1f562d4055b8fda58064f69cdc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr1.wav
+spic	spic	66	2	2	0	2e51e90cf6031974c73c1045a7c97f1e6587140b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr2.wav
+spic	spic	79	1	1	0	6756b5aed1346ee2a4e775906977ef684e8a3627	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_G4_v1_rr1.wav
+spic	spic	79	1	2	0	3bcc89bc715de8f6f17feccfb98cc5bb024e142e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_G4_v1_rr2.wav
+spic	spic	79	2	1	0	59f932de2ed91cb8148b600a2a1a4fd0e0914421	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_G4_v2_rr1.wav
+spic	spic	79	2	2	0	56f44b7808cbb5570dbdc90487f1dc1a5b398326	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Spic/VlnEns_Spic_G4_v2_rr2.wav
+trem	trem	69	1	1	0	6ca230c6b393661456b0bd423171698ed0e6961e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_A3_v1.wav
+trem	trem	69	2	1	0	66d1023bfd02f10777084846c854141139e7db6d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_A3_v2.wav
+trem	trem	83	1	1	0	e65a4bd927527566921ab8bf848dd2d93823c8e3	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_B4_v1.wav
+trem	trem	83	2	1	0	2ef3f2574e116829c9a76ddfb8969a63971052f0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_B4_v2.wav
+trem	trem	72	1	1	0	09557ef0aacba149134d4d2a002810521040645d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_C4_v1.wav
+trem	trem	72	2	1	0	1e3ff9d3bfbada89c199fed5ec2ce59f00161d9c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_C4_v2.wav
+trem	trem	86	1	1	0	3f0242daabc16c55a28ff270861583a2b7318fc0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_D5_v1.wav
+trem	trem	86	2	1	0	2cc6241c28707d5b7628347f0d49bd5d2311acec	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_D5_v2.wav
+trem	trem	76	1	1	0	79a43accef11a57dde4a39b6b7aef0d291834661	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_E4_v1.wav
+trem	trem	76	2	1	0	d5c2c00f2317e4bab5b30052f0e0090371ffae93	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_E4_v2.wav
+trem	trem	66	1	1	0	1384eeefa5ddd8423f47f492cdef76d3b0197e48	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_F#3_v1.wav
+trem	trem	79	1	1	0	7383ee7406104a63393ea279a73305b60b2e88fa	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_G4_v1.wav
+trem	trem	79	2	1	0	773928f8f54d93b099250e1c70901928b8681f83	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Strings/Violin Section/Trem/VlnEns_Trem_G4_v2.wav
+flute-long	flutelong	69	1	1	0	5227a2e44dcafb78d9d265c6ccc5b2dd30627b8f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_A3_v1_1.wav
+flute-long	flutelong	81	1	1	0	f67d076c1fa9f038065543f21dbb060598ffe7a4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_A4_v1_1.wav
+flute-long	flutelong	60	1	1	-23.3	7ad5ee7616fa365c824764750947cd1c824858ff	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_C3_v1_1.wav
+flute-long	flutelong	72	1	1	0	d0b324d952d80520a7201cf22ccc17891def64b7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_C4_v1_1.wav
+flute-long	flutelong	84	1	1	0	fed2a11c9f706d80d62c8ef4d7ef5073d816b3b9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_C5_v1_1.wav
+flute-long	flutelong	84	1	2	0	c920b4da8af0b6025f9d2d80e2dbfb6b82429d43	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_C5_v1_2.wav
+flute-long	flutelong	64	1	1	0	f5d3a85a9a3f656a8c57cd4ef0c1da1bfa701483	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_E3_v1_1.wav
+flute-long	flutelong	64	1	2	0	e53892fd781ebf58125b829d4813f0828f8ca6de	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_E3_v1_2.wav
+flute-long	flutelong	76	1	1	0	f6fd2ab0aa0d9172a2124ef323c8d991bd2803ad	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_E4_v1_1.wav
+flute-long	flutelong	88	1	1	0	d57a33ab9252b2566f055af066fced3f7acb34b9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_E5_v1_1.wav
+flute-long	flutelong	88	1	2	0	af05c846172ca955389d6f576475c20cc4a9c1f8	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/expvib/LDFlute_expvib_E5_v1_2.wav
+flute-short	fluter	69	1	1	0	2a0f3517af9d4836f1574514f6aa94c2e9af2587	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A3_v1_rr1.wav
+flute-short	fluter	69	1	2	0	8773c79e9469125ac23c82652314cf136957d709	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A3_v1_rr2.wav
+flute-short	fluter	69	2	1	0	407b5658d6f53afc6cc4bee0ba6d8227cef2d547	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A3_v2_rr1.wav
+flute-short	fluter	69	2	2	0	7811d912a561d82476b05ccf12357b09718c17cc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A3_v2_rr2.wav
+flute-short	fluter	69	3	1	0	a6f3702c0ab6f9e8f49e89fbcfb14714c1299dba	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A3_v3_rr1.wav
+flute-short	fluter	69	3	2	0	1e1de61cec1374b07093c7f0ba9e4b4917f8aff9	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A3_v3_rr2.wav
+flute-short	fluter	81	1	1	0	dc9bc75e007375269560cff1c5d655bb6dad8025	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr1.wav
+flute-short	fluter	81	1	2	0	b435c8c507f7552cf1918867ed76f1e565c22878	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr2.wav
+flute-short	fluter	81	2	1	0	157ada54c6bcf37349297082a8f5ccb25aeaf15f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A4_v2_rr1.wav
+flute-short	fluter	81	2	2	0	4bba068a8af95507335db23039f76c5020870076	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A4_v2_rr2.wav
+flute-short	fluter	81	3	1	0	f8a11712d8d5c9b00c39ba552cad6c04a99886a4	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A4_v3_rr1.wav
+flute-short	fluter	81	3	2	0	732d10c72e0e4338b850db5395e2535f9605cf82	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A4_v3_rr2.wav
+flute-short	fluter	93	1	1	0	83f13ab29896ddf57e1815b1d1096a8382009312	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A5_v1_rr1.wav
+flute-short	fluter	93	1	2	0	d563733ab363be8c350cada4f14e622f0e92a450	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A5_v1_rr2.wav
+flute-short	fluter	93	2	1	0	77e478a0cd26e6c95f65abba86a4b596f5ef3afb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A5_v2_rr1.wav
+flute-short	fluter	93	2	2	0	5f60918a36e5e7ffdd1c15bb96b175f375207843	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A5_v2_rr2.wav
+flute-short	fluter	93	3	1	0	978fcc6601c4a22da897daf27478f2a3a87142e2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A5_v3_rr1.wav
+flute-short	fluter	93	3	2	0	304cdc1b7b585401196affc64e8c91d5d0d246f7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_A5_v3_rr2.wav
+flute-short	fluter	72	1	1	0	cc11ab21c37ceee6267a791a9358d5ac9860362a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C4_v1_rr1.wav
+flute-short	fluter	72	1	2	0	1a973d51468fd947bef76659027f23cb158d98cb	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C4_v1_rr2.wav
+flute-short	fluter	72	2	1	0	77cda69826c9ca4cd3e2b9512676b88ee12cc6ec	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr1.wav
+flute-short	fluter	72	2	2	0	6c825fb1110cc9bce3d86c9950f098c07faf84f5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr2.wav
+flute-short	fluter	72	3	1	-7.3	681ee8fa3bf49317d8c42f4ae46cbc5d920db08a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C4_v3_rr1.wav
+flute-short	fluter	72	3	2	0	cb05fb2c3bdf95dd5dbce91140bbd05a395689d2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C4_v3_rr2.wav
+flute-short	fluter	84	1	1	0	2ad0bdf7c8f63a27ceba44e55a66f678aec5ac66	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C5_v1_rr1.wav
+flute-short	fluter	84	1	2	0	08a4d87be820f096522e2e7cdd98d15728b97972	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C5_v1_rr2.wav
+flute-short	fluter	84	2	1	0	8da3b215649aacc8e0590080987034bddbcaac16	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr1.wav
+flute-short	fluter	84	2	2	-9.5	0316fbb6ccd256ec3608a19960088e12d42509ad	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr2.wav
+flute-short	fluter	84	3	1	9.6	0db3fd155b3d492e05fbcbcb6293ce3d1a369d8b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C5_v3_rr1.wav
+flute-short	fluter	84	3	2	0	7895f93485086509368fddda659a686ea7f36874	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C5_v3_rr2.wav
+flute-short	fluter	96	1	1	0	5f25219f618d81218fc21ffa0aa6984c4ae792d5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C6_v1_rr1.wav
+flute-short	fluter	96	1	2	0	3e85d1ce95de1e6a44d61278393cf2becaef2dff	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C6_v1_rr2.wav
+flute-short	fluter	96	2	1	0	da1e5de1f88dc57eb5132bc45c891324386498f3	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C6_v2_rr1.wav
+flute-short	fluter	96	2	2	0	d2a1a315f83727b56cf8a3ae4e7252ce0785788f	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_C6_v2_rr2.wav
+flute-short	fluter	76	1	1	0	5889259f046de2eb164eab673df185fa0c3ac57c	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E4_v1_rr1.wav
+flute-short	fluter	76	1	2	-7.2	708bd49a52938f62eff5f283b9bac864f47931b0	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E4_v1_rr2.wav
+flute-short	fluter	76	2	1	0	dba5a5b646d5229dab45ba98f947459e08aae9f8	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E4_v2_rr1.wav
+flute-short	fluter	76	2	2	0	e2360dcb699e7ad82cc2e5a2e11bc273b5a6c82a	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E4_v2_rr2.wav
+flute-short	fluter	76	3	1	-7.5	a22d5efeba91a8852b08e52b8d735e1f3e72f258	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E4_v3_rr1.wav
+flute-short	fluter	76	3	2	0	9a8b8dc1f0ba7b5c5e90eb9ecb1d3f58c3dd2dc3	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E4_v3_rr2.wav
+flute-short	fluter	88	1	1	0	f2b06b1570e41b20609cdc92d03796de1038a749	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E5_v1_rr1.wav
+flute-short	fluter	88	1	2	0	a8df869a4c18de9c0c4d67ace8a567c56146c7bc	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E5_v1_rr2.wav
+flute-short	fluter	88	2	1	0	ab73651d5fdd1ab9a807f1087ef2403c8d54d6b2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E5_v2_rr1.wav
+flute-short	fluter	88	2	2	-7.1	4f817cd09481652addcc9b97b7851a61d3069f8e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E5_v2_rr2.wav
+flute-short	fluter	88	3	1	0	9cf88368de0a36a26d1ab170ec38c07a785c488b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E5_v3_rr1.wav
+flute-short	fluter	88	3	2	0	d77b4c5111ce18d4517d200cac675fb92988dd64	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/stac/LDFlute_stac_E5_v3_rr2.wav
+flute	flute	69	1	1	0	b690a4d0006b73699176dd2fab82a9249966e33b	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_A3_v1_1.wav
+flute	flute	69	3	1	0	75a6dbb605779e3eaef2a265b6857142211a5837	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_A3_v3_1.wav
+flute	flute	81	1	1	0	3007213aa6264efe0619c7321bf2e8df7966b0a2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav
+flute	flute	81	3	1	0	fa6e9dc8429dc62ae37eb6e61cf63aed8ca38529	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_A4_v3_1.wav
+flute	flute	93	1	1	0	3f6ea8e543310a6e97ed97ac5b74c9e53ee3b05e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_A5_v1_1.wav
+flute	flute	93	3	1	0	cbcfcd8aef190cf811e141bf9c602953a4c2d935	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_A5_v3_1.wav
+flute	flute	60	1	1	0	ac3b6e4b90480a5a64798c2c399f16ea95754015	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C3_v1_1.wav
+flute	flute	60	3	1	0	18b1fa490327f38057a2edbaca4f000cffbf633d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C3_v3_1.wav
+flute	flute	72	1	1	0	ea9cc7ff40975e8d3917c6e8fa13f67167e142f2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav
+flute	flute	72	3	1	0	850db1f598b5ba7a88ec2f929f8b832fb83cdd66	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C4_v3_1.wav
+flute	flute	84	1	1	0	093129d6a876ce5f004279b2979894d0ed637a8d	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav
+flute	flute	84	2	1	0	c781084689262db0267e3b888ac9a9244f32dbd7	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C5_v2_1.wav
+flute	flute	96	1	1	0	8b69c3cd65834619ad9c1389b3c9f8d50fab15f5	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_C6_v1_1.wav
+flute	flute	64	1	1	0	7a921854e39f8addf99a4dc8e4b3f27e187142c2	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_E3_v1_1.wav
+flute	flute	64	3	1	0	66390898fca3d96f65bbc2bffd26c55af56db11e	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_E3_v3_1.wav
+flute	flute	76	1	1	0	3f351c4623be881464381ac8de2c3cfef99ac646	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav
+flute	flute	76	3	1	0	67357c844a8c88034431d83438bd8ddea729e805	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_E4_v3_1.wav
+flute	flute	88	1	1	0	4017163d62316f9eb0a4a5d375de9f7d110dda64	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav
+flute	flute	88	2	1	0	cc70b43ccea6a87ac5677483c206b7905d510874	sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e	Woodwinds/Flute/susNV/LDFlute_susNV_E5_v2_1.wav
+sax	sax	46	3	1	0	ecdf8965687a37f91c0627dd8ef76de4058130ed	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_A#1_vl3_rr1.wav
+sax	sax	58	3	1	0	93c20135726fa3422c8813d0ed22b2ecfb68c3a5	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_A#2_vl3_rr1.wav
+sax	sax	70	3	1	0	9a9fdae75099907f8861a3a8a30c3e2eb5f1021a	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_A#3_vl3_rr1.wav
+sax	sax	82	3	1	0	e07d593e46506b90e7526a1b145dbe91d8e3e206	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_A#4_vl3_rr1.wav
+sax	sax	48	3	1	0	f25d85bd4530c9ea296d809efb1d533075266217	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C2_vl3_rr1.wav
+sax	sax	60	3	1	0	84c8548bfefecd03a6670bb4e4738c6bcd716f73	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C3_vl3_rr1.wav
+sax	sax	72	3	1	0	3d6419cf2f174406312d09ee67392d5c1bf3193e	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C4_vl3_rr1.wav
+sax	sax	50	3	1	0	c055c33c5056474c2ee33cdae0d4c043cc552d80	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_D2_vl3_rr1.wav
+sax	sax	62	3	1	0	4251262bc348bec8392ea683178d20dd550216cc	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_D3_vl3_rr1.wav
+sax	sax	74	3	1	0	a7226be490b78dfc2c7794eb8cb9c75cca1529c2	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_D4_vl3_rr1.wav
+sax	sax	52	3	1	0	5e75a193d9a2312c72cd3c102d0de2060ca745de	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E2_vl3_rr1.wav
+sax	sax	64	3	1	0	3eda79b6efb11d2b181964424bd4531628e306d1	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E3_vl3_rr1.wav
+sax	sax	76	3	1	0	22249902648d62d322123ac3fd69e71a1957abfc	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_E4_vl3_rr1.wav
+sax	sax	54	3	1	0	29bc3c6cd6db18ccba66d842b8c3c6739833d9ea	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_F#2_vl3_rr1.wav
+sax	sax	66	3	1	0	7d6a3e1528458aa83a0f34f7402232f8e9f08ebe	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_F#3_vl3_rr1.wav
+sax	sax	78	3	1	0	5c8676eee77b6cb12d626479bccb8e6d56a6a07c	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_F#4_vl3_rr1.wav
+sax	sax	44	2	1	0	f3e0959b55b00ee7c76a83894da4e453653bead0	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#1_vl2_rr1.wav
+sax	sax	44	3	1	0	d762dada03371a216247ea2ae49fdc658f7d9be2	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#1_vl3_rr1.wav
+sax	sax	56	3	1	0	39e9b3b05aa204558ad6b121619ba0c89f1b9ed6	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#2_vl3_rr1.wav
+sax	sax	68	3	1	0	7bdbd08c5b2010365b687dbe7453d886f5829ac9	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#3_vl3_rr1.wav
+sax	sax	80	3	1	0	417fff41d98da184976306d59d292fb7cf397e63	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_G#4_vl3_rr1.wav
+brass-short	saxr	70	1	1	0	7faa73ed2eba90e07e4442f6cd62fa19e9b139d9	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A#3_vl1_rr3.wav
+brass-short	saxr	57	1	1	0	2c8c5ced42833e1f6a898f3a8ea234145c797bb0	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A2_vl1_rr1.wav
+brass-short	saxr	81	1	1	0	d692bf7b457adeb95e0161172b7caa1d92308dcf	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_A4_vl1_rr5.wav
+brass-short	saxr	60	1	1	-6.6	3a4d6bb99e426443cfd099aa3ff0a1edf7bcae64	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C3_vl1_rr4.wav
+brass-short	saxr	72	1	1	0	6b488f3b2b71c850cc7269be091c1e4d9a5b4bbe	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_C4_vl1_rr7.wav
+brass-short	saxr	50	1	1	0	69212b1dc74d934569baef822413578a03abde7a	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D2_vl1_rr5.wav
+brass-short	saxr	62	1	1	0	c7c6c3c3d67a1ea9d17b139085ba59b8ac297197	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D3_vl1_rr1.wav
+brass-short	saxr	74	1	1	8.9	395737730260f787050825f118a7deebfa7e947b	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_D4_vl1_rr4.wav
+brass-short	saxr	52	1	1	0	5aba08253292f40b9493b9912002685ccdd55c67	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E2_vl1_rr2.wav
+brass-short	saxr	64	1	1	0	21e423e10301ee2fde3beeb058f3b08090afd951	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E3_vl1_rr4.wav
+brass-short	saxr	76	1	1	0	7a34b891a779f9f9365a72df8cfbe8553866f3ca	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_E4_vl1_rr1.wav
+brass-short	saxr	54	1	1	0	8523b9ba7698763ebaeb4bf9a180b69896bf336a	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F#2_vl1_rr4.wav
+brass-short	saxr	66	1	1	0	2f657b872bbfe0887f92fd4e054627246cb73ee9	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F#3_vl1_rr3.wav
+brass-short	saxr	77	1	1	0	d8b7ca058f6f726f2a58039ea7776095fbb07fe3	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_F4_vl1_rr1.wav
+brass-short	saxr	44	2	1	0	d1108a3f70841fc8d7fb91d10172d0e1ae8a2b12	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#1_vl2_rr1.wav
+brass-short	saxr	56	1	1	0	29b76f53069493114287ee5487b060d71100f1a2	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#2_vl1_rr1.wav
+brass-short	saxr	68	1	1	0	9765230fffc76e9b79ee828e20c9c593784ca164	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#3_vl1_rr1.wav
+sax-long	saxlong	46	2	1	-11.3	35db09ca19ec1d4c7d99d8960e635d277a4f2737	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#1_var2.wav
+sax-long	saxlong	58	2	1	-9.6	6e275b72074a3c9de8fa0c35e7e604557c0bc315	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#2_var4.wav
+sax-long	saxlong	70	2	1	0	d100362a9ad222a76032ab4d6145aa6b1ddc87d0	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#3_var3.wav
+sax-long	saxlong	82	2	1	0	a540bff3f11712e456ae55f291fa96e03d2bc530	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_A#4_var2.wav
+sax-long	saxlong	48	2	1	0	ec51783285d2132758c759817b46e7087e87276b	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C2_var4.wav
+sax-long	saxlong	60	2	1	0	810bfceb665a089acdeb6750965c1bf751fefe51	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C3_var1.wav
+sax-long	saxlong	72	2	1	0	799c970465abb2b1b9040080ed553dc91d9f1803	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C4_var2.wav
+sax-long	saxlong	50	2	1	0	dd2f57c6d4806381b7ba25a2e80888a149df1103	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D2_var2.wav
+sax-long	saxlong	62	2	1	7.2	c827f6ca6504e2f6c4d8c6988d23c679710fbdd2	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D3_var1.wav
+sax-long	saxlong	74	2	1	7.2	1d533040dcf9638081e2b520612adcbbde2026c0	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_D4_var1.wav
+sax-long	saxlong	52	2	1	0	caa2531c6f63829d5fe681c71c7230153ec77a78	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_E2_var2.wav
+sax-long	saxlong	64	2	1	7.1	fb188a53c08cfbc05b037f2df0883fb0f2b1b805	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_E3_var3.wav
+sax-long	saxlong	76	2	1	0	379b0142ecc84027c3654a5b1cb98be491c5e460	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_E4_var4.wav
+sax-long	saxlong	54	2	1	-8.6	f6a2f47586195fcf10fe0596df95d94d4d3c7535	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_F#2_var3.wav
+sax-long	saxlong	66	2	1	-12.6	b32a3c845efc6bb6e4d8df888818a4b39de1f3dc	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_F#3_var2.wav
+sax-long	saxlong	80	2	1	0	66fae7f2dc3b0e660350935b14c00fddcfd0e841	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_G#4_var3.wav
+sax-long	saxlong	79	2	1	0	58edbac1e0a0520722632bf09c1141833ebce336	sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e	Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_G4_var3.wav
+bari	bari	44	3	1	0	9250e4ff3924e19f96c723242d5cde08dc3519f8	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_looped_f.wav
+bari	bari	44	1	1	0	ef88d6e288b5541e0f51497e75246fecfcfc4e83	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_looped_p.wav
+bari-short	barir	44	1	1	16.5	fb921330e999b65c97bc17024491716de32b6eed	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_vl2_rr1.wav
+bari-short	barir	44	1	2	12.0	78469dcbe8082ebb9e09a477e5e85bfa66984a80	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_vl2_rr2.wav
+bari-short	barir	44	2	1	9.1	5508abae1f55d1dd1d31e05549c7d596c6fd16bc	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_vl3_rr1.wav
+bari-short	barir	44	2	2	9.3	fd4e5b8c7a13001c2d369cc2f9881430e6a7d710	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_vl3_rr2.wav
+bari-short	barir	44	3	1	6.6	b2f7ef12084e1b7c9c39bb1d0577c38d059f3b5c	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_vl4_rr1.wav
+bari-short	barir	44	3	2	0	9aeefcf6410e47ec02cbb52b48002c8fde8c2595	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab1_vl4_rr2.wav
+bari	bari	56	3	1	0	2955fe2ffb7daa120326008fbe4e338b06bb62ed	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_looped_f.wav
+bari	bari	56	1	1	0	f1bc8abab6d5cb9a96275fb97d4747a6c15b079c	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_looped_p.wav
+bari-short	barir	56	1	1	31.1	69fe539089949ca603b43cc7965dc40f4f581b78	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_vl2_rr1.wav
+bari-short	barir	56	1	2	22.0	3709bc983f7054acd369ef94c59800ebeb14506c	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_vl2_rr2.wav
+bari-short	barir	56	2	1	29.8	ce4466efba8c5f45f16dc0eab2de2166d5bb26b8	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_vl3_rr1.wav
+bari-short	barir	56	2	2	29.5	964959107f61da0d2664e665b0b41a721cea3c20	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_vl3_rr2.wav
+bari-short	barir	56	3	1	23.6	7833c5d5a45e898268cafdc8d9f5d66fa51ae5c9	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_vl4_rr1.wav
+bari-short	barir	56	3	2	26.4	79eccf44522b6edaeeb5c2c2afe0a6a5f665056d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab2_vl4_rr2.wav
+bari	bari	68	3	1	0	86fb1a74fbc524a90fb0fa99b6db4cc81c9459d5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_looped_f.wav
+bari	bari	68	1	1	0	9cad741e7e3838ec6894484481eaa0fc4f235037	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_looped_p.wav
+bari-short	barir	68	1	1	19.1	7488fdfbc4a06a3c144f62185ef942fceb1a721e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_vl2_rr1.wav
+bari-short	barir	68	1	2	18.7	ccb1a7b0af9efa93eeeeab844c269d0d809f361e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_vl2_rr2.wav
+bari-short	barir	68	2	1	23.4	e980101049dfdbeecb7a13a90d767e4df2508c3b	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_vl3_rr1.wav
+bari-short	barir	68	2	2	15.9	fda2bfc305d2f4ff23da308558d7658442459d4e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_vl3_rr2.wav
+bari-short	barir	68	3	1	20.0	532fe288538cd2b7b70870fad70cd579a99f8a9d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_vl4_rr1.wav
+bari-short	barir	68	3	2	11.2	2eac583aa936cca2d5addf85dd693ebd7ab0688b	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/ab3_vl4_rr2.wav
+bari	bari	46	3	1	0	40572d7fad51d8205d95d9b9f6b5c99cb147c115	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_looped_f.wav
+bari	bari	46	1	1	0	45b086e8b967fa64150b6cdd45d6028a30edb8e8	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_looped_p.wav
+bari-short	barir	46	1	1	21.0	5f6ebb231f7f9ab331388cde909d62e0728378df	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_vl2_rr1.wav
+bari-short	barir	46	1	2	20.8	e2f6911f13a39aa88132424568999dcaa293da39	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_vl2_rr2.wav
+bari-short	barir	46	2	1	17.1	3dadec7656da1534a86655cc84d60ff5da6d1af6	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_vl3_rr1.wav
+bari-short	barir	46	2	2	17.8	986bef04c3f8633db608a9bd15a20e3880fe16db	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_vl3_rr2.wav
+bari-short	barir	46	3	1	15.5	7b38cd0053fcde749b083fdcb72ada05a9422c2e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_vl4_rr1.wav
+bari-short	barir	46	3	2	17.0	24932d42e2bc6f733913f232e9ca9da481df301a	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb1_vl4_rr2.wav
+bari	bari	58	3	1	0	8913f7c189738635860869d7943a6c806e188565	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_looped_f.wav
+bari	bari	58	1	1	0	74ca0f0f52b9441ab899d29b77abcd1fa82fc835	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_looped_p.wav
+bari-short	barir	58	1	1	35.3	de78e12e275f9acae34b148859f1d6644131533d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_vl2_rr1.wav
+bari-short	barir	58	1	2	17.5	1dd5becfde8425da52bc48be582b8bf54b1cee88	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_vl2_rr2.wav
+bari-short	barir	58	2	1	23.9	a8f7923f71828e4901174112d727b601642db640	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_vl3_rr1.wav
+bari-short	barir	58	2	2	37.1	29f22f249e4e53bb4cfbbb072ef659cbd204a861	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_vl3_rr2.wav
+bari-short	barir	58	3	1	35.0	e1751f88f974498b86119c04f606aa6d4387b9f5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_vl4_rr1.wav
+bari-short	barir	58	3	2	33.9	aa3abb1b0394a490edc904cdda6d11760cef656f	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/bb2_vl4_rr2.wav
+bari	bari	48	3	1	0	b6ce6c4e6224eeec4e8533af37bc7ab244c95a8b	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_looped_f.wav
+bari	bari	48	1	1	0	d50552e9693a7c28c06925c8ba1c30cb3e78ad40	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_looped_p.wav
+bari-short	barir	48	1	1	19.4	64fbd9cc44f87b0cd67f01e5dabe056bcb538c98	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_vl2_rr1.wav
+bari-short	barir	48	1	2	20.4	3227284e3b6c6b1d4897713b7b917777094cff28	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_vl2_rr2.wav
+bari-short	barir	48	2	1	25.3	6313091a10da62ba2d82a2a399fe69ca75ffd927	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_vl3_rr1.wav
+bari-short	barir	48	2	2	22.8	319bcd90b18d12032a47298543f20efee8617ef0	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_vl3_rr2.wav
+bari-short	barir	48	3	1	15.9	6f15810b08a310b42d1c7494d261e2b2a3619e1d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_vl4_rr1.wav
+bari-short	barir	48	3	2	18.7	e45cc913f797cff57c0125d695dd4347a25fb1d8	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c2_vl4_rr2.wav
+bari	bari	60	3	1	0	79d980d5bdff3730c974d9289988f86339018b9c	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_looped_f.wav
+bari	bari	60	1	1	0	a0d06069d00d6e68897ebaa63a8ca0f42534c1b5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_looped_p.wav
+bari-short	barir	60	1	1	31.2	67b6d2135b8d5b411b490bcea79c578ee54cbe85	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_vl2_rr1.wav
+bari-short	barir	60	1	2	29.4	95d190bc0281516bdccdcc900cca55b4632ec2db	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_vl2_rr2.wav
+bari-short	barir	60	2	1	30.2	fabaa5d96188e6de92963c9b1bb5200770d802e4	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_vl3_rr1.wav
+bari-short	barir	60	2	2	20.7	c8249c3b15e5aec4f1b32d7fc59ece59753fc040	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_vl3_rr2.wav
+bari-short	barir	60	3	1	16.9	896176730cf25bfa1f5560340e198dec709eda4d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_vl4_rr1.wav
+bari-short	barir	60	3	2	21.0	2e091662cc4a702c20aecfd4c1f3273ec3383843	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/c3_vl4_rr2.wav
+bari	bari	38	3	1	0	720f994d894bcccd9a9a6edcf9b9ca2c49c78da2	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_looped_f.wav
+bari	bari	38	1	1	0	bccf5e49ed856dc057b1d309c8c7cf3565e38efe	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_looped_p.wav
+bari-short	barir	38	1	1	18.3	c3592073db8ceffcde6ecd9b51d58aa43b2c12a0	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_vl2_rr1.wav
+bari-short	barir	38	1	2	13.2	2e1152dfff853327bacf2d2bc891fd76004890e7	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_vl2_rr2.wav
+bari-short	barir	38	2	1	8.8	f2fab3e170c11d55e297f72df75c177013fbeea3	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_vl3_rr1.wav
+bari-short	barir	38	2	2	17.0	23b0ad97668d2273c361febde24aea65c459c570	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_vl3_rr2.wav
+bari-short	barir	38	3	1	8.2	032082da247f29b4ea91f15db3b093e538e76f35	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_vl4_rr1.wav
+bari-short	barir	38	3	2	0	da95c2da3cb91cbf795d3a6e95e51b72c4b16026	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d1_vl4_rr2.wav
+bari	bari	50	3	1	0	32965eba6946792cf84f8d652c98a120e9faea39	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_looped_f.wav
+bari	bari	50	1	1	0	5d2e2e7f7db77ad5696d8587f06fa3039499a113	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_looped_p.wav
+bari-short	barir	50	1	1	17.3	4d58216c336aaf20f6abd95f804e35ce99cd41d5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_vl2_rr1.wav
+bari-short	barir	50	1	2	17.6	d7e1e94597dfd86c6dde2cbcffa28648cf543618	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_vl2_rr2.wav
+bari-short	barir	50	2	1	19.4	ae6715c8d9e29d0c0df43b1e05613ad49a00a5b9	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_vl3_rr1.wav
+bari-short	barir	50	2	2	21.7	c3392d42707884b6c69f54d395917e5b66fd4001	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_vl3_rr2.wav
+bari-short	barir	50	3	1	18.7	cc22315882f8283238e29a12f933e4abe00bab81	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_vl4_rr1.wav
+bari-short	barir	50	3	2	15.6	5a53717c0933f05c5ea4060662c91140c235bdec	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d2_vl4_rr2.wav
+bari	bari	62	3	1	0	2f6373d39397e4cafde956c7640549679f7e7932	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_looped_f.wav
+bari	bari	62	1	1	0	0d62cbb1575aca2c8743532dcb70c760eac1ebe4	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_looped_p.wav
+bari-short	barir	62	1	1	25.9	e7bb1c4ede1e5b5b85f492cd140695dfa61e9fe2	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_vl2_rr1.wav
+bari-short	barir	62	1	2	21.5	b3870561bcfc93f6d7211e250da1c402d6ef7474	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_vl2_rr2.wav
+bari-short	barir	62	2	1	28.9	d807bc1e71eba2e58c776bb875a085a6c9b77294	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_vl3_rr1.wav
+bari-short	barir	62	2	2	21.4	2a6a1c5f37f5b32e451661e4722626ecb295c12d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_vl3_rr2.wav
+bari-short	barir	62	3	1	22.1	955bc0d6161ef888a4285a64993828be62e935f6	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_vl4_rr1.wav
+bari-short	barir	62	3	2	17.6	b222dbdecbd22e9259002906376961a242d5a97e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/d3_vl4_rr2.wav
+bari	bari	37	3	1	0	525c9e970f90b211c92983b84c39de0f1b5d72a5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_looped_f.wav
+bari	bari	37	1	1	0	0482e1d4981d950ce697256c2c3156045055d775	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_looped_p.wav
+bari-short	barir	37	1	1	23.9	e255be9976b8145c98c6b5b09d9e1290dfaaafc2	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_vl2_rr1.wav
+bari-short	barir	37	1	2	33.9	894ab02d91437216ee4411fe12f6599c17ee4460	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_vl2_rr2.wav
+bari-short	barir	37	2	1	24.0	ff802af6fd76c6c6d2de632399247f9465335221	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_vl3_rr1.wav
+bari-short	barir	37	2	2	29.0	ef2b3b7081367285d275bb8f8bd6eb7792d92970	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_vl3_rr2.wav
+bari-short	barir	37	3	1	29.0	4762e47cecee3ccd89453c00151536f22af7b045	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_vl4_rr1.wav
+bari-short	barir	37	3	2	31.8	fb20815ccfa1dccf2437dd6036b09d29db446744	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/db1_vl4_rr2.wav
+bari	bari	40	3	1	0	eb89c6e6831eea6c7ec0e2570db7e9ae2463ff3c	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_looped_f.wav
+bari	bari	40	1	1	0	91ed6f3cd7cd5e5119320a58fcbb05a4460640ad	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_looped_p.wav
+bari-short	barir	40	1	1	28.3	c2df9f4f8a5da5ac630b8c67f10cd01d212a6348	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_vl2_rr1.wav
+bari-short	barir	40	1	2	27.5	edff6381eeafb4c400911df2714c2e00a773a4a0	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_vl2_rr2.wav
+bari-short	barir	40	2	1	19.9	2ff032ce2a53044bb4e0a32e314e56a5e7a7d0db	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_vl3_rr1.wav
+bari-short	barir	40	2	2	20.1	81d095e0aaa4042b60fe2af0f7fcec848b58e5d4	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_vl3_rr2.wav
+bari-short	barir	40	3	1	15.4	b195315fb8c97db3afca3925adf2a26be95e402d	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_vl4_rr1.wav
+bari-short	barir	40	3	2	12.6	1dcd25b20b8d81daef4e082285afa574d72862b9	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e1_vl4_rr2.wav
+bari	bari	52	3	1	0	8fe148e65f9297b136e4e038dab95c48e5c8a036	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_looped_f.wav
+bari	bari	52	1	1	0	e3b00d92f621403abb4ee77c6188bfb75d210271	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_looped_p.wav
+bari-short	barir	52	1	1	8.4	2e6ed953d1e287c0eb176cc5b2096098050fcf98	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_vl2_rr1.wav
+bari-short	barir	52	1	2	7.3	c4541895a96138aac2efb00c921aee0e3a0d2f3e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_vl2_rr2.wav
+bari-short	barir	52	2	1	9.2	6616b2281b4b9c26921af682256b46572c334a68	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_vl3_rr1.wav
+bari-short	barir	52	2	2	9.0	a7d99a138d4a3a05869101ca3fc9e6ba525228f5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_vl3_rr2.wav
+bari-short	barir	52	3	1	11.6	21b10a7cdbae830c846481cfa3174153742a528e	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_vl4_rr1.wav
+bari-short	barir	52	3	2	13.6	74d3c1aef70b8b741d8233336c22999e43b28c66	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e2_vl4_rr2.wav
+bari	bari	64	3	1	0	8fc192a1d647072e817ef6da977c10f205c10ed9	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_looped_f.wav
+bari	bari	64	1	1	0	2cdcaa3d92cbf921816c4de396b61ef1e3e9fc25	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_looped_p.wav
+bari-short	barir	64	1	1	12.3	80ff0b7ff76f168fb11d6e01a96204e753b6b7b3	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_vl2_rr1.wav
+bari-short	barir	64	1	2	13.2	4e84602f7a3020e20da627fba7211de3c2affca0	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_vl2_rr2.wav
+bari-short	barir	64	2	1	9.7	8b3872a8646612894a0f3c9347af5d8208f14319	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_vl3_rr1.wav
+bari-short	barir	64	2	2	15.7	ca1dc079d4815c72537c41ed9d56f665d2462819	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_vl3_rr2.wav
+bari-short	barir	64	3	1	14.3	ad5e504f369ee614d8464e93b7a01b791c659e32	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_vl4_rr1.wav
+bari-short	barir	64	3	2	14.9	93eed208500e135904c1b6007c36c4b720afcc5c	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/e3_vl4_rr2.wav
+bari	bari	42	3	1	0	4a303715901dbb001fff78654a91bc23f48f8703	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_looped_f.wav
+bari	bari	42	1	1	0	99704dd3593e5b6e418e1ffc4a2589135ad154fd	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_looped_p.wav
+bari-short	barir	42	1	1	0	d0db95f7cd092c1c630b445bb72146a38939ffb4	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_vl2_rr1.wav
+bari-short	barir	42	1	2	8.5	b92af929407a7df8d421482b7debe9559d663312	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_vl2_rr2.wav
+bari-short	barir	42	2	1	0	2ba6e6294be5a452553e57b7ab868b30b0c73a6f	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_vl3_rr1.wav
+bari-short	barir	42	2	2	0	26eec9fb44dd474319a6d19039aa82467764029f	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_vl3_rr2.wav
+bari-short	barir	42	3	1	0	36879d3dc4ac138043eb30949aa7cdb45863fe32	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_vl4_rr1.wav
+bari-short	barir	42	3	2	9.3	91e57351ee7f9c6f72f1754795f310b7ab6f6414	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb1_vl4_rr2.wav
+bari	bari	54	3	1	0	1dd6ec8aceadad7a0f3d07abc0cbf8dd9a7ca60f	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_looped_f.wav
+bari	bari	54	1	1	0	e438271e88763b57d032307e5dfc4ababe679355	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_looped_p.wav
+bari-short	barir	54	1	1	17.6	821ab376c1681e7630b0eb77e3441acb563643b6	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_vl2_rr1.wav
+bari-short	barir	54	1	2	18.4	1a16dcfcd466354ca0122c3d24145660ae2343c1	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_vl2_rr2.wav
+bari-short	barir	54	2	1	19.7	c92590dae0bcbd70c8522ee629ed91dfa1afb1e8	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_vl3_rr1.wav
+bari-short	barir	54	2	2	13.3	f58926173dd627390e765160295d1af9429633ed	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_vl3_rr2.wav
+bari-short	barir	54	3	1	16.7	00571b268b8603263e164b47d46126b5378af25f	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_vl4_rr1.wav
+bari-short	barir	54	3	2	27.8	9fea265555a6fd784cab7df474d9fb0f42b3d7a7	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb2_vl4_rr2.wav
+bari	bari	66	3	1	0	edbb5c5d40f6cbcf4a150fe06ae1d3ca88dfe808	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_looped_f.wav
+bari	bari	66	1	1	0	f014189eb8d675b9e6f0f6b62d1c66831cbe5eea	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_looped_p.wav
+bari-short	barir	66	1	1	0	52357f70c6bf041a5aaa7f22c686cbef9947f0c6	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_vl2_rr1.wav
+bari-short	barir	66	1	2	0	0d37902e55bb556aef47da0502096aa1d4d051f5	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_vl2_rr2.wav
+bari-short	barir	66	2	1	0	e8963dd7c0358c506cc3525c747ba35dfbd6f7fb	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_vl3_rr1.wav
+bari-short	barir	66	2	2	0	f9cd168405c815cd74c32e7cb6e93e5f089de5d2	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_vl3_rr2.wav
+bari-short	barir	66	3	1	0	6a775382c28c9345193fd2be3fb9871bd382a080	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_vl4_rr1.wav
+bari-short	barir	66	3	2	6.7	5bbd6e8a9f9e76b9ced6a5cd7120c1642897ae60	sfzinstruments/karoryfer.bear-sax/7abb3c652525a15dfac80e1b5dfbba9964ee568f	Samples/gb3_vl4_rr2.wav

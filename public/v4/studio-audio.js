@@ -39,6 +39,8 @@ function auditionScore(song, track, note) {
     tracks[track.id] = [{
       step:0, note:pitch, len:clamp(note?.len ?? 8,voice ? 4 : .5,12),
       vel:note?.vel ?? .8,
+      ...(note?.articulation && {articulation:note.articulation}),
+      ...(voice && note?.phonemes && {phonemes:note.phonemes}),
       ...(voice && {lyric:note?.lyric && note.lyric!=='+' ? note.lyric : '라'}),
     }];
   }

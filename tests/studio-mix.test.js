@@ -1,4 +1,6 @@
 import test from 'node:test';
+import pkg from '../package.json' with {type:'json'};
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import { compileToTimeline, isTrackAudible } from '../src/v4/v4-compiler.js';
 import { validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
@@ -79,12 +81,20 @@ test('ACID310 HTTP discovery, presets and normalized validation share the same c
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
   const base = 'http://127.0.0.1:' + server.address().port;
   const get = async path => (await fetch(base + path)).json();
-  assert.equal((await get('/api/health')).service,'acid310');
+  assert.deepEqual(await get('/api/health'),{ok:true,service:'acid310',version:pkg.version});
   assert.equal(Object.keys((await get('/api/310/catalog')).studio).length,11);
   const {presets} = await get('/api/310/presets');
   assert.deepEqual(presets[3],await get('/api/310/presets/sample-d'));
   const response = await fetch(base+'/api/310/validate',{ method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({song:presets[3].song}) });
   assert.equal((await response.json()).stats.vocalTrackCount,2);
+  const text=readFileSync(new URL('../docs/returns/7/luna-moon-final.reply.txt',import.meta.url),'utf8');
+  const diagnostic=await fetch(base+'/api/310/validate',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({text})});
+  assert.equal(diagnostic.status,422);
+  const {song,syntax_fix}=await diagnostic.json();
+  assert.equal(song,null);
+  assert.equal(syntax_fix.fields.length,1);
+  assert.equal(text[syntax_fix.fields[0].index],'}');
   assert.equal((await fetch(base+'/v4/vendor/acid310-sdk.js',{ method:'HEAD' })).status,200);
 });

@@ -84,7 +84,8 @@ function read(table, phase) {
 }
 
 function synthesize(track, lane, rate, samples) {
-  const { tone = .48, breath = .15, vibrato = .32 } = track.params ?? {};
+  const { tone:color = .48, formant = 0, breath = .15, vibrato = .32 } = track.params ?? {};
+  const tone=Math.max(0,Math.min(1,color+.42*formant));
   const cache = new Map();
   let seed = 37;
   for (const c of track.id) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);

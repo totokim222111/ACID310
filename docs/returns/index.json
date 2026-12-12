@@ -1,0 +1,418 @@
+[
+  {
+    "id": "floor-sol-5",
+    "prompt": {
+      "path": "5/floor.txt",
+      "sha256": "e962733f706ed3d2a70c9020c05e22d93084bfe2531ee72663ac040a62d44720"
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "first_pass": true,
+    "title": "토요일의 마지막 원",
+    "bars": 32,
+    "notes": 1437,
+    "tracks": 9,
+    "voices": 0,
+    "distinct_bars": 30,
+    "attempts": [
+      {
+        "path": "5/floor.json",
+        "sha256": "c626b064ed7fdc5c12d75c51cf2bdaa6dd6607b58877c030490f051784018a97",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "floor-luna-5",
+    "prompt": {
+      "path": "5/floor.txt",
+      "sha256": "e962733f706ed3d2a70c9020c05e22d93084bfe2531ee72663ac040a62d44720"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "first_pass": false,
+    "title": "Midnight on the Mirror Floor",
+    "bars": 32,
+    "notes": 1375,
+    "tracks": 9,
+    "voices": 0,
+    "distinct_bars": 26,
+    "attempts": [
+      {
+        "path": "5/luna-floor.json",
+        "sha256": "cbd78ac608db43a9e0911f2fbb92660043b75eb93a965727fa772fade0774a5f",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "patterns.intro.tracks.w: 이벤트 2의 step 15 + len 1.5 = 16.5입니다. 이 구간의 끝은 16입니다. 현재 위치에서 len은 최대 1입니다."
+        ],
+        "warnings": []
+      },
+      {
+        "path": "5/luna-floor-fixed.json",
+        "sha256": "2966e5034c4e439be44ae89bce2e5f5816d3451810ecfa2c807cd3b8193a6ea5",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-sol-5",
+    "prompt": {
+      "path": "5/moon.txt",
+      "sha256": "1d91b7e43e1629342856b6a8a528ac58cc3c96f9652b8cd75d45ca6ca4ef284e"
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "first_pass": true,
+    "title": "달을 따라",
+    "bars": 32,
+    "notes": 1381,
+    "tracks": 8,
+    "voices": 2,
+    "distinct_bars": 32,
+    "attempts": [
+      {
+        "path": "5/moon.json",
+        "sha256": "91d4ac48bae498a76d622b5012ff6e9ce4e8015a7cc4394f5531b12b6c3d6916",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-luna-5",
+    "prompt": {
+      "path": "5/moon.txt",
+      "sha256": "1d91b7e43e1629342856b6a8a528ac58cc3c96f9652b8cd75d45ca6ca4ef284e"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "first_pass": false,
+    "title": "월주행",
+    "bars": 32,
+    "notes": 922,
+    "tracks": 7,
+    "voices": 1,
+    "distinct_bars": 32,
+    "attempts": [
+      {
+        "path": "5/luna-moon.reply.txt",
+        "sha256": "37dae7a434af9eb0d2f951201811f17c6d505e13d891d7fd2e725f432ca48dd8",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "JSON 문법 오류 (1행, 8031열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «],[40,72,3,0.72],[48,69,4,0.75]]}}}}▸,\"arrangement\":[{\"name\":\"도입\",\"bars\":» arrangement 앞에 닫는 중괄호가 하나 더 있습니다. 괄호를 뺀 뒤에도 확인하세요. patterns.verse.tracks.v: lines 1행 한글과 +만 사용하고 +는 앞 음절 뒤에 두세요. patterns.interlude.tracks.t: lyric에는 1–64자의 한 음절 또는 발음을 입력하세요."
+        ],
+        "warnings": []
+      },
+      {
+        "path": "5/luna-moon-fixed.json",
+        "sha256": "7370667f4d145aaf86b9a0b9c510d4c6ffc789671fbc0a63ab3777f175b9a7aa",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "patterns.verse.tracks.v: lines 2행 가사 6칸(+ 포함), 음 7개, 길이 7개, 세기 7개. 개수를 일치시키세요."
+        ],
+        "warnings": []
+      },
+      {
+        "path": "5/luna-moon-final.json",
+        "sha256": "e0cf141d25ca07c098f976bb1a9c23f625543a65ee7f4cdfc5746e79a8309c9d",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "floor-sol-6",
+    "prompt": {
+      "path": "6/floor.txt",
+      "sha256": "1144249a1b86addb75780f24eec0d4e5c647fa4a760398ca590f01be303949f9"
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "first_pass": true,
+    "title": "불 켜, 더 높이",
+    "bars": 32,
+    "notes": 1361,
+    "tracks": 9,
+    "voices": 0,
+    "distinct_bars": 31,
+    "attempts": [
+      {
+        "path": "6/floor.json",
+        "sha256": "0ca23994608e59644941e41f75324a257b0e9c4801ec0930b31319dceedacc8d",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "floor-luna-6",
+    "prompt": {
+      "path": "6/floor.txt",
+      "sha256": "1144249a1b86addb75780f24eec0d4e5c647fa4a760398ca590f01be303949f9"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "first_pass": true,
+    "title": "Neon Afterglow",
+    "bars": 32,
+    "notes": 1456,
+    "tracks": 9,
+    "voices": 0,
+    "distinct_bars": 28,
+    "attempts": [
+      {
+        "path": "6/luna-floor.json",
+        "sha256": "48d5aaba79eb4ca1c4b04db0dd53d8a6467db2c331e9dc6e80bb7e8d8f928944",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": [
+          "멜로디 음의 20% 이상이 지정한 음계 밖에 있습니다."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moon-sol-6",
+    "prompt": {
+      "path": "6/moon.txt",
+      "sha256": "fe55f4502b2eb873ffc0c0973a2d56b700a489dfb7bd269331b985cc6bd8381e"
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "first_pass": true,
+    "title": "달빛고개",
+    "bars": 32,
+    "notes": 1281,
+    "tracks": 8,
+    "voices": 2,
+    "distinct_bars": 32,
+    "attempts": [
+      {
+        "path": "6/moon.json",
+        "sha256": "af7da2daff73c375609399d3935bdbea50ccb0aa09c1c50c6bd0c4226a54a66b",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-luna-6",
+    "prompt": {
+      "path": "6/moon.txt",
+      "sha256": "fe55f4502b2eb873ffc0c0973a2d56b700a489dfb7bd269331b985cc6bd8381e"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "first_pass": false,
+    "title": "월광질주",
+    "bars": 32,
+    "notes": 947,
+    "tracks": 9,
+    "voices": 2,
+    "distinct_bars": 26,
+    "attempts": [
+      {
+        "path": "6/luna-moon.json",
+        "sha256": "6de3a5c0749a030d81f254145bdf079dc9c357666afb092962ee00e859d972c6",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "patterns.verse.tracks.v: lines 3행 시작 step 64은 4마디 패턴의 0~63 밖입니다. 다음 패턴에서 0부터 다시 쓰세요.",
+          "patterns.lift.tracks.v: lines 3행 시작 step 64은 4마디 패턴의 0~63 밖입니다. 다음 패턴에서 0부터 다시 쓰세요.",
+          "patterns.chorus.tracks.v: lines 1행 가사 4칸(+ 포함), 음 5개, 길이 5개, 세기 5개. 개수를 일치시키세요.",
+          "patterns.break.tracks.v: lines 1행 가사 6칸(+ 포함), 음 5개, 길이 5개, 세기 5개. 개수를 일치시키세요.",
+          "patterns.final.tracks.v: lines 1행 가사 4칸(+ 포함), 음 5개, 길이 5개, 세기 5개. 개수를 일치시키세요.",
+          "patterns.final.tracks.h: lines 1행 가사 4칸(+ 포함), 음 5개, 길이 5개, 세기 5개. 개수를 일치시키세요.",
+          "patterns.ending.tracks.v: lines 1행 가사 7칸(+ 포함), 음 4개, 길이 4개, 세기 4개. 개수를 일치시키세요."
+        ],
+        "warnings": []
+      },
+      {
+        "path": "6/luna-moon-fixed.json",
+        "sha256": "3b1b3f0ae212b9b865a1f3804321fa026dc8f193a40fa327cef48fabe10f57a0",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-sol-7",
+    "prompt": {
+      "path": "7/moon.txt",
+      "sha256": "dd595961420e5832ea5517b39ef58954b0fc9ed9911b76362462b8a4e263fe4c"
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "first_pass": true,
+    "title": "달빛너머",
+    "bars": 32,
+    "notes": 1327,
+    "tracks": 9,
+    "voices": 2,
+    "distinct_bars": 32,
+    "attempts": [
+      {
+        "path": "7/moon.json",
+        "sha256": "eaa7c1125d8ff5f33cdc19c2ffa1aacb2abeb28c6759c387bba8c4b8ec0ae514",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-luna-7",
+    "prompt": {
+      "path": "7/moon.txt",
+      "sha256": "dd595961420e5832ea5517b39ef58954b0fc9ed9911b76362462b8a4e263fe4c"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "first_pass": false,
+    "title": "달빛질주",
+    "bars": 32,
+    "notes": 875,
+    "tracks": 8,
+    "voices": 2,
+    "distinct_bars": 29,
+    "attempts": [
+      {
+        "path": "7/luna-moon.reply.txt",
+        "sha256": "11198466629c0ae0e6fc5b559632aa5bd31874e855107a5bedde916c108e3217",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "JSON 문법 오류 (1행, 5569열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «]]},\"t\":[[8,77,8,0.52,\"legato\"]]} }}▸,\"reprise\":{\"bars\":4,\"harmony\":[[38,»"
+        ],
+        "warnings": []
+      },
+      {
+        "path": "7/luna-moon-fixed.reply.txt",
+        "sha256": "a394ea9d1463749cd043afe7135e64c9f24a5ac28b098fefd12b7610eb65279c",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "JSON 문법 오류 (1행, 7082열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «3],15,0.72],[48,[62,69],15,0.75]]}}}▸,\"coda\":{\"bars\":4,\"harmony\":[[38,50,»"
+        ],
+        "warnings": []
+      },
+      {
+        "path": "7/luna-moon-final.reply.txt",
+        "sha256": "1c7d29e80b4d417e048fc0a3cc8d9794a83b0f1be7ad548204dac06d1059c5ad",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "JSON 문법 오류 (1행, 7859열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «3],15,0.5],[48,[62,69],11,0.58]]}}}}▸,\"arrangement\":[{\"name\":\"전주\",\"bars\":» arrangement 앞에 닫는 중괄호가 하나 더 있습니다."
+        ],
+        "warnings": []
+      },
+      {
+        "path": "7/luna-moon-bracket.json",
+        "sha256": "cb4371bd2adde33d3f1f7a873bbaddf645ee67f8a6a4fe3bf0aaa06cb4c2921b",
+        "kind": "bracket",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-sol-8",
+    "prompt": {
+      "path": "8/moon.txt",
+      "sha256": "7618589689e381608b32b4fd87fcb79a87c8330c225f6b67b4592d48a2184442"
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "first_pass": true,
+    "title": "달을 쫓아",
+    "bars": 32,
+    "notes": 1305,
+    "tracks": 8,
+    "voices": 2,
+    "distinct_bars": 32,
+    "attempts": [
+      {
+        "path": "8/moon.json",
+        "sha256": "0d6aa41cb77b47099302be7b8427064c648798dc3e4856592e2a3587f4aff9f6",
+        "kind": "response",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  },
+  {
+    "id": "moon-luna-8",
+    "prompt": {
+      "path": "8/moon.txt",
+      "sha256": "7618589689e381608b32b4fd87fcb79a87c8330c225f6b67b4592d48a2184442"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "first_pass": false,
+    "title": "달산길",
+    "bars": 32,
+    "notes": 1167,
+    "tracks": 8,
+    "voices": 2,
+    "distinct_bars": 32,
+    "attempts": [
+      {
+        "path": "8/luna-moon.reply.txt",
+        "sha256": "300e1a5902774bc7bd4456fc710018654078e90c47188c8fe14286075b5ae6bf",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "JSON 문법 오류 (1행, 6107열). 따옴표, 쉼표, 괄호를 확인하세요. 오류 부근 «],[62,72,1,0.7],[63,76,1,0.82]]},\"b\"▸:{\"loop\":1,\"events\":[[0,\"@bass\",2,0.»"
+        ],
+        "warnings": []
+      },
+      {
+        "path": "8/luna-moon-fixed.json",
+        "sha256": "ba81f09f9d10aad53b0f0fab816b9d069ddcded01c2393cc7dbb70f333edf949",
+        "kind": "response",
+        "valid": false,
+        "errors": [
+          "patterns.s8.tracks.v: lines 1행 3번째 음 ‘잠시74/4’은 달69/3 또는 달69/3/0.84처럼 쓰세요. 한글 한 음절이나 + 뒤에 MIDI/길이를 붙이고 음 사이만 공백으로 구분하세요."
+        ],
+        "warnings": []
+      },
+      {
+        "path": "8/luna-ending.json",
+        "sha256": "0ca0f378f2306e4a776eabaff16dfea90f99ba1c0e96c6920caddba288e9725c",
+        "kind": "lane",
+        "target": "sections[7][3].v"
+      },
+      {
+        "path": "8/luna-moon-final.json",
+        "sha256": "bcae89c761988b1cf0e71f9e85744e8584c020a260ffb36e791d65ff13851553",
+        "kind": "merged",
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      }
+    ]
+  }
+]

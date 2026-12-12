@@ -19,10 +19,17 @@ test('all mapped zones fit their actual Ogg Opus duration and use known trims',(
   const map=JSON.parse(asset('index.json'));
   const files=new Map();
   assert.equal(Object.values(map).flat().length,308);
-  assert.equal(recordedPresets.length,24);
+  assert.equal(recordedPresets.length,29);
   const extra=JSON.parse(asset('session-1.json'));
   assert.equal(Object.values(extra).flat().length,542);
+  const ensemble=JSON.parse(asset('ensemble-1.json'));
+  const zones=Object.values(ensemble).flat();
+  assert.equal(zones.length,556);
+  for(const row of zones){
+    assert.ok(row[6]>=0&&row[6]<4800&&Math.abs(row[7])<50);
+  }
   Object.assign(map,extra);
+  for(const [k,v] of Object.entries(ensemble))map[k]=[...(map[k]??[]),...v];
   for(const preset of recordedPresets)assert.ok(Number.isFinite(recordingTrim[preset]));
   for(const [pitch,layer,rr,key,offset,len] of Object.values(map).flat()){
     assert.ok(pitch>=0 && pitch<=127 && layer>0 && rr>0);
@@ -35,7 +42,7 @@ test('all mapped zones fit their actual Ogg Opus duration and use known trims',(
     }
     assert.ok(offset>=0 && len>0 && offset+len<=files.get(key),key);
   }
-  assert.equal(files.size,24);
+  assert.equal(files.size,38);
   assert.equal(new Set(map.piano.map(row=>row[0])).size,21);
   assert.equal(new Set(map.piano.map(row=>row[1])).size,3);
 });
@@ -87,7 +94,7 @@ test('a take survives a fader change but cannot be used for changed words, pitch
 });
 
 test('every new public vocal performance is matched only by its normalized notes',async()=>{
-  for (const id of ['shallows','paper-moon']) {
+  for (const id of ['shallows','paper-moon','carousel']) {
     const song=normalize(STUDIO_PRESETS.find(p=>p.id===id).song);
     const timeline=compileToTimeline(song);
     for(const t of song.tracks.filter(t=>t.engine==='vocal')){

@@ -1,0 +1,68 @@
+{
+  "1.6": {
+    "537a99f634285ae440a8c60852861a5439ebdd3889f6d358b892594c742f1bd0": {
+      "id": "letters",
+      "hash": "9fe8ddc189a4abc61b23e542d6c273f4e1fbcf93709905bf78634258f3e869a0",
+      "frames": 5695281,
+      "peak": -1.5500010509306157,
+      "lufs": -14.653389433999036,
+      "singers": []
+    },
+    "4cc9a68e0a4d41752de371bb953b4468802947297bff1aace94991c10ecc7808": {
+      "id": "shallows",
+      "hash": "3ce62e1d56290f3d432eb9094ed77d2a4a2a82c9059e0075d1b9da977104b79e",
+      "frames": 5585455,
+      "peak": -1.5000006354510111,
+      "lufs": -12.986716004178042,
+      "singers": [
+        "chiaki-take"
+      ]
+    },
+    "c94e1c08a8740949a520b50ec597c4bf2f6ed0bae6a17f8cc4f8da0d6ccace05": {
+      "id": "pressure",
+      "hash": "1c95e9d643ba4b954171a4fbf470f65aa9b709bfb3e93c1d4f5dc624a7fab6b4",
+      "frames": 3727059,
+      "peak": -1.4500013076371254,
+      "lufs": -12.862407053896595,
+      "singers": []
+    },
+    "986d8f55ba6bb1acf9998931a30abcce576dc26879d154a52f1cedbc4f274e60": {
+      "id": "paper-moon",
+      "hash": "acfa0b4239bf69e806fe510baf32bf60ab83b05c2ec71f56417dcb021b6a9dd3",
+      "frames": 3886266,
+      "peak": -1.5000012507616982,
+      "lufs": -13.515043772245592,
+      "singers": [
+        "chiaki-take"
+      ]
+    },
+    "5b31a50833541a99ad17d9bb66629aa55fbb21d2e38283503e27b0c979c75126": {
+      "id": "carousel",
+      "hash": "5d292a2e90f5bc2a4e0c0d2ff06c82e3ef3edaca196d712505bc91ed3062c247",
+      "frames": 4646723,
+      "peak": -1.4700013432862848,
+      "lufs": -13.88054536587052,
+      "singers": []
+    }
+  },
+  "1.8": {
+    "09d14d3a6a385a13ff6a654a229bd64c1ce006b0c63c9dae2aa29397fd2381b3": {
+      "id": "floor",
+      "hash": "b0a0f6ec25dae8f9aa1694a2da6e0bff43b0967a55581aaa281a6f8b083f4a85",
+      "frames": 3124068,
+      "peak": -1.2000013533956682,
+      "lufs": -15.10605693417167,
+      "singers": []
+    },
+    "7ec74dae82fed6cb1b95aba6c737d8f15bafa22071141dd0f89c7dc57cae96e6": {
+      "id": "moon",
+      "hash": "65349e3e2b48c7dc92beb8b4d6b23b299a401240e7c0946290c66b22830b6889",
+      "frames": 2247805,
+      "peak": -1.2000019478171466,
+      "lufs": -15.0825816562942,
+      "singers": [
+        "chiaki-take"
+      ]
+    }
+  }
+}

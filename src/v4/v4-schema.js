@@ -1,3 +1,6 @@
+import { articulated, articulations } from './ensemble.js';
+import { expandVocalLines } from './lyrics.js';
+import { parsePhonemes } from './diction.js';
 import { breathMarks } from './breath.js';
 import { genreFor } from './genres.js';
 import { STUDIO_INSTRUMENTS } from './studio-instruments.js';
@@ -87,6 +90,66 @@ function balancedSpan(text, start) {
   return -1;
 }
 
+// A proposal never changes normal parsing. Only a surplus closing brace
+// at a recognizable pattern boundary can be removed. No quotes, values,
+// commas, array lengths, pitches or timing are ever filled in.
+export function suggestBracketRepair(text) {
+  if(typeof text!=='string'||text.length>2*1024*1024)return;
+  const blocks=[...text.matchAll(/^`{3}(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*`{3}[ \t]*\r?$/gim)];
+  if(blocks.length>1)return;
+  const raw=blocks[0]?.[1]??text;
+  const start=blocks[0]?blocks[0].index+blocks[0][0].indexOf(raw):0;
+  if(!/^\s*\{/.test(raw)||!raw.includes('"patterns"'))return;
+  try{JSON.parse(raw);return;}catch{}
+  const tokens=/"(?:[^"\\]|\\.)*"|[{}\[\],]/y;
+  const keys=new Set();
+  const stack=[],fixes=[];
+  let patterns=false,previous=-1;
+  for(let i=0;i<raw.length;){
+    const ch=raw[i];
+    if(!'"{}[],'.includes(ch)){i++;continue;}
+    tokens.lastIndex=i;
+    const token=tokens.exec(raw)?.[0];
+    if(!token)return;
+    if(ch==='"'){
+      if(stack.length===1&&/^\s*:/.test(raw.slice(i+token.length,i+token.length+128))){
+        if(keys.has(token))return;
+        keys.add(token);
+        if(token==='"patterns"')patterns=true;
+      }
+    }else if(ch==='{'||ch==='[')stack.push(ch);
+    else if(ch==='}'||ch===']'){
+      if(stack.pop()!==(ch==='}'?'{':'['))return;
+    }else if(ch===','&&patterns&&previous>=0&&raw[previous]==='}'&&stack.length<2){
+      const field=/^,\s*"([\w-]+)"\s*:\s*(\[|\{\s*"bars"\s*:)/.exec(raw.slice(i,i+256));
+      if(field){
+        const name=field[1];
+        const need=name==='arrangement'&&field[2]==='['?1:field[2][0]==='{'?2:0;
+        if(stack.length===need-1&&stack.every(x=>x==='{')){
+          fixes.push({before:name,index:start+previous});
+          if(fixes.length>16)return;
+          stack.push('{');
+        }
+      }
+    }
+    previous=i;
+    i+=token.length;
+  }
+  if(!fixes.length||stack.length)return;
+  let fixed=text;
+  for(const {index} of fixes.slice().reverse())fixed=fixed.slice(0,index)+fixed.slice(index+1);
+  try{
+    const data=JSON.parse(fixed.slice(start,start+raw.length-fixes.length));
+    if(!data.patterns||!data.arrangement||!validateAndNormalizeV4Song(data).valid)return;
+    return {text:fixed,fixes};
+  }catch{return;}
+}
+
+export function syntaxRepairHint(text) {
+  const repair=suggestBracketRepair(text);
+  if(repair)return {action:'Remove one extra } before each listed field, right to left. UTF-16 offsets, zero-based.',fields:repair.fixes};
+}
+
 export function extractJsonFromText(rawText) {
   if (typeof rawText !== 'string') throw new TypeError('JSON 텍스트를 입력하세요.');
   const raw = rawText.trim();
@@ -97,7 +160,7 @@ export function extractJsonFromText(rawText) {
   if (blocks.length > 1) for (const block of blocks.reverse()) {
     try {
       const v = JSON.parse(removeTrailingCommas(block[1]));
-      if (['acid310.edit','acid310.mix'].includes(v?.version) || (v?.patterns && v?.tracks && v?.arrangement)) return v;
+      if (['acid310.edit','acid310.mix'].includes(v?.version) || (v?.tracks && (v?.sections || v?.patterns && v?.arrangement))) return v;
     } catch { /* Fall through to line-aware diagnostics. */ }
   }
   const fence = /(?:^|\n)[ \t]*```(?:json)?[ \t]*\r?\n/i.exec(rawText);
@@ -187,7 +250,8 @@ function explicitEvents(input, limit, defaultPitch, plan, startBar=0) {
       event = { step, ...(Array.isArray(pitch) ? { notes: pitch } : { note: pitch }), len, vel, lyric, inhale };
     }
     if (!object(event) || !numberIn(event.step, 0, limit - .000001)) throw new RangeError(`이벤트 ${index + 1}의 step 범위가 올바르지 않습니다. 이 패턴에서는 0 이상 ${limit} 미만입니다. 다음 패턴은 step 0부터 다시 세세요.`);
-    const values = event.notes ?? (event.note === undefined ? [defaultPitch] : [event.note]);
+    // Object and tuple forms accept the same chord in the pitch position.
+    const values = event.notes ?? (Array.isArray(event.note) ? event.note : [event.note === undefined ? defaultPitch : event.note]);
     if (event.notes !== undefined && event.note !== undefined) throw new TypeError('이벤트에 note 또는 notes 하나만 쓰세요.');
     if (!Array.isArray(values) || !integerIn(values.length, 1, 16)) throw new TypeError('notes에는 1–16개의 음을 입력하세요.');
     const bar=startBar+Math.floor(event.step/16);
@@ -195,7 +259,9 @@ function explicitEvents(input, limit, defaultPitch, plan, startBar=0) {
     if (notes.length>16) throw new RangeError('펼친 화음은 최대 16음입니다.');
     const len = event.len ?? Math.min(defaultPitch === undefined ? 1 : .8, limit - event.step);
     const vel = event.vel ?? .82;
-    if (!numberIn(len, .000001, limit) || event.step + len > limit + 1e-7 || !numberIn(vel, .01, 1)) throw new RangeError('이벤트의 len 또는 vel 범위가 올바르지 않습니다.');
+    if (!Number.isFinite(len) || len < .000001) throw new RangeError('이벤트 '+(index+1)+'의 len은 양수여야 합니다.');
+    if (event.step+len>limit+1e-7) throw new RangeError('이벤트 '+(index+1)+'의 step '+event.step+' + len '+len+' = '+Number((event.step+len).toFixed(6))+'입니다. 이 구간의 끝은 '+limit+'입니다. 현재 위치에서 len은 최대 '+Number((limit-event.step).toFixed(6))+'입니다.');
+    if (!numberIn(vel,.01,1)) throw new RangeError('이벤트 '+(index+1)+'의 vel은 0.01~1 사이여야 합니다.');
     if (event.slide !== undefined && typeof event.slide !== 'boolean') throw new TypeError('slide는 true 또는 false입니다.');
     const strum = event.strum;
     if (strum !== undefined && !numberIn(strum, 0, 4)
@@ -203,9 +269,13 @@ function explicitEvents(input, limit, defaultPitch, plan, startBar=0) {
       || (numberIn(strum.seconds, 0, 2) && strum.beats === undefined)))) throw new RangeError('strum은 박 단위 숫자, {beats} 또는 {seconds}입니다.');
     if (event.lyric !== undefined && (typeof event.lyric !== 'string' || !event.lyric.trim()
       || event.lyric.length > 64 || /[\u0000-\u001f]/.test(event.lyric))) throw new TypeError('lyric에는 1–64자의 한 음절 또는 발음을 입력하세요.');
+    const hint=event.phonemes!==undefined?parsePhonemes(event.phonemes):null;
+    if (event.phonemes!==undefined&&(!hint||!event.lyric||event.lyric.trim()==='+'))
+      throw new TypeError('한 음절에 한 모음만 적으세요. 예를 들면 lyric "night", phonemes "en:n ay t" 또는 lyric "か", phonemes "ja:k a". + 음표에는 지정할 수 없습니다.');
+    if (event.articulation !== undefined && !articulations.includes(event.articulation)) throw new TypeError('articulation은 '+articulations.join(', ')+' 중 하나입니다.');
     if (event.inhale !== undefined && !breathMarks.includes(event.inhale)) throw new TypeError('inhale은 quick, normal, deep, none 중 하나입니다.');
     if (event.lyric?.trim()==='+' && event.inhale && event.inhale!=='none') throw new TypeError('이어 부르는 + 앞에는 들숨을 넣을 수 없습니다.');
-    return { step: event.step, notes, len, vel, ...(event.inhale && {inhale:event.inhale}), ...(event.lyric && { lyric: event.lyric.trim() }), ...(event.slide && { slide: true }), ...(strum !== undefined && { strum }) };
+    return { step: event.step, notes, len, vel, ...(hint && {phonemes:hint.code}), ...(event.articulation && {articulation:event.articulation}), ...(event.inhale && {inhale:event.inhale}), ...(event.lyric && { lyric: event.lyric.trim() }), ...(event.slide && { slide: true }), ...(strum !== undefined && { strum }) };
   });
 }
 
@@ -296,6 +366,29 @@ function inferredBars(lane) {
   return 1;
 }
 
+function expandSectionRows(input){
+  if(Object.hasOwn(input,'patterns')||Object.hasOwn(input,'arrangement'))
+    throw Error('sections와 patterns·arrangement를 함께 쓸 수 없습니다. 순서대로 적은 sections만 남기거나 기존 두 필드를 쓰세요.');
+  const {sections,...rest}=input;
+  if(!Array.isArray(sections)||!integerIn(sections.length,1,128))
+    throw Error('sections에는 연주할 구간을 1~128개 순서대로 적으세요.');
+  const patterns={},arrangement=[];
+  for(const [index,row] of sections.entries()){
+    const at='sections '+(index+1)+'행 ';
+    if(!Array.isArray(row)||row.length<4||row.length>5)
+      throw Error(at+'[구간명, 마디 수, 화음 배열 또는 null, 트랙별 음표 객체, 자동화 배열(선택)] 순서로 적으세요.');
+    const [name,bars,harmony,tracks,automation]=row;
+    if(typeof name!=='string'||!name.trim())throw Error(at+'구간 이름을 입력하세요.');
+    if(!integerIn(bars,1,128))throw Error(at+'마디 수는 1~128 정수입니다.');
+    if(harmony!==null&&!Array.isArray(harmony))throw Error(at+'세 번째 칸에 마디별 화음이나 null을 쓰세요.');
+    if(!object(tracks))throw Error(at+'네 번째 칸에 트랙별 음표 객체를 쓰세요.');
+    const pattern='s'+(index+1);
+    patterns[pattern]={bars,...(harmony!==null&&{harmony}),tracks};
+    arrangement.push({name,bars,pattern,...(automation!==undefined&&{automation})});
+  }
+  return {...rest,patterns,arrangement};
+}
+
 export function validateAndNormalizeV4Song(input) {
   const errors = [];
   const warnings = [];
@@ -304,6 +397,12 @@ export function validateAndNormalizeV4Song(input) {
     totalNotes: 0, sectionCount: 0, outOfScaleRatio: 0, dynamicVariety: 0,
   };
   if (!object(input)) return { valid: false, song: null, errors: ['곡은 JSON 객체여야 합니다.'], warnings, stats };
+  // Ordered rows eliminate a second list of pattern IDs from short replies.
+  // Expand structure only. Notes and timings still pass every normal check.
+  if(Object.hasOwn(input,'sections')){
+    try{ input=expandSectionRows(input); }
+    catch(error){return {valid:false,song:null,errors:[error.message],warnings,stats};}
+  }
   function parameters(source, rules, path, ignoreUnknown = false) {
     if (source !== undefined && !object(source)) errors.push(`${path} 객체가 필요합니다.`);
     if (object(source) && !ignoreUnknown) {
@@ -422,11 +521,16 @@ export function validateAndNormalizeV4Song(input) {
       const track = trackById.get(trackId);
       const drum = isDrumTrack(track);
       try {
-        if (object(lane) && !Object.hasOwn(lane,'loop') && !(Object.keys(lane).length===1&&Array.isArray(lane.events)) && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
-        const events = parseStepPattern(lane, { bars, drum, harmony });
+        const lineInput=object(lane)&&Object.hasOwn(lane,'lines');
+        if(lineInput&&(track.engine!=='vocal'||Object.keys(lane).length!==1))
+          throw new TypeError('lines는 보컬 트랙에 단독으로 사용하세요.');
+        if (!lineInput && object(lane) && !Object.hasOwn(lane,'loop') && !(Object.keys(lane).length===1&&Array.isArray(lane.events)) && !drum) throw new TypeError('드럼 레인 객체는 드럼 트랙에서만 사용할 수 있습니다.');
+        const events = parseStepPattern(lineInput?expandVocalLines(lane.lines,bars):lane, { bars, drum, harmony });
         if (object(lane) && Object.hasOwn(lane,'loop') && (expanded+=events.length)>150000)
           return {valid:false,song:null,errors:['펼친 루프 이벤트는 150,000개 이하여야 합니다.'],warnings,stats};
         if (track.engine === 'audio' && events.length) throw new TypeError('오디오 클립은 startBeat로 배치하세요.');
+        if ((track.engine!=='sf2'||!articulated.includes(track.preset)) && events.some(e=>e.articulation)) throw new TypeError('articulation은 녹음된 현악과 관악 트랙에서만 지정할 수 있습니다.');
+        if (track.engine!=='vocal' && events.some(e=>e.phonemes)) throw new TypeError('phonemes는 보컬에만 지정할 수 있습니다.');
         if (track.engine!=='vocal' && events.some(e=>e.inhale)) throw new TypeError('inhale은 보컬에만 지정할 수 있습니다.');
         if (track.engine === 'vocal') {
           let lastEnd = 0;
@@ -438,6 +542,8 @@ export function validateAndNormalizeV4Song(input) {
             lastEnd = e.step + e.len;
             outside ||= e.notes[0] < 45 || e.notes[0] > 81;
           }
+          const multiple=events.find(e=>!e.phonemes&&/^[가-힣].*[가-힣]/u.test(e.lyric.normalize('NFC')));
+          if(multiple)warnings.push(path+' step '+multiple.step+'의 ‘'+multiple.lyric+'’에서 첫 글자만 부릅니다. 한글은 음절별 음표로 나누세요.');
           if (outside) warnings.push(path + ' 보컬 권장 음역은 A2–A5입니다.');
         }
         if (track.instrument === 'acid303' && events.some(({ notes }) => notes.length > 1)) throw new TypeError('acid303은 한 스텝에 한 음만 연주합니다.');
@@ -543,6 +649,9 @@ export function buildFeedbackPrompt(rawText, validationResult, audioMetrics) {
   return [
     '다음 ACID310 작곡 JSON을 수정해 주세요. 곡의 의도와 요청 길이를 유지하고 아래 문제를 해결해 주세요.',
     ...issues.map((issue) => `- ${issue}`),
+    ...(issues.some(s=>s.includes('lines ')) ? [
+      '마디 번호는 구간마다 0부터 다시 셉니다. 4마디라면 0과 32에서 시작하는 두 줄을 권합니다. 한글은 한 음당 반드시 한 글자입니다. 예를 들어 달빛69/4는 두 글자라서 달69/2 빛72/2처럼 나누세요. 한 줄에 새 음을 더하면 다른 음의 길이까지 다시 세세요.',
+    ] : []),
     ...(issues.some(s=>s.includes('레인은')) ? [
       '길이가 틀린 드럼 문자열을 세지 말고 해당 드럼 트랙을 통째로 {"loop":1,"events":[[0,36,1,0.96],[4,38,1,0.85],[10,36,1,0.8],[12,38,1,0.9]]} 형태로 바꾸세요. 원래 리듬과 하이햇을 보존하세요. 36 킥, 38 스네어, 42 닫힌 햇, 46 열린 햇. 한 마디 0~15에서 적은 events가 해당 패턴 끝까지 반복됩니다.'
     ] : []),

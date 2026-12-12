@@ -3,3 +3,7 @@ public/v4/vendor/** -text
 # First responses are evidence: preserve exact bytes for SHA-256 comparisons.
 docs/blind/** -text whitespace=cr-at-eol
 public/v4/trials/*.json -text whitespace=cr-at-eol
+docs/returns/** -text whitespace=cr-at-eol
+# These exact replies terminate in a second newline included in the digest.
+docs/returns/5/luna-moon-f*.json -text whitespace=cr-at-eol,-blank-at-eof
+public/blind/releases/**/*.json -text whitespace=cr-at-eol

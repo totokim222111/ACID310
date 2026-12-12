@@ -1,7 +1,10 @@
+import {modernTakes} from './modern-takes.js';
 import {performanceBreaths,defaultInhale} from './breath.js';
 // Every frozen take is keyed by its entire normalized vocal performance.
 // Changes to recorded breath levels alone can be mixed inside reserved rests.
+const takeLevels=new Map(modernTakes.map(([,,key,level])=>[key,level]));
 export const takes=new Map([
+  ...modernTakes.map(([key,name])=>[key,name]),
   ['535162498476116a74b4e1a75354ab8448c66fe4235860c94c16fab29e960d56','folded-moon-air'],
   ['3fd215dd90b39b31dc5cbe0343b349164a7ebc4d80c2213f830a0dc1071360c4','folded-harmony-air'],
   ['4a65d1912de2ff03f0de3dec547364f11ffb2417554c4684c308f2a2dd961a55','shallows-mist-air'],
@@ -17,9 +20,11 @@ export const takes=new Map([
 ]);
 const cache=new Map();
 export function performanceInput(track,lane,duration) {
-  const {vibrato,breath,tone}=track.params;
+  const {vibrato,breath,tone,formant,enunciation}=track.params;
+  const diction=lane.notes.flatMap((n,i)=>n.phonemes?[[i,n.phonemes]]:[]);
   const inhales=performanceBreaths(track,lane);
-  return {duration,vibrato,breath,tone,...(inhales.length?{inhales}:{}),notes:lane.notes.map(n=>[
+  return {duration,vibrato,breath,tone,...(formant?{formant}:{}),
+    ...(enunciation&&enunciation!==1?{enunciation}:{}),...(diction.length?{diction}:{}),...(inhales.length?{inhales}:{}),notes:lane.notes.map(n=>[
     +n.sec.toFixed(6),+n.end.sec.toFixed(6),n.pitch,+n.velocity.toFixed(6),n.lyric??'아',
   ])};
 }
@@ -33,16 +38,18 @@ export async function takeKey(input) {
 
 export async function findTake(input,track,lane,hash){
   if(!hash)return;
-  // Try matching the exact performance before changing any gain. Only
-  // the published doubles have a quieter original inhale level.
+  // Changes to level, mode or suppression may reuse a recorded rest.
+  // The lyric, note timing, phonemes and expression always have to match.
   if(takes.get(hash)?.endsWith('-air'))return {name:takes.get(hash)};
-  for(const inhaleLevel of [defaultInhale,.14]){
+  const {inhales,...base}=input;
+  const customLevel=takeLevels.get(await takeKey(base));
+  for(const inhaleLevel of customLevel?[customLevel]:[defaultInhale,.14]){
     const original=performanceBreaths({params:{inhaleLevel}},{
       notes:lane.notes.map(n=>n.inhale?{...n,inhale:undefined}:n),
     });
     if(!original.length)continue;
-    const key=await takeKey({duration:input.duration,vibrato:input.vibrato,breath:input.breath,
-      tone:input.tone,inhales:original,notes:input.notes});
+    const {notes,...expression}=base;
+    const key=await takeKey({...expression,inhales:original,notes});
     const name=takes.get(key);
     if(!name)continue;
     const want=new Map(input.inhales?.map(b=>[b[0],b]));

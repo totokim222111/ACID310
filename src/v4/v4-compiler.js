@@ -71,7 +71,7 @@ export function compileToTimeline(song) {
             const offset = voice * strum;
             const beat = base + offset;
             if (beat >= end.beat) continue;
-            lane.notes.push({ step, pitch, velocity, ...(event.lyric && { lyric: event.lyric }), ...(event.inhale && {inhale:event.inhale}), slide: Boolean(event.slide), lenSteps: event.len,
+            lane.notes.push({ step, pitch, velocity, ...(event.phonemes && {phonemes:event.phonemes}), ...(event.articulation && {articulation:event.articulation}), ...(event.lyric && { lyric: event.lyric }), ...(event.inhale && {inhale:event.inhale}), slide: Boolean(event.slide), lenSteps: event.len,
               ...time(beat), end: time(Math.min(end.beat, noteEnd + offset)) });
           }
         }

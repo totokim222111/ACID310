@@ -69,7 +69,7 @@ def album(i,folder="album15",release="1.6",live=False):
             else:
                 shutil.copyfile(f.with_suffix(suffix),archive/(slug+suffix))
     return entry(f.with_suffix(".24.wav"),json.loads(f.with_suffix(".json").read_text(encoding="utf-8-sig"))["title"],
-                 "스튜디오 편곡 · "+release,"/?song="+slug if live else f"/blind/releases/{release}/{slug}.json",
+                 "스튜디오 편곡 · "+release,"/?song="+slug if live else f"/?song={slug}&release={release}",
                  "/v4/listen/"+slug+".mp3" if live else f"/blind/releases/{release}/{slug}.mp3")
 def trial(i,r,wav=True):
     name="park-loop" if (i,r)==(0,1) else cases[i]
@@ -130,6 +130,55 @@ for r in range(1,4):
         by=model+f" · 가사 요청문 {r}차"+(" · 수정 답변" if repaired else "")
         return entry(audio.with_suffix(".wav"),title,by,"https://github.com/totokim222111/ACID310/blob/main/docs/vocal-test/"+stem+".json")
     pair("막차의 여름 "+str(r),attempt("Sol"),attempt("Luna"),36,(0,0))
+
+# These ABs share the same timing. Keep the archived 1.6 print and the
+# original edition above intact. An old score replay and a new composition
+# are separate comparisons, so a new mix cannot stand in for a better song.
+def rerun(i):
+    name=cases[i]
+    old=trial(i,4)
+    path=Path("renders/trial4/studio18")/name
+    archive=root/"releases/1.8"
+    archive.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(path.with_suffix(".mp3"),archive/(name+".mp3"))
+    return entry(path.with_suffix(".wav"),old[1]["title"],"Sol · 요청문 4차 · 엔진 1.8",
+                 "/?song="+name+"&release=1.8","/blind/releases/1.8/"+name+".mp3")
+
+def response(i,r,model="Sol"):
+    base=cases[i]
+    slug=base+"-"+model.lower()+"-"+str(r)
+    detail=json.loads(Path("public/v4/trials",slug+".json").read_text(encoding="utf8"))
+    stage="" if model=="Sol" else {
+        (5,"floor"):" · 수정 1회",(5,"moon"):" · 수정 2회",(6,"moon"):" · 수정 1회",
+        (7,"moon"):" · 수정 2회와 괄호 1개 교정",(8,"moon"):" · 수정 1회와 끝 한 줄 수정"}.get((r,base),"")
+    stem=base if model=="Sol" else {
+        (5,"floor"):"luna-floor-fixed",(5,"moon"):"luna-moon-final",(6,"moon"):"luna-moon-fixed",
+        (7,"moon"):"luna-moon-bracket",(8,"moon"):"luna-moon-final"}.get((r,base),"luna-"+base)
+    return entry(f"renders/trial{r}/audio/{stem}.wav",detail["title"],model+" · 요청문 "+str(r)+"차"+stage,
+                 "/?trial="+slug,"/v4/trials/"+slug+".mp3")
+
+group("rematch","두 곡의 재편곡","각 곡의 같은 시점에서 시작합니다. 후렴과 다음 구간이 어떻게 이어지는지 들어보세요.")
+for i in [4,3]:pair(genres[i],album(i),album(i,"album18","1.8",True),30,(studio[i],studio[i]))
+
+group("ensemble","같은 악보의 연주","같은 악보를 두 번 연주했습니다. 악기의 어택, 긴 음과 보컬이 섞이는 방식을 비교해 보세요.")
+for i in [4,3]:pair(genres[i],trial(i,4),rerun(i),30,(llm[i],llm[i]))
+
+group("rewrite","같은 엔진으로 작곡","악기와 가창 엔진은 같습니다. 같은 주제로 쓴 두 곡 중 선율과 구성이 더 마음에 드는 쪽을 골라보세요.")
+for i in [4,3]:pair(genres[i],rerun(i),response(i,6),30,(llm[i],llm[i]))
+
+group("choir","디스코 후렴","같은 리듬을 공유하는 두 편곡입니다. 첫 번째와 마지막 후렴을 비교합니다.")
+band=entry("renders/noChoir18/carousel-band.wav","금요일 회전목마","스튜디오 편곡 · 1.8 · 연주곡",
+           "/?trial=carousel-band","/v4/trials/carousel-band.mp3")
+for label,at in [("첫 후렴",24),("마지막 후렴",88)]:
+    pair(label,band,album(4,"album18","1.8",True),22,(at,at))
+
+for r in (5,6):
+    group("players"+str(r),"두 작곡가 · "+str(r)+"차","같은 악기 목록과 작곡 요청문을 전달했습니다. 다시 듣고 싶은 쪽을 고르세요.")
+    for i in [4,3]:pair(genres[i],response(i,r),response(i,r,"Luna"),30,(llm[i],llm[i]))
+
+group("syllables","한국어 가창과 화음","같은 한국어 노래 의뢰에 대한 두 답변입니다. 가사와 화음이 후렴에서 어떻게 들리는지 비교해 보세요.")
+for r in (7,8):
+    pair("한국어 보컬 · "+str(r)+"차",response(3,r),response(3,r,"Luna"),30,(13,13))
 
 answers={}
 for s in sets:

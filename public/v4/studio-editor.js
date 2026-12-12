@@ -1,12 +1,13 @@
+import {articulated} from '/v4-core/ensemble.js';
 import { isTrackAudible } from '/v4-core/v4-compiler.js';
-import { AUTOMATION_PARAMS, DRUMS, OPENDAW_INSTRUMENTS, VOICE_PARAMS, isDrumTrack } from '/v4-core/v4-catalog.js';
+import { STRIP_PARAMS, AUTOMATION_PARAMS, DRUMS, OPENDAW_INSTRUMENTS, VOICE_PARAMS, isDrumTrack } from '/v4-core/v4-catalog.js';
 import { $, bindFields, bindMix, changeInstrument, clamp, color, drumName, esc, field, icon, instrumentName,
   instrumentOptions, msButtons, option, pitchName, slider } from './studio-ui.js';
 
 const rowHeight = 17;
 const names = { tightness:'드럼 길이 줄이기', volume:'음량 (dB)', pan:'팬', reverbSend:'리버브', delaySend:'딜레이', chorusSend:'코러스',
   drive:'드라이브', punch:'어택 강조', sidechain:'사이드체인', filterCutoff:'필터 컷오프', filterResonance:'공진',
-  vibrato:'비브라토', breath:'공기감', inhaleLevel:'들숨 크기', tone:'톤', cutoff:'컷오프', resonance:'공진' };
+  formant:'포먼트', enunciation:'발음 속도', vibrato:'비브라토', breath:'공기감', inhaleLevel:'들숨 크기', tone:'톤', cutoff:'컷오프', resonance:'공진' };
 
 function preview(canvas, notes, start, duration, lo, hi, tint) {
   const pen = canvas.getContext('2d');
@@ -132,16 +133,17 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
     const t = track();
     const root = $('inspector');
     root.style.setProperty('--tint', color(s.track));
+    const stripOpen=root.querySelector('details[data-strip]')?.open;
     const patch = instrumentOptions(t.engine + '/' + (t.preset ?? t.instrument));
     const custom = t.preset === 'custom' ? `<div class="row wrap">${field('뱅크','bank',t.bank,0,128,1)}
       ${field('프로그램','program',t.program,0,127,1)}<label><input type="checkbox" data-field="isDrum" ${t.isDrum?'checked':''}> 드럼</label></div>` : '';
     const controls = ['volume','pan','drive','punch','reverbSend','delaySend','sidechain','filterCutoff','filterResonance'];
     if (t.engine !== 'opendaw') controls.push('chorusSend');
-    const controlsForVoice=t.engine==='vocal'?{breathMode:'auto',inhaleLevel:VOICE_PARAMS.inhaleLevel.default}:{};
+    const controlsForVoice=t.engine==='vocal'?{formant:0,enunciation:1,breathMode:'auto',inhaleLevel:VOICE_PARAMS.inhaleLevel.default}:{};
     const params = Object.entries({...controlsForVoice,...t.params}).map(([key,val]) => {
       if (key==='breathMode') return '<label>들숨<select data-field="params.breathMode">'+
         [['auto','자동'],['manual','지정한 곳만'],['off','끔']].map(([v,label])=>option(v,label,val)).join('')+'</select></label>';
-      const spec = OPENDAW_INSTRUMENTS[t.instrument]?.params[key] ?? { min:0,max:1 };
+      const spec = OPENDAW_INSTRUMENTS[t.instrument]?.params[key] ?? (t.engine==='vocal'&&VOICE_PARAMS[key]||{min:0,max:1});
       if (spec.values) return `<label>${key}<select data-field="params.${key}">${spec.values.map(v => option(v,v,val)).join('')}</select></label>`;
       return slider(names[key] ?? key, 'params.'+key,val,spec.min,spec.max,spec.max>10 ? 1 : spec.min === .001 ? .001 : .01);
     }).join('');
@@ -156,6 +158,16 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
       <h3>채널</h3>
       ${controls.slice(0,2).map(k=>slider(names[k],k,t[k],k==='volume'?-48:-1,k==='volume'?6:1,k==='volume'?.1:.01)).join('')}
       ${params ? `<h3>음색</h3>${params}` : ''}
+      <details data-strip ${stripOpen?'open':''}>
+        <summary>EQ · 다이내믹스</summary>
+        <div>${Object.entries({
+          highpassHz:'저역 차단 Hz',eqLow:'저음 dB',eqMid:'중음 dB',midHz:'중심 Hz',eqHigh:'고음 dB',
+          compression:'컴프레서',deEss:'치찰음 감소',...(t.engine!=='vocal'?{width:'스테레오 폭'}:{})
+        }).map(([key,label])=>{
+          const p=STRIP_PARAMS[key];
+          return slider(label,key,t[key]??p.default,p.min,p.max,key.endsWith('Hz')?5:key.startsWith('eq')?.1:.01);
+        }).join('')}</div>
+      </details>
       <h3>이펙트</h3>
       <label>드라이브 방식<select data-field="driveMode">${Object.entries({
         classic:'기본',tape:'테이프',overdrive:'오버드라이브',distortion:'디스토션',fuzz:'퍼즈'
@@ -186,8 +198,11 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
       if (key === 'patch') {
         changeInstrument(target,val);
         if(target.engine!=='vocal')for(const p of Object.values(song.patterns))
-          for(const e of p.tracks[target.id]??[])delete e.inhale;
+          for(const e of p.tracks[target.id]??[]){delete e.inhale;delete e.phonemes;}
+        if(target.engine!=='sf2'||!articulated.includes(target.preset))for(const p of Object.values(song.patterns))
+          for(const e of p.tracks[target.id]??[])delete e.articulation;
       }
+      else if (STRIP_PARAMS[key]?.default===val) delete target[key];
       else if (key.startsWith('humanize.')) (target.humanize??={})[key.slice(9)] = val;
       else if (key.startsWith('params.')) {
         const k = key.slice(7);
@@ -216,16 +231,23 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
       ${field('길이','len',evt.len,.000001,pattern().bars*16)}
       ${field('세기','vel',evt.vel,.01,1,.01)}
       ${vocal ? `<label>가사<input data-field="lyric" aria-label="가사" maxlength="64" type="text" value="${esc(evt.lyric ?? '아')}"></label>` : ''}
+      ${vocal && evt.lyric!=='+' && (evt.phonemes||/[a-zA-Zぁ-ヿ]/u.test(evt.lyric??''))?
+        '<label>음소<input data-field="phonemes" maxlength="64" type="text" placeholder="en:n ay t" value="'+esc(evt.phonemes??'')+'"></label>':''}
       ${vocal && evt.lyric!=='+' ? '<label>앞 들숨<select data-field="inhale" aria-label="음절 앞 들숨">'+
         [['','트랙 설정'],['quick','짧게'],['normal','보통'],['deep','깊게'],['none','생략']].map(([v,label])=>option(v,label,evt.inhale??'')).join('')+'</select></label>':''}
+      ${track().engine==='sf2'&&articulated.includes(track().preset)?'<label>주법<select data-field="articulation" aria-label="음표 주법">'+
+        [['','자동'],['legato','레가토'],['staccato','스타카토'],['tenuto','테누토'],['accent','악센트'],['fall','폴']].map(([v,label])=>option(v,label,evt.articulation??'')).join('')+'</select></label>':''}
       ${evt.notes.length>1 ? '<span>화음 단위 조절</span>' : ''}
       ${!isDrumTrack(track()) && track().engine!=='vocal' ? `<label><input type="checkbox" data-field="slide" ${evt.slide?'checked':''}> 슬라이드</label>`:''}
       <button id="delNote" aria-label="선택 음표 삭제" title="음표 삭제 (Delete)">${icon('trash')}</button>`;
     bindFields(panel, (key,val)=>edit(song => {
       const list = lane(song);
-      if(key==='inhale'&&!val)delete list[selected.event][key];
+      if((key==='inhale'||key==='articulation'||key==='phonemes')&&!val)delete list[selected.event][key];
       else list[selected.event][key] = val;
-      if(key==='lyric'&&val.trim()==='+')delete list[selected.event].inhale;
+      if(key==='lyric'){
+        if(val.trim()==='+')delete list[selected.event].inhale;
+        if(val.trim()!==evt.lyric)delete list[selected.event].phonemes;
+      }
       if (vocal && key==='step') selected.event = list.filter(n=>n.step<val).length;
     }));
     $('delNote').onclick = deleteNote;
@@ -460,7 +482,7 @@ export function createEditor(s, { edit, seek, pickAudio, setSection, loopSection
   document.querySelector('main').addEventListener('click', e=>{
     if (!e.target.closest('[data-audition]')) return;
     const event = current();
-    audition(event ? {pitch:event.notes[selected.voice],vel:event.vel,len:event.len,lyric:event.lyric} : null);
+    audition(event ? {pitch:event.notes[selected.voice],vel:event.vel,len:event.len,lyric:event.lyric,phonemes:event.phonemes,articulation:event.articulation} : null);
   });
   $('section').onchange = e => select(s.track,Number(e.target.value),false);
   $('sectionLoop').onclick = () => { loopSection(); redraw(); };

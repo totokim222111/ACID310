@@ -16,7 +16,7 @@ import { STUDIO_PRESETS } from '../src/v4/v4-presets.js';
 import { reviewScore } from '../src/v4/score-review.js';
 import { applyScoreEdit } from '../src/v4/score-edit.js';
 import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
-import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
+import { buildFeedbackPrompt, extractJsonFromText, syntaxRepairHint, validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
 import { compileToTimeline, isTrackAudible } from '../src/v4/v4-compiler.js';
 import { exportV4Midi } from '../src/v4/v4-midi.js';
 
@@ -199,6 +199,7 @@ async function readScore(args) {
     result = { valid: false, errors: [error.message], warnings: [], song: null };
   }
   const { song, valid, errors, warnings, stats } = result;
+  const repair=!valid&&!args.edit_text&&syntaxRepairHint(raw);
   const summary = song ? {
     title: song.title, bpm: song.bpm, key: song.key, scale: song.scale, bars: stats.totalBars,
     duration_sec: +stats.durationSec.toFixed(3), notes: stats.totalNotes, tracks: song.tracks.length,
@@ -208,7 +209,7 @@ async function readScore(args) {
   } : null;
   if (summary && imported?.files) summary.embedded_clip_ids = [...imported.files.keys()];
   return { song, projectFiles: imported?.files, diagnostics: { valid, errors, warnings: [...(imported?.warnings ?? []), ...warnings],
-    summary, feedback_prompt: valid ? '' : buildFeedbackPrompt(args.edit_text ?? raw, result) } };
+    summary, ...(repair&&{syntax_fix:repair}), feedback_prompt: valid ? '' : buildFeedbackPrompt(args.edit_text ?? raw, result) } };
 }
 
 // For score-only jobs no Python installation, audio files or browser are needed.

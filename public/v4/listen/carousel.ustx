@@ -1,0 +1,2402 @@
+ustx_version: "0.6"
+name: "금요일 회전목마"
+resolution: 480
+key: 10
+time_signatures:
+  - {bar_position: 0, beat_per_bar: 4, beat_unit: 4}
+tempos:
+  - {position: 0, bpm: 119}
+tracks:
+  - track_name: "코러스 · 위"
+    mute: false
+    solo: false
+    volume: -7.35
+    pan: 0
+  - track_name: "코러스 · 가운데"
+    mute: false
+    solo: false
+    volume: -11.4
+    pan: -37
+  - track_name: "코러스 · 아래"
+    mute: false
+    solo: false
+    volume: -11.4
+    pan: 32
+voice_parts:
+  - name: "코러스 · 위"
+    track_no: 0
+    position: 0
+    duration: 107520
+    notes:
+      - position: 22603
+        duration: 358
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 33}]
+      - position: 23040
+        duration: 502
+        tone: 74
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 72, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 23760
+        duration: 427
+        tone: 72
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 24347
+        duration: 341
+        tone: 70
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 24720
+        duration: 226
+        tone: 69
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 24960
+        duration: 368
+        tone: 67
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 61, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 25336
+        duration: 335
+        tone: 69
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 25680
+        duration: 748
+        tone: 70
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 114}]
+      - position: 26571
+        duration: 230
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 29}]
+      - position: 26880
+        duration: 341
+        tone: 67
+        lyric: "One"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 92}]
+      - position: 27242
+        duration: 327
+        tone: 70
+        lyric: "more"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 94}]
+      - position: 27605
+        duration: 499
+        tone: 75
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 28202
+        duration: 240
+        tone: 74
+        lyric: "be-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 28442
+        duration: 346
+        tone: 72
+        lyric: "fore"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 28800
+        duration: 233
+        tone: 69
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 76}]
+      - position: 29040
+        duration: 327
+        tone: 70
+        lyric: "sil-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 29378
+        duration: 260
+        tone: 69
+        lyric: "ver"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 29644
+        duration: 628
+        tone: 66
+        lyric: "bell"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 77, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 30390
+        duration: 251
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 30}]
+      - position: 30720
+        duration: 498
+        tone: 74
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 31440
+        duration: 412
+        tone: 72
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 65, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 32042
+        duration: 350
+        tone: 70
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 32400
+        duration: 226
+        tone: 69
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 32640
+        duration: 357
+        tone: 67
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 33002
+        duration: 334
+        tone: 63
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 80}]
+      - position: 33360
+        duration: 749
+        tone: 67
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 114}]
+      - position: 34250
+        duration: 231
+        tone: 69
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 29}]
+      - position: 34560
+        duration: 223
+        tone: 69
+        lyric: "When"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+      - position: 34800
+        duration: 236
+        tone: 70
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 35040
+        duration: 358
+        tone: 72
+        lyric: "lights"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 35402
+        duration: 356
+        tone: 69
+        lyric: "go"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 35760
+        duration: 685
+        tone: 66
+        lyric: "low"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 79, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 36480
+        duration: 344
+        tone: 67
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 36842
+        duration: 349
+        tone: 70
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 37200
+        duration: 356
+        tone: 69
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 37562
+        duration: 570
+        tone: 67
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 75, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 60991
+        duration: 370
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 34}]
+      - position: 61440
+        duration: 502
+        tone: 74
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 72, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 62160
+        duration: 427
+        tone: 72
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 62747
+        duration: 341
+        tone: 70
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 63120
+        duration: 226
+        tone: 69
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 63360
+        duration: 368
+        tone: 67
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 61, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 63736
+        duration: 335
+        tone: 69
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 64080
+        duration: 748
+        tone: 74
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 64962
+        duration: 239
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 29}]
+      - position: 65280
+        duration: 341
+        tone: 67
+        lyric: "One"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 65642
+        duration: 327
+        tone: 70
+        lyric: "more"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 94}]
+      - position: 66005
+        duration: 499
+        tone: 75
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 66602
+        duration: 240
+        tone: 74
+        lyric: "be-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 66842
+        duration: 346
+        tone: 72
+        lyric: "fore"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 67200
+        duration: 233
+        tone: 69
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 67440
+        duration: 327
+        tone: 70
+        lyric: "sil-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 67778
+        duration: 260
+        tone: 69
+        lyric: "ver"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 68044
+        duration: 628
+        tone: 66
+        lyric: "bell"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 77, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 68793
+        duration: 248
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 30}]
+      - position: 69120
+        duration: 498
+        tone: 74
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 69840
+        duration: 412
+        tone: 72
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 65, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 70442
+        duration: 350
+        tone: 70
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 70800
+        duration: 226
+        tone: 69
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 71040
+        duration: 357
+        tone: 67
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 71402
+        duration: 334
+        tone: 63
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 71760
+        duration: 749
+        tone: 67
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 72632
+        duration: 249
+        tone: 69
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 29}]
+      - position: 72960
+        duration: 223
+        tone: 69
+        lyric: "When"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+      - position: 73200
+        duration: 236
+        tone: 70
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 73440
+        duration: 358
+        tone: 72
+        lyric: "lights"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 73802
+        duration: 356
+        tone: 69
+        lyric: "go"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 74160
+        duration: 685
+        tone: 66
+        lyric: "low"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 79, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 74880
+        duration: 344
+        tone: 67
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 75242
+        duration: 349
+        tone: 70
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 75600
+        duration: 356
+        tone: 69
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 75962
+        duration: 570
+        tone: 67
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 75, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 84047
+        duration: 354
+        tone: 74
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 34}]
+      - position: 84480
+        duration: 502
+        tone: 74
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 72, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 85200
+        duration: 427
+        tone: 72
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 85787
+        duration: 341
+        tone: 70
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 86160
+        duration: 226
+        tone: 69
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 86400
+        duration: 368
+        tone: 67
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 61, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 86776
+        duration: 335
+        tone: 69
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 87120
+        duration: 748
+        tone: 70
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 87987
+        duration: 254
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 29}]
+      - position: 88320
+        duration: 341
+        tone: 67
+        lyric: "One"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 88682
+        duration: 327
+        tone: 70
+        lyric: "more"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+      - position: 89045
+        duration: 499
+        tone: 75
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 89642
+        duration: 240
+        tone: 74
+        lyric: "be-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 89882
+        duration: 346
+        tone: 72
+        lyric: "fore"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 90240
+        duration: 233
+        tone: 69
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 90480
+        duration: 327
+        tone: 70
+        lyric: "sil-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 90818
+        duration: 260
+        tone: 69
+        lyric: "ver"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 91084
+        duration: 628
+        tone: 66
+        lyric: "bell"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 77, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 91851
+        duration: 230
+        tone: 77
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 30}]
+      - position: 92160
+        duration: 498
+        tone: 77
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 92880
+        duration: 412
+        tone: 72
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 65, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 93482
+        duration: 350
+        tone: 70
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 93840
+        duration: 226
+        tone: 69
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 94080
+        duration: 357
+        tone: 67
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 109}]
+      - position: 94442
+        duration: 334
+        tone: 63
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 80}]
+      - position: 94800
+        duration: 749
+        tone: 75
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 95670
+        duration: 251
+        tone: 69
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 29}]
+      - position: 96000
+        duration: 223
+        tone: 69
+        lyric: "When"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 96240
+        duration: 236
+        tone: 70
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 76}]
+      - position: 96480
+        duration: 358
+        tone: 72
+        lyric: "lights"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 96842
+        duration: 356
+        tone: 69
+        lyric: "go"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 97200
+        duration: 685
+        tone: 66
+        lyric: "low"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 79, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 97920
+        duration: 344
+        tone: 67
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 98282
+        duration: 349
+        tone: 70
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 98640
+        duration: 356
+        tone: 69
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 99002
+        duration: 570
+        tone: 67
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 75, period: 189, depth: 20, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+    curves: []
+  - name: "코러스 · 가운데"
+    track_no: 1
+    position: 0
+    duration: 107520
+    notes:
+      - position: 22609
+        duration: 358
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 15}]
+      - position: 23046
+        duration: 496
+        tone: 70
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 23766
+        duration: 421
+        tone: 69
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 66, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 24354
+        duration: 334
+        tone: 67
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 24726
+        duration: 220
+        tone: 65
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 24966
+        duration: 362
+        tone: 62
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 61, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 25342
+        duration: 329
+        tone: 65
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 25686
+        duration: 742
+        tone: 65
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 30301
+        duration: 346
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 15}]
+      - position: 30726
+        duration: 492
+        tone: 70
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 31446
+        duration: 406
+        tone: 69
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 65, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 32048
+        duration: 344
+        tone: 67
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 32406
+        duration: 220
+        tone: 65
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 32646
+        duration: 351
+        tone: 63
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 33008
+        duration: 328
+        tone: 60
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 33366
+        duration: 743
+        tone: 63
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 36040
+        duration: 367
+        tone: 62
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 36486
+        duration: 338
+        tone: 62
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 36848
+        duration: 343
+        tone: 67
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 37206
+        duration: 350
+        tone: 65
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 37568
+        duration: 564
+        tone: 62
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 75, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 61016
+        duration: 351
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 16}]
+      - position: 61446
+        duration: 496
+        tone: 70
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 62166
+        duration: 421
+        tone: 69
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 66, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 62754
+        duration: 334
+        tone: 67
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 63126
+        duration: 220
+        tone: 65
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 63366
+        duration: 362
+        tone: 62
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 61, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 63742
+        duration: 329
+        tone: 65
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 64086
+        duration: 742
+        tone: 65
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 64972
+        duration: 235
+        tone: 63
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 13}]
+      - position: 65286
+        duration: 335
+        tone: 63
+        lyric: "One"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 65648
+        duration: 321
+        tone: 67
+        lyric: "more"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+      - position: 66011
+        duration: 493
+        tone: 70
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 66608
+        duration: 234
+        tone: 70
+        lyric: "be-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 66848
+        duration: 340
+        tone: 67
+        lyric: "fore"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 67206
+        duration: 227
+        tone: 66
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 67446
+        duration: 321
+        tone: 67
+        lyric: "sil-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 67784
+        duration: 254
+        tone: 66
+        lyric: "ver"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 68050
+        duration: 622
+        tone: 62
+        lyric: "bell"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 77, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 68802
+        duration: 245
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 69126
+        duration: 492
+        tone: 70
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 69846
+        duration: 406
+        tone: 69
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 65, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 70448
+        duration: 344
+        tone: 67
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 70806
+        duration: 220
+        tone: 65
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 71046
+        duration: 351
+        tone: 63
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 109}]
+      - position: 71408
+        duration: 328
+        tone: 60
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 80}]
+      - position: 71766
+        duration: 743
+        tone: 63
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 72658
+        duration: 229
+        tone: 66
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 13}]
+      - position: 72966
+        duration: 217
+        tone: 66
+        lyric: "When"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 73206
+        duration: 230
+        tone: 67
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 76}]
+      - position: 73446
+        duration: 352
+        tone: 69
+        lyric: "lights"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 73808
+        duration: 350
+        tone: 66
+        lyric: "go"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 74166
+        duration: 679
+        tone: 62
+        lyric: "low"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 79, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 74886
+        duration: 338
+        tone: 62
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 75248
+        duration: 343
+        tone: 67
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 75606
+        duration: 350
+        tone: 65
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 75968
+        duration: 564
+        tone: 62
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 75, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 84038
+        duration: 369
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 16}]
+      - position: 84486
+        duration: 496
+        tone: 70
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 85206
+        duration: 421
+        tone: 69
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 66, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 85794
+        duration: 334
+        tone: 67
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 86166
+        duration: 220
+        tone: 65
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 86406
+        duration: 362
+        tone: 62
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 61, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 86782
+        duration: 329
+        tone: 65
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 87126
+        duration: 742
+        tone: 65
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 113}]
+      - position: 88015
+        duration: 232
+        tone: 63
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 88326
+        duration: 335
+        tone: 63
+        lyric: "One"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 88688
+        duration: 321
+        tone: 67
+        lyric: "more"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 96}]
+      - position: 89051
+        duration: 493
+        tone: 70
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 114}]
+      - position: 89648
+        duration: 234
+        tone: 70
+        lyric: "be-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 89888
+        duration: 340
+        tone: 67
+        lyric: "fore"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 90246
+        duration: 227
+        tone: 66
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 90486
+        duration: 321
+        tone: 67
+        lyric: "sil-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 90824
+        duration: 254
+        tone: 66
+        lyric: "ver"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 91090
+        duration: 622
+        tone: 62
+        lyric: "bell"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 77, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 91834
+        duration: 253
+        tone: 70
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 92166
+        duration: 492
+        tone: 70
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 92886
+        duration: 406
+        tone: 69
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 65, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 93488
+        duration: 344
+        tone: 67
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 93846
+        duration: 220
+        tone: 65
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 94086
+        duration: 351
+        tone: 63
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 94448
+        duration: 328
+        tone: 60
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 81}]
+      - position: 94806
+        duration: 743
+        tone: 63
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 95686
+        duration: 241
+        tone: 66
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 13}]
+      - position: 96006
+        duration: 217
+        tone: 66
+        lyric: "When"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 96246
+        duration: 230
+        tone: 67
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 75}]
+      - position: 96486
+        duration: 352
+        tone: 69
+        lyric: "lights"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 96848
+        duration: 350
+        tone: 66
+        lyric: "go"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 97206
+        duration: 679
+        tone: 62
+        lyric: "low"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 79, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 97926
+        duration: 338
+        tone: 62
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 98288
+        duration: 343
+        tone: 67
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 98646
+        duration: 350
+        tone: 65
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 99008
+        duration: 564
+        tone: 62
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 75, period: 189, depth: 16, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+    curves: []
+  - name: "코러스 · 아래"
+    track_no: 2
+    position: 0
+    duration: 107520
+    notes:
+      - position: 22614
+        duration: 358
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 23051
+        duration: 491
+        tone: 55
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 23771
+        duration: 416
+        tone: 55
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 66, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 24359
+        duration: 329
+        tone: 62
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 24731
+        duration: 215
+        tone: 60
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 24971
+        duration: 357
+        tone: 58
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 25347
+        duration: 324
+        tone: 60
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 25691
+        duration: 737
+        tone: 62
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 30306
+        duration: 346
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 30731
+        duration: 487
+        tone: 55
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 31451
+        duration: 401
+        tone: 55
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 64, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 32053
+        duration: 339
+        tone: 62
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 32411
+        duration: 215
+        tone: 60
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 32651
+        duration: 346
+        tone: 60
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 109}]
+      - position: 33013
+        duration: 323
+        tone: 55
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 80}]
+      - position: 33371
+        duration: 738
+        tone: 60
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 36045
+        duration: 367
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 13}]
+      - position: 36491
+        duration: 333
+        tone: 55
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 36853
+        duration: 338
+        tone: 62
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 37211
+        duration: 345
+        tone: 60
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 37573
+        duration: 559
+        tone: 55
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 74, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 61021
+        duration: 351
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 61451
+        duration: 491
+        tone: 55
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 116}]
+      - position: 62171
+        duration: 416
+        tone: 55
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 66, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 62759
+        duration: 329
+        tone: 62
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 63131
+        duration: 215
+        tone: 60
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 68690
+        duration: 362
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 15}]
+      - position: 69131
+        duration: 487
+        tone: 55
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 69851
+        duration: 401
+        tone: 55
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 64, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 70453
+        duration: 339
+        tone: 62
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 70811
+        duration: 215
+        tone: 60
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 74456
+        duration: 356
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 74891
+        duration: 333
+        tone: 55
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 75253
+        duration: 338
+        tone: 62
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 75611
+        duration: 345
+        tone: 60
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 75973
+        duration: 559
+        tone: 55
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 74, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 84055
+        duration: 357
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 14}]
+      - position: 84491
+        duration: 491
+        tone: 55
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 85211
+        duration: 416
+        tone: 55
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 66, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 85799
+        duration: 329
+        tone: 62
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 104}]
+      - position: 86171
+        duration: 215
+        tone: 60
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 86411
+        duration: 357
+        tone: 58
+        lyric: "car-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 60, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 86787
+        duration: 324
+        tone: 60
+        lyric: "ou-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 76}]
+      - position: 87131
+        duration: 737
+        tone: 62
+        lyric: "sel"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 114}]
+      - position: 87999
+        duration: 253
+        tone: 58
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 12}]
+      - position: 88331
+        duration: 330
+        tone: 58
+        lyric: "One"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 88693
+        duration: 316
+        tone: 58
+        lyric: "more"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 55, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 96}]
+      - position: 89056
+        duration: 488
+        tone: 63
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 113}]
+      - position: 89653
+        duration: 229
+        tone: 62
+        lyric: "be-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 89893
+        duration: 335
+        tone: 60
+        lyric: "fore"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 90251
+        duration: 222
+        tone: 57
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 90491
+        duration: 316
+        tone: 58
+        lyric: "sil-"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 55, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 90829
+        duration: 249
+        tone: 57
+        lyric: "ver"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 91095
+        duration: 617
+        tone: 57
+        lyric: "bell"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 77, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 91860
+        duration: 232
+        tone: 55
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 13}]
+      - position: 92171
+        duration: 487
+        tone: 55
+        lyric: "Turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 71, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 119}]
+      - position: 92891
+        duration: 401
+        tone: 55
+        lyric: "turn"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 64, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 93493
+        duration: 339
+        tone: 62
+        lyric: "take"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 93851
+        duration: 215
+        tone: 60
+        lyric: "me"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 94091
+        duration: 346
+        tone: 60
+        lyric: "back"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 94453
+        duration: 323
+        tone: 55
+        lyric: "in"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 56, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 94811
+        duration: 738
+        tone: 60
+        lyric: "time"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 81, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 114}]
+      - position: 95680
+        duration: 252
+        tone: 57
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 12}]
+      - position: 96011
+        duration: 212
+        tone: 57
+        lyric: "When"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 96251
+        duration: 225
+        tone: 58
+        lyric: "the"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 75}]
+      - position: 96491
+        duration: 347
+        tone: 60
+        lyric: "lights"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 96853
+        duration: 345
+        tone: 57
+        lyric: "go"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 97211
+        duration: 674
+        tone: 57
+        lyric: "low"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 79, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 108}]
+      - position: 97931
+        duration: 333
+        tone: 55
+        lyric: "your"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 57, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 98293
+        duration: 338
+        tone: 62
+        lyric: "lips"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 58, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 103}]
+      - position: 98651
+        duration: 345
+        tone: 60
+        lyric: "on"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 99013
+        duration: 559
+        tone: 55
+        lyric: "mine"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 74, period: 189, depth: 11, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 109}]
+    curves: []
+wave_parts: []

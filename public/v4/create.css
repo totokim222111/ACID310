@@ -103,6 +103,10 @@ body[data-page="create"]>:is(header,main,.transport,footer),body[data-page="edit
 #diagStrip ul{padding-left:18px;margin:4px 0 14px}
 #diagStrip li{font-size:13px}
 #diagText{font-weight:700}
+#fixBracket{margin:0 8px 0 0}
+#diagList:empty{display:none}
+#diagStrip:has(#fixBracket:not([hidden])) #diagText{margin-bottom:10px}
+#diagStrip button{margin-bottom:6px}
 #btnCopyFeedback{color:#ffb98e}
 /* Current take and library */
 #listen{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
@@ -420,7 +424,8 @@ body[data-page="create"]>:is(header,main,.transport,footer),body[data-page="edit
 .breathRow select{min-width:0;color:var(--ink)}
 .breathRow input{min-width:0;width:100%;accent-color:#ff8048}
 .lyricLines .inhale{font:750 23px/15px "Pretendard Variable",sans-serif;color:#ff8e55;margin:0 -13px 0 -12px}
-.lyricLines button:not(:has(.inhale)){padding-left:inherit}
+.lyricLines button{padding-inline:12px}
+.lyricLines button:not(:has(.inhale)){gap:20px}
 @media(max-width:480px){
  .breathRow{grid-template-columns:1fr minmax(80px,1fr);grid-template-rows:auto auto;gap:5px 13px;padding:10px 0}
  .breathRow strong{grid-column:1/-1}

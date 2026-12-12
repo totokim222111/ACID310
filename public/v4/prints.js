@@ -1,5 +1,5 @@
 import {takeKey} from '/v4-core/singing.js';
-let index, trials;
+let index, trials, releases;
 // A release print is only a playback shortcut. It cannot supply a stem,
 // a re-encoded master or an edited score. Verify both score and media.
 export async function loadPrint(song,signal) {
@@ -10,9 +10,14 @@ export async function loadPrint(song,signal) {
   if(!album && new URLSearchParams(location.search).has('trial')) {
     trials??=fetch('/v4/trials/index.json').then(r=>r.json()).catch(e=>{trials=null;throw e;});
   }
-  const entry=album??(await trials)?.[hash];
-  if (!entry||!/^[a-z-]+$/.test(entry.id)) return;
-  const response=await fetch((album?'/v4/listen/':'/v4/trials/')+entry.id+'.mp3?v='+entry.hash.slice(0,12),{signal});
+  const version=new URLSearchParams(location.search).get('release');
+  const historical=['1.6','1.8'].includes(version);
+  if(historical)releases??=fetch('/blind/releases/index.json').then(r=>r.json()).catch(e=>{releases=null;throw e;});
+  const archive=historical&&(await releases)?.[version]?.[hash];
+  const entry=archive||album||(await trials)?.[hash];
+  if (!entry||!/^[a-z0-9-]+$/.test(entry.id)) return;
+  const base=archive?'/blind/releases/'+version+'/':album?'/v4/listen/':'/v4/trials/';
+  const response=await fetch(base+entry.id+'.mp3?v='+entry.hash.slice(0,12),{signal});
   if (!response.ok) return;
   const bytes=await response.arrayBuffer();
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');

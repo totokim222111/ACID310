@@ -63,7 +63,7 @@ test('ACID310 MCP discovers presets and paginated instruments, including vocal a
   assert.equal(catalog.next, 5);
   assert.ok(catalog.presets.some(p => p.id === 'sample-d'));
   const captured = call('catalog', {engine:'sf2',query:'녹음'});
-  assert.equal(captured.total,24);
+  assert.equal(captured.total,29);
   assert.ok(captured.instruments.every(p=>p.recorded && Number.isFinite(p.recordingTrimDb)));
   assert.deepEqual(call('catalog',{engine:'vocal'}).instruments[0].modes,['auto','chiaki','guide']);
   assert.ok(call('catalog', { engine: 'sf2', query: '피아노' }).instruments.some(p => p.preset === 'grand_piano'));

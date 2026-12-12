@@ -1,5 +1,5 @@
 import { AUTOMATION_PARAMS, TRACK_PARAMS } from './v4-catalog.js';
-import { harmonyRule, breathRule } from './score-guide.js';
+import { harmonyRule, breathRule, singingRule } from './score-guide.js';
 import { validateAndNormalizeV4Song } from './v4-schema.js';
 
 // Keep the compact wire representation separate from the editable canonical score.
@@ -50,10 +50,10 @@ export function sectionPrompt(song, request, section) {
     '각 ID의 한 패턴 전체를 교체합니다. 생략하면 유지, []면 쉼입니다. 필요하면 automation 배열 전체를 최상위에 추가하세요. 기존 악기 ID만 사용하세요.',
     'patternBars는 패턴 길이, bars는 연주 길이입니다. 패턴이 짧으면 반복합니다. 다른 구간과 공유 중인 패턴은 엔진이 자동으로 분리합니다.',
     ...(part.bars>=2*pattern.bars?['반복을 변주할 때는 최상위에 patternBars를 지정해 원래 패턴 길이의 정수 배로 늘릴 수 있습니다. 구간 길이 '+part.bars+'마디를 넘기지 마세요. 생략한 트랙은 원래대로 반복됩니다.']:[]),
-    '음표는 [step,MIDI 번호 또는 화음 배열,len,vel] 형식입니다. 1마디=16스텝, step≥0, len>0, step+len≤16×patternBars(현재 ' + (16*pattern.bars) + '), vel=0.01~1. strum, slide는 원래 이벤트 객체를 유지하세요.',
+    '음표는 [step,MIDI 번호 또는 화음 배열,len,vel] 형식입니다. 1마디=16스텝, step≥0, len>0, step+len≤16×patternBars(현재 ' + (16*pattern.bars) + '), vel=0.01~1. strum, slide, articulation, phonemes가 있으면 원래 이벤트 객체를 유지하세요. 가사를 바꿀 때 옛 발음인 phonemes도 고치거나 빼세요.',
     'automation 원소는 {"track":"기존ID","param":"volume","from":-10,"to":-7} 형태. volume은 -48~6 dB, cutoff·resonance·drive·reverbSend·delaySend는 0~1입니다. 다음 구간에서 원래 값으로 복귀합니다.',
     'voice는 [step,음,len,vel,"한글 한 음절"] 형식으로 겹치지 않게 쓰고, 이어 부를 때 마지막 값은 "+"입니다. 가사 변경 지시가 없으면 가사를 유지하세요.',
-    ...(song.tracks.some(t=>t.engine==='vocal')?[breathRule]:[]),
+    ...(song.tracks.some(t=>t.engine==='vocal')?[breathRule,singingRule]:[]),
     '같은 반주 리듬은 {"loop":1,"events":[[0,"@chord",5,0.7]]}처럼 적을 수 있습니다. loop는 patternBars의 약수이며 events 안의 step+len 한도는 16×loop입니다.',
     harmonyRule.replace('패턴의 bars, tracks 옆에','수정 객체 최상위 tracks 옆에')+' 변경할 트랙만 이 화음을 읽고 다른 트랙은 그대로 유지됩니다.',
     '참고 악보', JSON.stringify(source),
@@ -143,6 +143,7 @@ export function mixPrompt(song,request) {
     JSON.stringify({version:'acid310.mix',base:baseFor(song,'mix'),tracks:{}}),
     '트랙 예시 "tracks":{"기존ID":{"volume":-9,"pan":0.1,"driveMode":"overdrive","drive":0.45,"punch":0.2}}.',
     '트랙에 volume -48~6 dB, pan -1~1, driveMode classic|tape|overdrive|distortion|fuzz, drive/punch/sidechain/filterCutoff/filterResonance/chorusSend/reverbSend/delaySend 0~1, mute/solo 불리언. drumkit의 params는 tightness 0~1만 바꿀 수 있습니다.',
+    '트랙 EQ는 highpassHz 0~550(0은 꺼짐), eqLow/eqMid/eqHigh 각 -12~12 dB, midHz 250~8800. compression/deEss 0~1, 스테레오 width 0~1.65(기본 1). 바꾸는 값만 씁니다.',
     '선택 최상위 master는 gain -24~12, targetLufs -24~-10, ceilingDb -6~-0.5, reverb는 space room|hall, decay/damping 0~1, gain -24~0, delay는 beats 0.25|0.5|0.75|1|1.5|2, feedback 0~1, gain -24~0.',
     '기존 자동화는 [구간,트랙,항목,시작,끝]입니다. 해당 트랙의 값을 바꾸면 자동화도 변경 폭만큼 평행 이동합니다. 응답에는 automation을 쓰지 마세요.',
     '현재 믹스',JSON.stringify({title:song.title,genre:song.genre,bpm:song.bpm,tracks,automation,master:song.master,reverb:song.reverb,delay:song.delay})

@@ -20,8 +20,13 @@ export function lyricLines(s) {
       lines.push(line);
     }
     const syllable=note.lyric||'아';
-    if(syllable!=='+')line.words.push({time:note.sec,text:syllable,
-      gap:line.words.length && (note.sec-line.end>.13 || Math.abs(note.beat%4)<.001)});
+    if(syllable!=='+'){
+      const english=note.phonemes?.startsWith('en:');
+      const word=line.words.at(-1);
+      line.words.push({time:note.sec,text:english?syllable.replace(/-$/,''):syllable,
+        join:english&&syllable.endsWith('-'),
+        gap:!!word&&!word.join&&(english||note.sec-line.end>.13||Math.abs(note.beat%4)<.001)});
+    }
     line.end=note.end.sec;
   }
   return lines.filter(l=>l.words.length);
@@ -348,7 +353,7 @@ export function createHome(s,{audio,openSong,editor,dialog,warn,restoreWork,meta
         <label>크기<input type="range" data-inhale="${i}" min="0" step="0.01" max="1" value="${t.params.inhaleLevel??defaultInhale}"></label>
       </div>`).join('')}</div>
       <p>자동은 가사 사이 쉼에서만 숨을 쉽니다. 위치는 트랙 편집에서 음표를 누르고 <b>앞 들숨</b>으로 바꿀 수 있습니다.</p>
-      <p>자동 모드는 〈달을 접어〉, 〈물빛이 걷힐 때〉, 〈파란 신호〉에 녹음된 가창을 불러옵니다. 들숨 크기를 바꿔도 녹음은 유지됩니다. 음표·가사나 들숨 위치가 달라지면 ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
+      <p>녹음된 가창은 들숨 크기를 바꿔도 유지됩니다. 음표, 가사, 발음, 음색이나 들숨 위치가 달라지면  ${s.installed?'설치한 CHiAKi가 새로 부릅니다.':'가이드 보컬로 재생합니다. 새 가사를 부르려면 로컬 설치 폴더에서 <code>npm run setup:vocal</code>을 실행한 뒤 로컬 웹을 다시 열어 주세요.'}</p>
       <p>CHiAKi로 만든 곡을 공개할 때는 Vocal: CHiAKi (DiffSinger)를 표기하세요.</p>`);
     $('singerChoice').value=s.singer;
     for(const el of document.querySelectorAll('[data-breath]')){

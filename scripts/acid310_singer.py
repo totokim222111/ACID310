@@ -122,6 +122,45 @@ def pronounce(notes):
     return out
 
 
+# Optional syllable-level hints use the existing Japanese or English
+# inventory. Never reinterpret Hangul or guess an English spelling.
+VOWEL_SETS={'en':set('aa ae ah ao aw ax ay eh er ey ih iy ow oy uh uw'.split()),
+            'ja':set('a i u e o'.split())}
+
+
+def performance_phones(notes,diction,available):
+    if not diction:
+        return pronounce(notes)
+    out=[]
+    begin=0
+    for i,spec in diction:
+        if type(i) is not int or not begin<=i<len(notes) or notes[i][4]=='+' or not isinstance(spec,str) or len(spec)>64:
+            raise ValueError('Invalid phoneme position')
+        if i>begin:
+            out.extend(pronounce(notes[begin:i]))
+        language,sep,text=spec.partition(':')
+        symbols=text.split(' ')
+        if language not in VOWEL_SETS or not sep or not 1<=len(symbols)<=7:
+            raise ValueError('Specify one syllable in en: or ja: notation')
+        parts=[language+'/'+p for p in symbols]
+        anchors=[j for j,p in enumerate(symbols) if p in VOWEL_SETS[language]]
+        if len(anchors)!=1 or not all(p in available for p in parts):
+            raise ValueError('Unknown sound or wrong number of vowels')
+        vi=anchors[0]
+        if vi>3 or len(parts)-vi>4:
+            raise ValueError('Too many consonants in one syllable')
+        # Keep a trailing consonant on the last pitch of an extended vowel.
+        begin=i+1
+        while begin<len(notes) and notes[begin][4]=='+':
+            out.append((parts[:vi+1],vi))
+            parts,vi=parts[vi:],0
+            begin+=1
+        out.append((parts,vi))
+    if begin<len(notes):
+        out.extend(pronounce(notes[begin:]))
+    return out
+
+
 def validate(data):
     duration = data.get('duration',0)
     notes = data.get('notes',[])
@@ -136,6 +175,11 @@ def validate(data):
     for k in ('breath','tone','vibrato'):
         if not 0 <= data.get(k,.5) <= 1:
             raise ValueError(k)
+    if not -1 <= data.get('formant',0) <= 1 or not .72 <= data.get('enunciation',1) <= 1.35:
+        raise ValueError('Invalid vocal expression')
+    diction=data.get('diction',[])
+    if not isinstance(diction,list) or len(diction)>len(notes):
+        raise ValueError('Invalid phoneme list')
     breaths=data.get('inhales',[])
     if not isinstance(breaths,list) or len(breaths)>len(notes):
         raise ValueError('Invalid inhale list')
@@ -238,7 +282,8 @@ class Singer:
         if frames>1350:
             raise ValueError('A single vocal note exceeds 15 seconds. Divide it using + ties.')
         labels=[l for ph,_,_,_ in words for l in ph]
-        langs=ints([8 if l.startswith('ko/') else 0 for l in labels])
+        languages={'en':3,'ja':7,'ko':8}
+        langs=ints([languages.get(l.split('/')[0],0) for l in labels])
         kw=dict(tokens=ints([self.variance[l] for l in labels]),languages=langs)
         wd=model_input(words,frames)
         enc,mask=self.run('linguistic-dur',**kw,word_div=ints([len(w[0]) for w in words]),word_dur=ints(wd))
@@ -271,6 +316,16 @@ class Singer:
             bounds.extend(starts)
             if len(ph)>vi+1:
                 free=(groups[i+1][0][0] if i+1<len(groups) else frames)-k
+                if ph[vi].startswith(('en/','ja/')):
+                    # /nd/, /ld/ and similar clusters have one duration per
+                    # consonant. Leave at least half the syllable to the vowel.
+                    count=len(ph)-vi-1
+                    weights=np.clip(pr[vi+1:],2,11)
+                    budget=min(max(count,round(free*.45)),max(count,round(weights.sum())))
+                    for j in range(count):
+                        tail=max(count-j,round(budget*weights[j:].sum()/weights.sum()))
+                        bounds.append(k+max(1,free-tail))
+                    continue
                 voiced=ph[-1] in ('ko/M','ko/N','ko/NG','ko/L')
                 tail=min(13 if voiced else 8,round(free*(.34 if voiced else .24)),
                          max(3,round(pr[-1]*(1.28 if voiced else .98))))
@@ -321,7 +376,8 @@ class Singer:
         tn=np.clip(tn+(data.get('tone',.48)-.48)*2.6+floats(dynamics-air*.26),-9,9)
         f0=(440*2**((pi-69)/12)).astype(np.float32)
         mel,=self.run('acoustic',tokens=ints([self.tokens[l] for l in labels]),languages=langs,durations=dur,
-            f0=f0,tension=tn,breathiness=br,gender=z,velocity=one,spk_embed=self.speaker('',frames),
+            f0=f0,tension=tn,breathiness=br,gender=np.full_like(z,data.get('formant',0)),
+            velocity=np.full_like(one,data.get('enunciation',1)),spk_embed=self.speaker('',frames),
             depth=np.asarray(.3,'float32'),steps=np.asarray(20,'int64'))
         samples,=self.run('voc',mel=mel,f0=f0)
         wav=samples[0]
@@ -357,7 +413,7 @@ class Singer:
 
     def render(self,data):
         notes=validate(data)
-        phones=pronounce(notes)
+        phones=performance_phones(notes,data.get('diction'),set(self.tokens)&set(self.variance))
         out=np.zeros(math.ceil(RATE*data['duration']),np.float32)
         inhales={i:(s,e,v) for i,s,e,v in data.get('inhales',[])}
         for a,b in phrases(notes,inhales):

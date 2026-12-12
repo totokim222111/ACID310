@@ -1,8 +1,9 @@
 // Stereo-linked transient shaper and parallel drive. The input reference is
 // measured once per performance so changing a fader doesn't change the tone.
 // Returns in-place audio. Call only on private channels, never a shared bank.
+import {hasChannelStrip,processChannel} from './channel-strip.js';
 const tau = 2 * Math.PI;
-export const hasInsert = t => !!t.punch || (t.driveMode && t.driveMode !== 'classic');
+export const hasInsert = t => hasChannelStrip(t) || !!t.punch || (t.driveMode && t.driveMode !== 'classic');
 
 function reference(channels, rate) {
   // Approximate an upper active envelope with a fixed, bounded histogram.
@@ -59,6 +60,8 @@ export function processInsert(channels, track, lane, rate) {
   if (!hasInsert(track)) return channels;
   const color = track.driveMode && track.driveMode !== 'classic';
   const punch = track.punch || 0;
+  if(hasChannelStrip(track))processChannel(channels,track,rate,reference);
+  if(!color&&!punch)return channels;
   const referenceGain = color ? reference(channels,rate) : 1;
   const units = channels.map(()=>color ? circuit(track.driveMode,rate) : null);
   const ramps = (lane.automation ?? []).filter(a=>a.param === 'drive');

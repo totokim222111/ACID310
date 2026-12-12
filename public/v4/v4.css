@@ -144,6 +144,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 247px;min-height:0}
 #inspector{min-height:0;min-width:0;overflow:auto;background:var(--panel);border-left:var(--line)}
 #inspector .tools{position:sticky;top:0;z-index:2}
 .inspector-body{padding:16px;display:grid;grid-template-columns:100%;gap:13px}
+.inspector-body [data-strip]{border-top:var(--line);padding-top:12px}
+.inspector-body [data-strip]>summary{font-size:13px;cursor:pointer;color:var(--ink);font-weight:650}
+.inspector-body [data-strip]>div{display:grid;gap:13px;padding-top:14px}
 .inspector-body h3{border-top:var(--line);padding-top:12px;margin:3px 0;color:var(--ink);font-size:13px}
 .channel{font-size:11px;letter-spacing:1px;color:var(--tint);font-weight:700}
 .slider output{float:right;color:var(--ink);font-size:11px}

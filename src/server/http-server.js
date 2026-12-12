@@ -1,3 +1,4 @@
+import pkg from '../../package.json' with {type:'json'};
 import { STUDIO_INSTRUMENTS } from '../v4/studio-instruments.js';
 import { recordedPresets, recordingTrim } from '../v4/recordings.js';
 import { hasSinger, sing } from './singer.js';
@@ -18,7 +19,7 @@ import { validateAndNormalizeSong } from '../schema/song-schema.js';
 import { getV4Preset, V4_PRESETS, STUDIO_PRESETS } from '../v4/v4-presets.js';
 import { reviewScore } from '../v4/score-review.js';
 import { buildRevisionPrompt, buildLlmPrompt } from '../v4/v4-prompt.js';
-import { buildFeedbackPrompt, extractJsonFromText, validateAndNormalizeV4Song } from '../v4/v4-schema.js';
+import { buildFeedbackPrompt, extractJsonFromText, syntaxRepairHint, validateAndNormalizeV4Song } from '../v4/v4-schema.js';
 import { createAudioJobs } from './audio-jobs.js';
 import { allowedHosts, configuredRenderDir, studioHost, studioPort } from './config.js';
 
@@ -233,7 +234,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: '1.2.0' });
+      if (path === '/api/health') return json(res, 200, { ok: true, service: 'acid310', version: pkg.version });
       if (path === '/api/guide') return url.searchParams.get('format') === 'md'
         ? send(res, 200, 'text/markdown; charset=utf-8', COMPOSING_GUIDE_MARKDOWN) : json(res, 200, getComposingGuide());
       if (path === '/api/presets') return json(res, 200, { presets: listPresets() });
@@ -308,6 +309,7 @@ export function createHttpServer({ renderDirectory = configuredRenderDir(), allo
         }
         const result = validateAndNormalizeV4Song(input);
         if (syntaxError) Object.assign(result, { valid: false, song: null, errors: [syntaxError] });
+        if (!result.valid && path==='/api/310/validate') result.syntax_fix=syntaxRepairHint(body.text);
         return json(res, result.valid ? 200 : 422, {
           ...result, ...(result.valid&&path==='/api/310/validate'&&{review:reviewScore(result.song,undefined,body.lyrics)}), feedbackPrompt: buildFeedbackPrompt(body.text ?? body.song, result, body.audioMetrics),
         });

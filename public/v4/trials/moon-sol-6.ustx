@@ -1,0 +1,1032 @@
+ustx_version: "0.6"
+name: "달빛고개"
+resolution: 480
+key: 7
+time_signatures:
+  - {bar_position: 0, beat_per_bar: 4, beat_unit: 4}
+tempos:
+  - {position: 0, bpm: 164}
+tracks:
+  - track_name: "합성 가창"
+    mute: false
+    solo: false
+    volume: -4.8
+    pan: 0
+  - track_name: "합성 가창 화음"
+    mute: false
+    solo: false
+    volume: -12.5
+    pan: -22
+voice_parts:
+  - name: "합성 가창"
+    track_no: 0
+    position: 0
+    duration: 61440
+    notes:
+      - position: 7079
+        duration: 493
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 66}]
+      - position: 7680
+        duration: 360
+        tone: 67
+        lyric: "달"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 109}]
+      - position: 8040
+        duration: 360
+        tone: 69
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 8400
+        duration: 480
+        tone: 71
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 8880
+        duration: 720
+        tone: 72
+        lyric: "개"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 98}]
+      - position: 9600
+        duration: 240
+        tone: 69
+        lyric: "바"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 96}]
+      - position: 9840
+        duration: 240
+        tone: 66
+        lyric: "람"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 82}]
+      - position: 10080
+        duration: 240
+        tone: 69
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 10320
+        duration: 240
+        tone: 71
+        lyric: "넘"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 10560
+        duration: 480
+        tone: 69
+        lyric: "어"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 94}]
+      - position: 11090
+        duration: 322
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 59}]
+      - position: 11520
+        duration: 360
+        tone: 67
+        lyric: "달"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 11880
+        duration: 360
+        tone: 69
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 12240
+        duration: 480
+        tone: 71
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 115}]
+      - position: 12720
+        duration: 480
+        tone: 69
+        lyric: "개"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 13200
+        duration: 240
+        tone: 71
+        lyric: "새"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 13440
+        duration: 240
+        tone: 67
+        lyric: "벽"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 13680
+        duration: 240
+        tone: 66
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 13920
+        duration: 240
+        tone: 67
+        lyric: "건"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 96}]
+      - position: 14160
+        duration: 480
+        tone: 74
+        lyric: "너"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 120}]
+      - position: 14640
+        duration: 240
+        tone: 71
+        lyric: "+"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 15360
+        duration: 480
+        tone: 59
+        lyric: "돌"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+      - position: 15840
+        duration: 360
+        tone: 60
+        lyric: "틈"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 16200
+        duration: 480
+        tone: 62
+        lyric: "에"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 16680
+        duration: 600
+        tone: 60
+        lyric: "맺"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 98}]
+      - position: 17280
+        duration: 240
+        tone: 64
+        lyric: "힌"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 17520
+        duration: 360
+        tone: 62
+        lyric: "찬"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 17880
+        duration: 360
+        tone: 60
+        lyric: "이"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 18240
+        duration: 480
+        tone: 59
+        lyric: "슬"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 18770
+        duration: 322
+        tone: 57
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 55}]
+      - position: 19200
+        duration: 240
+        tone: 57
+        lyric: "발"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 80}]
+      - position: 19440
+        duration: 480
+        tone: 60
+        lyric: "끝"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 98}]
+      - position: 19920
+        duration: 480
+        tone: 59
+        lyric: "에"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 20400
+        duration: 720
+        tone: 64
+        lyric: "묻"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 98}]
+      - position: 21120
+        duration: 240
+        tone: 62
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 21360
+        duration: 360
+        tone: 63
+        lyric: "길"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 21720
+        duration: 360
+        tone: 66
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 22080
+        duration: 480
+        tone: 63
+        lyric: "터"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 23040
+        duration: 600
+        tone: 59
+        lyric: "잠"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 23640
+        duration: 360
+        tone: 62
+        lyric: "든"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 24000
+        duration: 360
+        tone: 64
+        lyric: "나"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 94}]
+      - position: 24360
+        duration: 600
+        tone: 62
+        lyric: "무"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 24960
+        duration: 360
+        tone: 60
+        lyric: "숨"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 25320
+        duration: 240
+        tone: 59
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 77}]
+      - position: 25560
+        duration: 360
+        tone: 60
+        lyric: "세"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 96}]
+      - position: 25920
+        duration: 480
+        tone: 64
+        lyric: "며"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+      - position: 26450
+        duration: 322
+        tone: 62
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 60}]
+      - position: 26880
+        duration: 360
+        tone: 62
+        lyric: "비"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 27240
+        duration: 360
+        tone: 60
+        lyric: "탈"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 27600
+        duration: 480
+        tone: 59
+        lyric: "에"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 28080
+        duration: 720
+        tone: 57
+        lyric: "난"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 28800
+        duration: 480
+        tone: 59
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 107}]
+      - position: 29280
+        duration: 240
+        tone: 62
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 29520
+        duration: 360
+        tone: 63
+        lyric: "밟"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 29880
+        duration: 360
+        tone: 66
+        lyric: "아"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 30720
+        duration: 480
+        tone: 64
+        lyric: "벼"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+      - position: 31200
+        duration: 240
+        tone: 67
+        lyric: "랑"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 31440
+        duration: 480
+        tone: 69
+        lyric: "너"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 102}]
+      - position: 31920
+        duration: 720
+        tone: 67
+        lyric: "머"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 32640
+        duration: 360
+        tone: 66
+        lyric: "하"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 98}]
+      - position: 33000
+        duration: 240
+        tone: 69
+        lyric: "늘"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+      - position: 33240
+        duration: 480
+        tone: 71
+        lyric: "열"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 33720
+        duration: 360
+        tone: 69
+        lyric: "려"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 94}]
+      - position: 34132
+        duration: 320
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 56}]
+      - position: 34560
+        duration: 360
+        tone: 67
+        lyric: "내"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+      - position: 34920
+        duration: 360
+        tone: 69
+        lyric: "두"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 35280
+        duration: 480
+        tone: 71
+        lyric: "발"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 35760
+        duration: 720
+        tone: 71
+        lyric: "로"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 36480
+        duration: 360
+        tone: 71
+        lyric: "밤"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 36840
+        duration: 240
+        tone: 69
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 37080
+        duration: 360
+        tone: 66
+        lyric: "갈"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 37440
+        duration: 480
+        tone: 63
+        lyric: "라"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 49335
+        duration: 477
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 64}]
+      - position: 49920
+        duration: 360
+        tone: 67
+        lyric: "달"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 111}]
+      - position: 50280
+        duration: 360
+        tone: 69
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 50640
+        duration: 480
+        tone: 71
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 117}]
+      - position: 51120
+        duration: 720
+        tone: 72
+        lyric: "개"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 101}]
+      - position: 51840
+        duration: 240
+        tone: 69
+        lyric: "바"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 52080
+        duration: 240
+        tone: 66
+        lyric: "람"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 52320
+        duration: 360
+        tone: 69
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 52680
+        duration: 360
+        tone: 74
+        lyric: "넘"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 112}]
+      - position: 53040
+        duration: 240
+        tone: 69
+        lyric: "어"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+      - position: 53330
+        duration: 322
+        tone: 67
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 62}]
+      - position: 53760
+        duration: 360
+        tone: 67
+        lyric: "달"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 54120
+        duration: 360
+        tone: 69
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 54480
+        duration: 480
+        tone: 71
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 118}]
+      - position: 54960
+        duration: 480
+        tone: 69
+        lyric: "개"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 98}]
+      - position: 55440
+        duration: 240
+        tone: 71
+        lyric: "새"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 55680
+        duration: 240
+        tone: 67
+        lyric: "벽"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 91}]
+      - position: 55920
+        duration: 240
+        tone: 66
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 88}]
+      - position: 56160
+        duration: 240
+        tone: 67
+        lyric: "건"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 56400
+        duration: 600
+        tone: 74
+        lyric: "너"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 122}]
+      - position: 57000
+        duration: 240
+        tone: 71
+        lyric: "+"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 12, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 95}]
+    curves: []
+  - name: "합성 가창 화음"
+    track_no: 1
+    position: 0
+    duration: 61440
+    notes:
+      - position: 49319
+        duration: 493
+        tone: 64
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 21}]
+      - position: 49920
+        duration: 360
+        tone: 64
+        lyric: "달"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 99}]
+      - position: 50280
+        duration: 360
+        tone: 66
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 83}]
+      - position: 50640
+        duration: 480
+        tone: 67
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 105}]
+      - position: 51120
+        duration: 720
+        tone: 69
+        lyric: "개"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 73, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 51840
+        duration: 240
+        tone: 66
+        lyric: "바"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+      - position: 52080
+        duration: 240
+        tone: 62
+        lyric: "람"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 78}]
+      - position: 52320
+        duration: 360
+        tone: 66
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 85}]
+      - position: 52680
+        duration: 360
+        tone: 71
+        lyric: "넘"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 53040
+        duration: 240
+        tone: 66
+        lyric: "어"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+      - position: 53330
+        duration: 322
+        tone: 64
+        lyric: "[AP]"
+        vibrato: {length: 0}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 19}]
+      - position: 53760
+        duration: 360
+        tone: 64
+        lyric: "달"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 100}]
+      - position: 54120
+        duration: 360
+        tone: 66
+        lyric: "빛"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 54480
+        duration: 480
+        tone: 67
+        lyric: "고"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 106}]
+      - position: 54960
+        duration: 480
+        tone: 66
+        lyric: "개"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 59, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 90}]
+      - position: 55440
+        duration: 240
+        tone: 67
+        lyric: "새"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 93}]
+      - position: 55680
+        duration: 240
+        tone: 64
+        lyric: "벽"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 84}]
+      - position: 55920
+        duration: 240
+        tone: 62
+        lyric: "을"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 79}]
+      - position: 56160
+        duration: 240
+        tone: 64
+        lyric: "건"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 89}]
+      - position: 56400
+        duration: 600
+        tone: 71
+        lyric: "너"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 67, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 110}]
+      - position: 57000
+        duration: 240
+        tone: 67
+        lyric: "+"
+        pitch:
+          data: [{x: -35, y: 0, shape: io}, {x: 28, y: 0, shape: io}]
+          snap_first: true
+        vibrato: {length: 0, period: 189, depth: 10, in: 30, out: 15}
+        phoneme_expressions: [{index: 0, abbr: vol, value: 87}]
+    curves: []
+wave_parts: []

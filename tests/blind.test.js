@@ -60,14 +60,14 @@ test('blind edits replay against their exact source and leave other sections or 
 });
 test('public comparison clips have checked scores, media hashes, durations and credits',async()=>{
   const index=JSON.parse(media('index.json'));
-  assert.equal(Object.keys(index).length,9);
+  assert.equal(Object.keys(index).length,22);
   for(const [hash,{id,hash:checksum,frames,singers}] of Object.entries(index)){
     const song=normalized(media(id+'.json'));
     assert.equal(await takeKey(song),hash);
-    assert.ok(Math.abs(frames-32*240/song.bpm*48000)<2);
+    assert.ok(Math.abs(frames-(id==='carousel-band'?56:32)*240/song.bpm*48000)<2);
     assert.equal(digest(media(id+'.mp3')),checksum);
     assert.equal(media(id+'.mid').subarray(0,4).toString(),'MThd');
-    if(id==='moon')assert.ok(singers.includes('chiaki'));
+    if(id==='moon'||id.startsWith('moon-'))assert.ok(singers.some(n=>n.startsWith('chiaki')),id);
   }
   const evidence=id=>reviewScore(normalized(media(id+'.json')));
   assert.equal(evidence('harbor-before').distinct_pitched_bars,7);

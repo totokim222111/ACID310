@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         el=p.locator
         expect(el('#songWave')).to_have_attribute('data-source','audio',timeout=90000)
         p.click('#showLyrics')
-        expect(el('.lyricLines .inhale')).to_have_count(9)
+        expect(el('.lyricLines .inhale')).to_have_count(12)
         p.locator('#panel').screenshot(path=out/'breath-cues.png')
         p.keyboard.press('Escape')
         p.click('#changeVoice')
