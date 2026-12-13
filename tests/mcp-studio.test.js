@@ -57,7 +57,7 @@ test('ACID310 MCP discovers presets and paginated instruments, including vocal a
   const { request, call } = client(t);
   assert.equal(request('initialize').serverInfo.name, 'acid310');
   const names = request('tools/list').tools.map(t => t.name);
-  assert.deepEqual(names.sort(), ['catalog', 'render', 'spec', 'stems', 'validate'].map(s => 'acid310_' + s));
+  assert.deepEqual(names.sort(), ['catalog', 'render', 'spec', 'stems', 'validate', 'yue2'].map(s => 'acid310_' + s));
   const catalog = call('catalog', { limit: 5 });
   assert.equal(catalog.instruments.length, 5);
   assert.equal(catalog.next, 5);
@@ -103,6 +103,13 @@ test('MCP refuses paths outside configured roots, unsafe render options and unkn
   assert.match(call('render', { ...args, formats: ['bogus'] }, true).error, /formats/);
   assert.match(call('spec', { mode: 'preset', preset_id: 'missing' }, true).error, /preset_id/);
   assert.match(call('stems', { ...args, mode: 'bus' }, true).error, /formats/);
+  const abcRes = call('yue2', { preset_id: 'sample-d', out_dir: '.', name: 'blue-check', abc_only: true });
+  assert.equal(abcRes.mode, 'yue2-abc-only');
+  assert.equal(abcRes.hasVocal, true);
+  assert.match(abcRes.abc, /V: Vocal/);
+  assert.match(abcRes.abc, /"Cmaj7"/);
+  assert.match(abcRes.lyrics, /파란불/);
+  assert.ok(readFileSync(abcRes.files.abc.path, 'utf8').includes('Q:1/4=102'));
   if (process.platform !== 'win32') {
     symlinkSync(path.dirname(root), path.join(root, 'link'), 'dir');
     assert.match(call('render', { ...args, out_dir: 'link/subfolder' }, true).error, /ACID310_OUTPUT_ROOT/);

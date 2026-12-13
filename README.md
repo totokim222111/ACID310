@@ -2,7 +2,7 @@
 
 **말로 곡을 설명하고, LLM이 쓴 악보를 듣고, 다시 말로 고칩니다.** ACID-309에서 쓰던 JSON 작곡 방식을 이어갑니다. 브라우저에서 악보를 연주하고 로컬 MCP에서 같은 곡을 오디오나 스템으로 저장할 수 있습니다.
 
-[웹에서 열기](https://acid310.pages.dev/) · [블라인드 청취](https://acid310.pages.dev/blind/) · [시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [검증](docs/engine.md)
+[웹에서 열기](https://acid310.pages.dev/) · [블라인드 청취](https://acid310.pages.dev/blind/) · [시작하기](#로컬에서-시작하기) · [한국어 보컬](docs/vocals.md) · [악기 녹음과 보정](docs/recordings.md) · [편곡](docs/composition.md) · [MIDI](docs/midi.md) · [MCP 설정](docs/mcp.md) · [YuE2 재합성](docs/yue2.md) · [검증](docs/engine.md)
 
 ![왼쪽에는 곡 설명과 LLM 응답, 오른쪽에는 강 건너 편지의 파형과 곡 목록](docs/create.png)
 
@@ -146,7 +146,11 @@ node bin/acid310-mcp.mjs
 
 > 파란 신호(sample-d)를 검증해 줘. 주선율과 아래 화음을 따로 편집할 수 있게 USTX를 만들고 24비트 WAV와 MIDI, 보컬 스템도 저장해 줘. 후렴의 음량과 좌우 밸런스를 알려 줘.
 
-도구는 `acid310_spec`, `acid310_catalog`, `acid310_validate`, `acid310_render`, `acid310_stems`입니다. 기존 ACID-309 v4 MCP 진입점과 [303·909 작곡 안내](docs/COMPOSING_GUIDE.md)도 유지합니다.
+도구는 `acid310_spec`, `acid310_catalog`, `acid310_validate`, `acid310_render`, `acid310_stems`, `acid310_yue2`입니다. 기존 ACID-309 v4 MCP 진입점과 [303·909 작곡 안내](docs/COMPOSING_GUIDE.md)도 유지합니다.
+
+### 로컬 YuE2-3B 후단 재합성 (권장)
+
+ACID310 JSON 악보(코드 진행·선율·구간·한국어/영어 가사)를 ABC 악보로 직접 변환해 로컬 `audio.cpp` + `YuE2-3B-GGUF`로 48 kHz 스테레오 스튜디오 음원으로 재합성할 수 있습니다. 로컬 MCP 환경에서는 `scripts/setup-yue2.mjs`로 모델을 받아 `acid310_render` 뒤에 YuE2를 자동 연동(`ACID310_YUE2_ROOT` · `ACID310_YUE2_DEFAULT=required`)하는 워크플로우를 권장합니다. 자세한 설치·환경 변수·라이선스(모델 가중치 `CC BY-NC 4.0`)는 [YuE2 재합성 가이드](docs/yue2.md)를 참고하세요.
 
 ## 빌드와 배포
 

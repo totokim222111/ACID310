@@ -5,7 +5,7 @@ import { runOnce } from './acid310-mcp.mjs';
 
 const [name, input, ...extra] = process.argv.slice(2);
 if (!name || name === '--help') {
-  console.log('acid310 spec|catalog|validate|render|stems [request.json|-]\nUse MCP arguments as JSON. Use - to read UTF-8 from stdin.');
+  console.log('acid310 spec|catalog|validate|render|stems|yue2 [request.json|-]\nUse MCP arguments as JSON. Use - to read UTF-8 from stdin.');
 } else {
   try {
     if (extra.length) throw Error('Pass a single request file or - for standard input.');

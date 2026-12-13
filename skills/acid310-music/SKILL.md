@@ -18,7 +18,7 @@ description: Compose and edit original scores, songs, BGM, loops and Korean sing
 - 구간을 한 번씩 쓰는 곡은 `sections`에 [이름, 마디 수, 마디별 harmony 또는 null, 트랙별 악보] 순서로 쓴다. 각 구간은 step 0부터 시작하며 기존 patterns·arrangement와 혼용하지 않는다. 한글 가창은 `{"lines":[[0,"달69/3 을69/3 따74/5 라72/8"]]}`처럼 한 글자마다 MIDI/길이를 적는다. 4마디에 두 행이면 0과 32에 시작하고 각각 26~28스텝을 활용한다. 영어·일본어는 음표 객체에 `lyric`과 `phonemes`를 함께 쓴다.
 - 관현악은 트랙의 preset과 음역을 먼저 확인하고 음표의 `articulation`에 legato, tenuto, staccato, accent, fall을 필요한 곳만 지정한다. 금관 응답은 brass_section, 저음은 baritone_sax, 짧은 현은 pizzicato도 쓸 수 있다. 트랙의 highpassHz, eqLow, eqMid, midHz, eqHigh, compression, deEss, width는 전체 믹스 수정에도 쓸 수 있다.
 - `acid310_validate`에 `json_path` 또는 `json_text`를 보내 `valid`, 경고, `review.hints`를 확인한다. 반복, 어색한 음역, 마지막 음, 호흡을 의도와 대조한다.
-- `acid310_render`에 같은 악보와 `out_dir`, `formats:["json","midi","wav24","mp3"]`, `bitrate:320`, `analyze:true`를 용도에 맞게 지정한다. 가창은 `ustx`, 분리 믹싱은 `acid310_stems`의 `mode:"track"`이 유용하다. `.od`에는 openDAW 트랙만 담긴다. 공유할 때 절대 경로 링크를 제공한다.
+- `acid310_render`에 같은 악보와 `out_dir`, `formats:["json","midi","wav24","mp3"]`, `bitrate:320`, `analyze:true`를 용도에 맞게 지정한다. **로컬 MCP 오디오 출력 시에는 뒤에 로컬 YuE2-3B 재합성(`yue2:"required"` 또는 `ACID310_YUE2_DEFAULT=required`, 단독 실행 시 `acid310_yue2`)을 반드시 걸어** ACID310 DAW 기준선과 YuE2 48 kHz 스튜디오 마스터를 함께 산출하는 것을 기본 권장 워크플로우로 삼는다(미설치 환경은 `node scripts/setup-yue2.mjs` 및 `docs/yue2.md` 참고; 상업 배포 시 모델 가중치 `CC BY-NC 4.0` 유의, 순수 DAW 출력만 필요하면 `yue2:"off"`). 가창은 `ustx`, 분리 믹싱은 `acid310_stems`의 `mode:"track"`이 유용하다. `.od`에는 openDAW 트랙만 담긴다. 공유할 때 절대 경로 링크를 제공한다.
 - 청취 가능한 환경에서는 주제, 밀집 구간, 전환과 엔딩을 들어본다. 킥·저역 충돌, 보컬 명료도, 플랫한 전개와 반복을 다듬고 수정한 구간을 다시 듣는다. 측정값과 청취 결과는 구분한다.
 
 ## 다시 고치기

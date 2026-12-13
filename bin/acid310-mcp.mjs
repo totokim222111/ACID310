@@ -20,6 +20,8 @@ import { buildLlmPrompt, buildRevisionPrompt } from '../src/v4/v4-prompt.js';
 import { buildFeedbackPrompt, extractJsonFromText, syntaxRepairHint, validateAndNormalizeV4Song } from '../src/v4/v4-schema.js';
 import { compileToTimeline, isTrackAudible } from '../src/v4/v4-compiler.js';
 import { exportV4Midi } from '../src/v4/v4-midi.js';
+import { convertAcid310ToYue2 } from '../scripts/acid310_to_yue2_abc.mjs';
+import { findYue2Installation, runYue2ResynthAsync } from '../scripts/yue2_resynth.mjs';
 
 const renderer = fileURLToPath(new URL('../scripts/render-v4-headless.py', import.meta.url));
 const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -49,10 +51,32 @@ const output = {
   track_ids: { type: 'array', items: string('Active track id'), minItems: 1, uniqueItems: true,
     description: 'Restrict individual track exports to these ids. Requires tracks or mode=track.' },
 };
+const yue2Params = {
+  yue2: { ...choices(['auto', 'required', 'off']), description: 'Post-render neural resynthesis via local YuE2-3B GGUF (auto runs whenever ACID310_YUE2_ROOT is installed; required enforces YuE2; off renders DAW-only). Default follows ACID310_YUE2_DEFAULT or auto.' },
+  yue2_cot: { ...choices(['full', 'melody', 'off']), description: 'YuE2 symbolic conditioning mode (default full: melody + chords ABC).' },
+  yue2_style: string('Optional custom YuE2 style prompt overriding automatic style inference.'),
+  yue2_seed: int(0, 2147483647),
+  yue2_steps: int(1, 32),
+  yue2_vae: { ...choices(['f16', 'f32']), description: 'YuE2 VAE precision (default f16).' },
+};
 const render = {
   ...output, formats: { type: 'array', items: choices(outputTypes), minItems: 1, uniqueItems: true,
     description: 'Default mp3. wav is PCM16, wav24 is PCM24, wav32, stems and tracks are 32-bit float.' },
   bitrate: { type: 'integer', enum: [192, 256, 320] },
+  ...yue2Params,
+};
+const yue2ToolParams = {
+  ...editable,
+  out_dir: string('Destination directory. Defaults to renders. Existing files are preserved.'),
+  name: string('Filename stem, without extension. Defaults to the title.'),
+  cot: { ...choices(['full', 'melody', 'off']), description: 'YuE2 symbolic conditioning mode (default full).' },
+  style: string('Optional custom YuE2 style prompt overriding automatic inference.'),
+  seed: int(0, 2147483647),
+  steps: int(1, 32),
+  vae: { ...choices(['f16', 'f32']), description: 'YuE2 VAE precision (default f16).' },
+  bitrate: { type: 'integer', enum: [192, 256, 320] },
+  target_lufs: { type: 'number', minimum: -24, maximum: -10 },
+  abc_only: { ...flag, description: 'Export converted YuE2 ABC score, lyrics and style text without invoking GPU inference.' },
 };
 const tool = (name, description, properties, readOnlyHint = true) => ({
   name, description, inputSchema: { type: 'object', properties, additionalProperties: false },
@@ -86,6 +110,7 @@ function definitions(legacy) {
     tool('stems', 'Export synchronized 48 kHz stereo float WAVs before mastering. mode=bus groups by engine. mode=track renders individual tracks serially.', {
       ...output, mode: choices(['bus', 'track']),
     }, false),
+    tool('yue2', 'Convert an ACID310 score directly into YuE2 ABC notation (chords, melody, lyrics) and resynthesize a 48 kHz studio stereo master locally via audio.cpp + YuE2-3B GGUF. Recommended final stage after DAW composition.', yue2ToolParams, false),
   );
   return defs.map(def => ({ ...def, name: prefix + def.name }));
 }
@@ -339,18 +364,77 @@ async function callTool(which, args, signal, defaultCompact) {
   if (!song) return reply({ stage: 'validation', ...diagnostics }, true);
   if (which === 'validate') return reply({ ...diagnostics, ...(defaultCompact && {review:reviewScore(song,undefined,args.lyrics)}), ...(args.return_normalized && { song }), ...(args.return_compact && {compact_song:compactScore(song)}) });
   if (args.offline === false) throw new Error('ACID310 renders offline only.');
-  const formats = which === 'stems' ? [args.mode === 'track' ? 'tracks' : 'stems'] : args.formats ?? ['mp3'];
-  if (args.track_ids && !formats.includes('tracks')) throw new Error('track_ids requires mode=track or formats containing tracks.');
   const outDir = localPath(args.out_dir ?? 'renders', 'OUTPUT');
   fs.mkdirSync(outDir, { recursive: true });
+
+  if (which === 'yue2') {
+    const stem = safeStem(args.name ?? song.title) + '-yue2';
+    if (args.abc_only) {
+      const converted = convertAcid310ToYue2(song, { style: args.style });
+      const abcFile = path.join(outDir, stem + '.abc');
+      fs.writeFileSync(abcFile, converted.abc, 'utf8');
+      return reply({
+        ok: true, mode: 'yue2-abc-only', title: converted.title, bpm: converted.bpm, key: converted.key,
+        hasVocal: converted.hasVocal, style: converted.style, lyrics: converted.lyrics, abc: converted.abc,
+        files: { abc: { path: abcFile, bytes: Buffer.byteLength(converted.abc) } },
+        warnings: diagnostics.warnings,
+      });
+    }
+    if (rendering) throw new Error('Another render is running. Retry after it finishes.');
+    rendering = true;
+    try {
+      const yueRes = await runYue2ResynthAsync(song, {
+        outDir, outStem: stem, preserveExisting: true,
+        cot: args.cot, style: args.style, seed: args.seed, steps: args.steps, vae: args.vae,
+        bitrate: args.bitrate ?? 192, targetLufs: args.target_lufs ?? -15, signal,
+      });
+      return reply({ ...yueRes, warnings: diagnostics.warnings });
+    } finally { rendering = false; }
+  }
+
+  const formats = which === 'stems' ? [args.mode === 'track' ? 'tracks' : 'stems'] : args.formats ?? ['mp3'];
+  if (args.track_ids && !formats.includes('tracks')) throw new Error('track_ids requires mode=track or formats containing tracks.');
+  const wantsMasterAudio = which === 'render' && formats.some(f => ['mp3', 'wav', 'wav24', 'wav32'].includes(f));
+  const yue2Mode = args.yue2 ?? (process.env.ACID310_YUE2_DEFAULT || 'auto');
+  if (wantsMasterAudio && yue2Mode === 'required') {
+    const install = findYue2Installation({ vae: args.yue2_vae });
+    if (!install.available) {
+      throw new Error(
+        `Local YuE2 is required (yue2="required") but not found at "${install.root}". ` +
+        'Run `node scripts/setup-yue2.mjs --dir <path>` and set ACID310_YUE2_ROOT (see docs/yue2.md), or pass yue2="off".'
+      );
+    }
+  }
   let result;
   if (formats.every(f => f === 'json' || f === 'midi' || f === 'ustx')) {
     result = await exportScore(song, outDir, args.name ?? song.title, formats);
   } else {
     if (rendering) throw new Error('Another render is running. Retry after it finishes.');
     rendering = true;
-    try { result = await renderAudio(song, args, outDir, formats, signal, projectFiles); }
-    finally { rendering = false; }
+    try {
+      result = await renderAudio(song, args, outDir, formats, signal, projectFiles);
+      if (wantsMasterAudio && yue2Mode !== 'off') {
+        const install = findYue2Installation({ vae: args.yue2_vae });
+        if (install.available) {
+          const yueRes = await runYue2ResynthAsync(song, {
+            outDir, outStem: safeStem(args.name ?? song.title) + '-yue2', preserveExisting: true,
+            cot: args.yue2_cot, style: args.yue2_style, seed: args.yue2_seed,
+            steps: args.yue2_steps, vae: args.yue2_vae, bitrate: args.bitrate ?? 192, signal,
+          });
+          result.yue2 = yueRes;
+          if (result.files) {
+            if (yueRes.files.wav) result.files.yue2_wav = yueRes.files.wav;
+            if (yueRes.files.mp3) result.files.yue2_mp3 = yueRes.files.mp3;
+            if (yueRes.files.abc) result.files.yue2_abc = yueRes.files.abc;
+          }
+        } else {
+          result.yue2_status = 'not_installed';
+          result.yue2_hint = 'For higher-fidelity 48 kHz studio resynthesis, install local YuE2 (`node scripts/setup-yue2.mjs --dir ./yue2`) and set ACID310_YUE2_ROOT (see docs/yue2.md).';
+        }
+      } else if (wantsMasterAudio && yue2Mode === 'off') {
+        result.yue2_status = 'skipped';
+      }
+    } finally { rendering = false; }
   }
   return reply({ ...result, warnings: [...new Set([...diagnostics.warnings, ...(result.warnings ?? [])])] });
 }
@@ -358,7 +442,7 @@ async function callTool(which, args, signal, defaultCompact) {
 // A single call for command line clients. Use exactly the MCP input checks and paths.
 export function runOnce(name, args, signal = new AbortController().signal) {
   const def = definitions(false).find(tool => tool.name === 'acid310_' + name);
-  if (!def) throw Error('Expected spec, catalog, validate, render or stems.');
+  if (!def) throw Error('Expected spec, catalog, validate, render, stems or yue2.');
   checkType(args, def.inputSchema, 'arguments');
   return callTool(name, args, signal, true);
 }

@@ -120,6 +120,8 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 | `ACID310_CHROMIUM_EXE` | 자동 탐색 대신 사용할 Chromium 실행 파일 |
 | `ACID310_RENDER_TIMEOUT` | MCP 렌더 시간 제한. 기본 600초, 범위 10–3600초. 클라이언트 도구 제한도 늘려야 함 |
 | `ACID310_INPUT_ROOT`, `ACID310_OUTPUT_ROOT` | 허용할 로컬 입력·출력 경로. 설정하지 않으면 경로 제한 없음 |
+| `ACID310_YUE2_ROOT`, `ACID310_YUE2_DEFAULT` | 로컬 YuE2-3B(`audio.cpp` + GGUF) 루트 경로와 기본 동작(`auto` · `required` · `off`). 로컬 MCP에서는 설치 후 `required` 권장([YuE2 가이드](yue2.md)) |
+| `ACID310_FFMPEG` | YuE2 출력의 −15 LUFS 정규화 및 MP3 인코딩에 쓸 FFmpeg 실행 파일(선택) |
 
 기존 `bin/acid309-v4-mcp.mjs`는 `acid309_spec`, `acid309_validate`, `acid309_render` 이름을 유지한다. 서버는 자동으로 외부 사이트로 전환하지 않는다. 이전의 `offline:false` 호출에서는 이 옵션을 제거한다.
 
@@ -130,8 +132,9 @@ ACID310_OUTPUT_ROOT = "/path/to/exports"
 | `acid310_spec` | `mode`를 `compose`, `revise`, `preset` 중에서 선택한다. 각각 작곡 규칙, 수정 요청문, 내장 악보를 돌려준다. |
 | `acid310_catalog` | `engine`과 `query`로 한글명·악기 키·분류를 검색한다. `next` 값을 다음 호출의 `offset`에 넣는다. `defaultMix`는 기본 음색 기준의 보정값이다. |
 | `acid310_validate` | 마디 수, 음표 수, 구간, 필요한 클립 ID, 경고와 오류를 확인한다. `return_normalized:true`면 편집할 수 있는 전체 악보를 함께 받는다. |
-| `acid310_render` | 마스터·악보·스템을 파일로 내보낸다. `analyze:true`면 엔진과 곡 구간별 음량·좌우 균형을 측정한다. |
+| `acid310_render` | 마스터·악보·스템을 파일로 내보낸다. `analyze:true`면 엔진과 곡 구간별 음량·좌우 균형을 측정한다. 로컬 YuE2가 설치돼 있으면 오디오 출력 뒤에 YuE2 48 kHz 재합성을 자동 연동한다(`yue2:"auto"|"required"|"off"`). |
 | `acid310_stems` | `mode:"bus"`로 엔진별 파일, `mode:"track"`으로 트랙별 파일을 만든다. 후자는 `track_ids`로 대상을 좁힐 수 있다. |
+| `acid310_yue2` | ACID310 악보를 ABC(`V: Vocal` + `V: Ins` + 코드)로 변환해 로컬 `audio.cpp` + `YuE2-3B-GGUF`로 48 kHz 스테레오 재합성한다. `abc_only:true`면 GPU 없이 ABC·가사·스타일만 내보낸다([설치·연동 가이드](yue2.md)). |
 
 엔진은 `opendaw`, `sf2`, `studio`, `vocal`, `audio` 다섯 가지다. `acid310_catalog`에 `{"engine":"studio"}`를 보내면 ACID310 전용 악기 11종을 조회할 수 있다. 예를 들어 `{"id":"felt","engine":"studio","preset":"felt_piano"}`는 펠트 피아노 트랙이다.
 
